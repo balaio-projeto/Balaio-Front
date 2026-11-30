@@ -1,12 +1,12 @@
 export type MensagemSubmissao = { titulo: string; mensagem: string }
 
-export const TEXTO_PENDENCIA = 'Evento enviado para análise. Ele só aparece na agenda pública depois da aprovação de um administrador.'
+export const TEXTO_PENDENCIA = 'Ele aparecerá em Feiras e eventos depois da análise e aprovação da equipe do Balaio.'
 
 /** Traduz o código de erro da submissão. 403 não é repetido automaticamente: o usuário decide nova tentativa. */
 export function mensagemErroSubmissao(codigo: string | undefined): MensagemSubmissao {
   if (codigo === 'SEM_PERMISSAO') {
     return {
-      titulo: 'Permissão ainda não ativa',
+      titulo: 'Permissão de organizador inativa',
       mensagem: 'Sua permissão de organizador não está ativa nesta sessão. Entre novamente para atualizar seu acesso.',
     }
   }
@@ -14,12 +14,12 @@ export function mensagemErroSubmissao(codigo: string | undefined): MensagemSubmi
     return { titulo: 'Sessão expirada', mensagem: 'Entre novamente para enviar o evento.' }
   }
   if (codigo === 'EVENTO_JA_EXISTENTE') {
-    return { titulo: 'Evento já cadastrado', mensagem: 'Já existe um evento com esse nome. Ajuste o nome e envie de novo.' }
+    return { titulo: 'Evento já cadastrado', mensagem: 'Já existe um evento com esse nome. Altere o nome e envie novamente.' }
   }
   if (codigo === 'REQUISICAO_INVALIDA') {
-    return { titulo: 'Confira os campos destacados', mensagem: 'O servidor recusou alguns dados do evento.' }
+    return { titulo: 'Revise os campos destacados', mensagem: 'Alguns dados do evento precisam de correção.' }
   }
-  return { titulo: 'Não foi possível enviar', mensagem: 'Tente novamente em instantes.' }
+  return { titulo: 'Não foi possível enviar o evento', mensagem: 'Tente novamente em alguns instantes.' }
 }
 
 const CAMPO_DO_FORMULARIO: Record<string, string> = {
@@ -50,7 +50,7 @@ const CAMPO_DA_REGRA_DO_SERVIDOR: Record<string, string> = {
   'Coordenadas geográficas inválidas.': 'mapa',
 }
 
-export const MENSAGEM_EVENTO_REPETIDO = 'Já existe um evento com esse nome. Ajuste o nome e envie de novo.'
+export const MENSAGEM_EVENTO_REPETIDO = 'Já existe um evento com esse nome. Altere o nome e envie novamente.'
 
 export function errosDeCampoDaSubmissao(
   erro: { codigo: string; mensagem?: string; campos?: Record<string, string>; campo?: string } | null | undefined,

@@ -6,6 +6,8 @@ import { listarArtesaos } from '@/services/api/artesaos.servico'
 
 export const dynamic = 'force-dynamic'
 
+export const metadata = { title: 'Cadastrar coletivo' }
+
 export default async function NovoColetivo() {
   const { dados: artesaos, erro } = await listarArtesaos()
   const opcoes = (artesaos ?? [])
@@ -23,7 +25,7 @@ export default async function NovoColetivo() {
       </p>
 
       {erro || !artesaos ? (
-        <EstadoErro mensagem={erro?.mensagem ?? 'Não foi possível carregar os artesãos para escolher os integrantes.'} />
+        <EstadoErro mensagem={erro?.mensagem ?? 'Não foi possível carregar a lista de artesãos. Recarregue a página para tentar novamente.'} />
       ) : (
         <FormNovoColetivo artesaos={opcoes} />
       )}

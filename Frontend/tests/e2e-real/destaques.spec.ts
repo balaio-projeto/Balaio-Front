@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 const API = process.env.E2E_REAL_API_URL ?? 'http://localhost:8080'
 
-// TC41 (TS24): a faixa "Destaques da semana" da home mostra somente peças publicadas e ativas.
+// TC41 (TS24): a faixa "Destaques" da home mostra somente peças publicadas e ativas.
 test('home mostra destaques apenas de peças publicadas', async ({ page, request }) => {
   const resposta = await request.get(`${API}/api/v1/pecas?tamanho=100`)
   expect(resposta.ok()).toBeTruthy()
@@ -11,7 +11,7 @@ test('home mostra destaques apenas de peças publicadas', async ({ page, request
 
   await page.goto('/')
 
-  const carrossel = page.getByRole('region', { name: 'Destaques da semana' })
+  const carrossel = page.getByRole('region', { name: 'Destaques', exact: true })
   const links = carrossel.locator('a[href^="/pieces/"]')
   await expect(links.first()).toBeVisible()
 

@@ -24,7 +24,7 @@ export default function ChipsFiltrosAtivos({ filtros }: { filtros: FiltrosListag
       {ativos.length > 1 && (
         <li>
           <Link href="/search" className="botao-texto" scroll={false}>
-            Limpar tudo
+            Limpar filtros
           </Link>
         </li>
       )}

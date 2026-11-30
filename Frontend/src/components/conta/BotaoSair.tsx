@@ -25,8 +25,8 @@ export default function BotaoSair() {
         return
       }
       encerrarSessao()
-      if (servidorFora) avisar.sucesso('Você saiu deste dispositivo', 'O servidor não respondeu, mas a sessão foi removida deste navegador.')
-      else avisar.sucesso('Você saiu da conta', 'Até a próxima visita!')
+      if (servidorFora) avisar.sucesso('Você saiu da conta neste navegador.', 'Sua sessão foi encerrada neste aparelho.')
+      else avisar.sucesso('Você saiu da conta.')
       roteador.push('/login')
       roteador.refresh()
     } finally {

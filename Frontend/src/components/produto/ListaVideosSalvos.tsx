@@ -34,16 +34,16 @@ async function consultarVideoSalvo(id: string): Promise<[string, VideoSalvo]> {
 }
 
 function BotaoRemoverVideo({ id, rotulo }: { id: string; rotulo: string }) {
-  const salvo = useItemDaColecao('videosSalvos', id, 'Não foi possível atualizar os vídeos salvos')
+  const salvo = useItemDaColecao('videosSalvos', id, 'Não foi possível atualizar seus favoritos')
 
   async function remover() {
-    if ((await salvo.alternar()) === false) avisar.info('Vídeo removido dos salvos')
+    if ((await salvo.alternar()) === false) avisar.info('Vídeo removido dos favoritos.')
   }
 
   return (
     <button type="button" className="botao-texto botao-texto-perigo acima-3" onClick={() => void remover()}
       disabled={!salvo.disponivel} aria-label={rotulo}>
-      Remover dos salvos
+      Remover dos favoritos
     </button>
   )
 }
@@ -64,7 +64,7 @@ function CartaoVideoSalvo({ video }: { video: Video }) {
         <span className="territorio">Publicado em {video.publicadoEm}</span>
         <h3 className="cartao-peca-nome">
           <Link href={`/videos#${encodeURIComponent(video.id)}`} className="cartao-peca-link">
-            {video.legenda || 'Vídeo do ateliê'}
+            {video.legenda || 'Vídeo do artesão'}
           </Link>
         </h3>
         <span className="autoria autoria-com-retrato" data-carregando={carregando || undefined}>
@@ -72,7 +72,7 @@ function CartaoVideoSalvo({ video }: { video: Video }) {
           por {artesao?.nome ?? 'Artesão parceiro'}
         </span>
         <div style={{ position: 'relative', zIndex: 1 }}>
-          <BotaoRemoverVideo id={video.id} rotulo={`Remover o vídeo ${video.legenda} dos salvos`} />
+          <BotaoRemoverVideo id={video.id} rotulo={`Remover o vídeo ${video.legenda || 'do artesão'} dos favoritos`} />
         </div>
       </div>
     </article>
@@ -91,8 +91,8 @@ function CartaoVideoIndisponivel({ id }: { id: string }) {
           Indisponível
         </span>
         <h3 className="cartao-peca-nome">Vídeo indisponível</h3>
-        <p className="autoria">O ateliê removeu este vídeo ou deixou de publicá-lo.</p>
-        <BotaoRemoverVideo id={id} rotulo="Remover vídeo indisponível dos salvos" />
+        <p className="autoria">O artesão removeu este vídeo ou deixou de publicá-lo.</p>
+        <BotaoRemoverVideo id={id} rotulo="Remover vídeo indisponível dos favoritos" />
       </div>
     </article>
   )
@@ -117,21 +117,21 @@ export default function ListaVideosSalvos() {
     definirConsultados((atuais) => new Map([...atuais].filter(([, salvo]) => salvo.tipo !== 'erro')))
   }
 
-  if (!pronto) return <EstadoCarregando rotulo="Carregando vídeos salvos…" cartoes={3} />
-  if (!estado) return <EstadoErro mensagem={erroEstado ?? 'Não foi possível carregar seus vídeos salvos.'} aoTentarNovamente={recarregar} />
+  if (!pronto) return <EstadoCarregando rotulo="Carregando vídeos favoritos…" cartoes={3} />
+  if (!estado) return <EstadoErro mensagem={erroEstado ?? 'Não foi possível carregar seus vídeos favoritos. Tente novamente.'} aoTentarNovamente={recarregar} />
 
   if (ids.length === 0) {
     return (
       <EstadoVazio
         icone={<IconeMarcador tamanho={34} />}
-        titulo="Você ainda não salvou nenhum vídeo"
-        descricao="No Ateliê ao vivo, toque em Salvar para guardar um vídeo e assistir depois."
-        acao={<Link href="/videos" className="botao botao-primario">Ver o Ateliê ao vivo</Link>}
+        titulo="Nenhum vídeo nos favoritos"
+        descricao="Na página de Vídeos, toque em Salvar para guardar um vídeo e assistir depois."
+        acao={<Link href="/videos" className="botao botao-primario">Ver vídeos</Link>}
       />
     )
   }
 
-  if (chaveConsulta) return <EstadoCarregando rotulo="Carregando vídeos salvos…" cartoes={Math.min(ids.length, 6)} />
+  if (chaveConsulta) return <EstadoCarregando rotulo="Carregando vídeos favoritos…" cartoes={Math.min(ids.length, 6)} />
 
   const resultados = ids.map((id) => ({ id, salvo: consultados.get(id)! }))
   const disponiveis = resultados.flatMap(({ salvo }) => salvo.tipo === 'disponivel' ? [salvo.video] : [])
@@ -145,7 +145,7 @@ export default function ListaVideosSalvos() {
       {falhas.length > 0 && (
         <div className="aviso abaixo-4" role="alert">
           <span>
-            {falhas.length === 1 ? 'Um vídeo salvo não pôde ser carregado agora.' : `${falhas.length} vídeos salvos não puderam ser carregados agora.`}
+            {falhas.length === 1 ? 'Não foi possível carregar um dos vídeos favoritos.' : `Não foi possível carregar ${falhas.length} vídeos favoritos.`}
           </span>
           <button type="button" className="botao-texto" onClick={tentarNovamente}>Tentar novamente</button>
         </div>
@@ -158,7 +158,7 @@ export default function ListaVideosSalvos() {
       {indisponiveis.length > 0 && (
         <section className="secao" aria-labelledby="videos-indisponiveis">
           <h2 className="secao-titulo" id="videos-indisponiveis">Indisponíveis</h2>
-          <p className="texto-suave abaixo-4">Vídeos salvos que saíram do ar. Eles ficam aqui até você removê-los.</p>
+          <p className="texto-suave abaixo-4">Vídeos favoritos que não estão mais disponíveis. Eles permanecem aqui até você removê-los.</p>
           <div className="grade-pecas grade-pecas-compacta">
             {indisponiveis.map((id) => <CartaoVideoIndisponivel key={id} id={id} />)}
           </div>

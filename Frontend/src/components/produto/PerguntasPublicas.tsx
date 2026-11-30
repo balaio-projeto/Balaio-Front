@@ -83,7 +83,7 @@ export default function PerguntasPublicas({ iniciais, erroCarregamento, slug, ar
     try {
       const resposta = await listarPerguntas(slug, proximaPagina)
       if (resposta.erro || !resposta.dados) {
-        definirErroMais(resposta.erro?.mensagem ?? 'Não foi possível carregar mais perguntas.')
+        definirErroMais(resposta.erro?.mensagem ?? 'Não foi possível carregar mais perguntas. Tente novamente.')
         return
       }
       const pagina = resposta.dados
@@ -102,7 +102,7 @@ export default function PerguntasPublicas({ iniciais, erroCarregamento, slug, ar
     const textoEnviado = texto
     const limpo = texto.trim()
     if (!limpo) {
-      definirErro('Escreva sua pergunta antes de enviar')
+      definirErro('Escreva sua pergunta antes de enviar.')
       return
     }
     definirErro(null)
@@ -110,11 +110,11 @@ export default function PerguntasPublicas({ iniciais, erroCarregamento, slug, ar
     definirEnviandoPergunta(true)
     try {
       const resposta = await criarPergunta(slug, limpo)
-      if (!resposta.dados) return avisar.erro('Não foi possível enviar', resposta.erro?.mensagem)
+      if (!resposta.dados) return avisar.erro('Não foi possível enviar a pergunta', resposta.erro?.mensagem)
       const nova = resposta.dados
       definirPerguntas((atuais) => unirSemRepetir(atuais, [nova]))
       definirTexto((atual) => atual === textoEnviado ? '' : atual)
-      avisar.sucesso('Pergunta enviada', 'Ela já aparece aqui com o seu nome.')
+      avisar.sucesso('Pergunta enviada.', 'Ela já está visível nesta página com o seu nome.')
     } finally {
       envioPerguntaEmAndamento.current = false
       definirEnviandoPergunta(false)
@@ -129,17 +129,19 @@ export default function PerguntasPublicas({ iniciais, erroCarregamento, slug, ar
     definirEnviandoResposta(true)
     try {
       const resposta = await responderPergunta(slug, pergunta.id, limpo)
-      if (!resposta.dados) return avisar.erro('Não foi possível responder', resposta.erro?.mensagem)
+      if (!resposta.dados) return avisar.erro('Não foi possível publicar a resposta', resposta.erro?.mensagem)
       const atualizada = resposta.dados
       definirPerguntas((atuais) => atuais.map((item) => item.id === pergunta.id ? atualizada : item))
       definirRespondendo((atual) => atual === pergunta.id ? null : atual)
       definirRascunhoResposta('')
-      avisar.sucesso('Resposta publicada', 'Ela fica visível para quem visitar a peça.')
+      avisar.sucesso('Resposta publicada.', 'Ela já está visível para quem acessar esta peça.')
     } finally {
       envioRespostaEmAndamento.current = false
       definirEnviandoResposta(false)
     }
   }
+
+  const perguntasSemResposta = todas.filter((pergunta) => !pergunta.resposta).length
 
   return (
     <>
@@ -170,7 +172,7 @@ export default function PerguntasPublicas({ iniciais, erroCarregamento, slug, ar
                 <div className="encolhivel">
                   <p className="resposta-autor">
                     {artesaoNome}
-                    <span className="selo selo-encomenda">artesão</span>
+                    <span className="selo selo-encomenda">Artesão</span>
                     <DataDaConversa valor={p.respondidaEm} prefixo="Respondido em" />
                   </p>
                   <p className="balao balao-resposta">{p.resposta}</p>
@@ -185,7 +187,7 @@ export default function PerguntasPublicas({ iniciais, erroCarregamento, slug, ar
                   id={`responder-${p.id}`}
                   ref={campoResposta}
                   className="campo-select"
-                  placeholder="Responda como artesão"
+                  placeholder="Escreva sua resposta"
                   value={rascunhoResposta}
                   disabled={enviandoResposta}
                   enterKeyHint="send"
@@ -212,7 +214,7 @@ export default function PerguntasPublicas({ iniciais, erroCarregamento, slug, ar
                 {ehDonoDaPeca && (
                   <button
                     type="button"
-                    className="botao-texto"
+                    className="botao botao-secundario botao-compacto"
                     disabled={enviandoResposta}
                     onClick={() => {
                       if (envioRespostaEmAndamento.current) return
@@ -220,7 +222,7 @@ export default function PerguntasPublicas({ iniciais, erroCarregamento, slug, ar
                       definirRascunhoResposta('')
                     }}
                   >
-                    Responder
+                    Responder pergunta
                   </button>
                 )}
               </p>
@@ -239,7 +241,13 @@ export default function PerguntasPublicas({ iniciais, erroCarregamento, slug, ar
         </div>
       )}
 
-      {sessao ? (
+      {ehDonoDaPeca ? (
+        <p className="aviso acima-4" role="note">
+          {perguntasSemResposta === 0
+            ? 'Esta peça é do seu ateliê. Quando um comprador fizer uma pergunta, ela aparece aqui com o botão “Responder pergunta”.'
+            : `Esta peça é do seu ateliê. Para responder, use o botão “Responder pergunta” abaixo de cada pergunta. ${perguntasSemResposta === 1 ? 'Há 1 pergunta aguardando sua resposta.' : `Há ${perguntasSemResposta} perguntas aguardando sua resposta.`}`}
+        </p>
+      ) : sessao ? (
         <>
         <form className="conversa-envio acima-4" onSubmit={enviar} noValidate>
           <label className="so-leitor" htmlFor="nova-pergunta">
@@ -248,7 +256,7 @@ export default function PerguntasPublicas({ iniciais, erroCarregamento, slug, ar
           <input
             id="nova-pergunta"
             className="campo-select"
-            placeholder="Pergunte sobre a peça, o prazo ou o envio"
+            placeholder="Pergunte sobre a peça, o prazo ou a entrega"
             value={texto}
             enterKeyHint="send"
             onChange={(evento) => {
@@ -267,7 +275,7 @@ export default function PerguntasPublicas({ iniciais, erroCarregamento, slug, ar
           </p>
         )}
 
-          <p className="campo-ajuda acima-2">Sua pergunta e a resposta ficam visíveis para todos.</p>
+          <p className="campo-ajuda acima-2">Perguntas e respostas ficam visíveis para todos os visitantes.</p>
         </>
       ) : (
         <p className="campo-ajuda acima-4">

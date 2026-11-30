@@ -17,21 +17,21 @@ export type Garantia = { icone: ReactNode; titulo: string; texto: string; resumo
 export const garantias: Garantia[] = [
   {
     icone: <IconeSelo />,
-    titulo: 'Artesão verificado',
-    texto: 'A curadoria confere, com a associação do território, que o ateliê faz à mão o que vende.',
-    resumo: 'Autoria conferida pela curadoria',
+    titulo: 'Curadoria do Balaio',
+    texto: 'A curadoria confere, com as associações do território, a origem e a autoria dos ateliês verificados.',
+    resumo: 'Origem e autoria conferidas',
   },
   {
     icone: <IconeCadeado />,
     titulo: 'Pagamento retido',
-    texto: 'Processado pelo Mercado Pago; liberado ao artesão só após a entrega.',
-    resumo: 'Só vai ao ateliê depois da entrega',
+    texto: 'Processado pelo Mercado Pago e repassado ao artesão somente após a entrega.',
+    resumo: 'Repassado ao artesão após a entrega',
   },
   {
     icone: <IconeCaminhao />,
-    titulo: 'Envio rastreado',
-    texto: 'A peça sai da oficina com código de rastreio e prazo estimado.',
-    resumo: 'Código de rastreio em todo pedido',
+    titulo: 'Entrega acompanhada',
+    texto: 'Acompanhe cada etapa do pedido, com código de rastreio nos envios por transportadora.',
+    resumo: 'Etapas do pedido visíveis até a entrega',
   },
 ]
 

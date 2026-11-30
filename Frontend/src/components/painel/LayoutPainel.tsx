@@ -26,7 +26,7 @@ export default function LayoutPainel({ children }: Props) {
 
   return (
     <>
-      <MenuDrawer titulo="Painel do artesão" rotulo="Menu do painel">
+      <MenuDrawer titulo="Painel do ateliê" rotulo="Menu do painel">
         <MenuPainelLateral ativo={ativo} artesao={artesao} contagens={contagens} />
       </MenuDrawer>
       <div className="painel-layout">

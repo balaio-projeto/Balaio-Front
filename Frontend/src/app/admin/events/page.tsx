@@ -10,6 +10,8 @@ import {
 import { tokenDaSessao } from '@/services/autenticacao'
 import { exigirAdmin } from '@/services/sessao/servidor'
 
+export const metadata = { title: 'Moderação de eventos' }
+
 type Props = { searchParams: Promise<{ estado?: string | string[] }> }
 
 const FILTROS: { estado: EstadoModeracaoEvento; rotulo: string }[] = [
@@ -28,12 +30,12 @@ export default async function ModeracaoEventos({ searchParams }: Props) {
 
   return (
     <LayoutAdmin ativo="eventos">
-      <Migalhas trilha={[{ texto: 'Administração', href: '/admin' }, { texto: 'Eventos' }]} />
+      <Migalhas trilha={[{ texto: 'Administração', href: '/admin' }, { texto: 'Feiras e eventos' }]} />
 
       <h1 className="titulo-pagina">Moderação de eventos</h1>
       <p className="subtitulo-pagina">
-        {eventos ? resumoDaFilaDeEventos(eventos.length, estado) : 'Propostas enviadas pelos organizadores'} · somente
-        eventos aprovados aparecem na agenda pública.
+        {eventos ? resumoDaFilaDeEventos(eventos.length, estado) : 'Eventos enviados pelos organizadores'}. Apenas eventos
+        aprovados aparecem em Feiras e eventos.
       </p>
 
       <nav className="chips-filtro abaixo-4" aria-label="Filtrar eventos por estado">

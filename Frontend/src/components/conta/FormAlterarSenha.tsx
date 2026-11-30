@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { Campo } from '@/components/ui/Basicos'
+import { CampoSenha } from '@/components/ui/CampoSenha'
 import { avisar } from '@/components/feedback/Avisos'
 import { alterarSenha } from '@/services/api/auth.servico'
 import { useSessao } from '@/store/sessao'
@@ -37,12 +38,12 @@ export default function FormAlterarSenha() {
     const confirmacao = String(dados.get('confirmacao') ?? '')
     const proximosErros: Record<string, string> = {}
 
-    const problemaAtual = validarObrigatorio(atual, 'Digite sua senha atual')
+    const problemaAtual = validarObrigatorio(atual, 'Informe sua senha atual')
     if (problemaAtual) proximosErros['senha-atual'] = problemaAtual
     const problemaNova = validarSenha(nova)
     if (problemaNova) proximosErros['senha-nova'] = problemaNova
-    else if (nova === atual) proximosErros['senha-nova'] = 'A nova senha precisa ser diferente da atual'
-    if (!problemaNova && confirmacao !== nova) proximosErros['senha-confirmacao'] = 'As senhas não conferem'
+    else if (nova === atual) proximosErros['senha-nova'] = 'A nova senha precisa ser diferente da senha atual'
+    if (!problemaNova && confirmacao !== nova) proximosErros['senha-confirmacao'] = 'As senhas não coincidem. Digite a mesma senha nos dois campos'
 
     definirErros(proximosErros)
     definirErroGeral(null)
@@ -69,7 +70,7 @@ export default function FormAlterarSenha() {
     }
 
     formulario.reset()
-    avisar.sucesso('Senha alterada', 'Use a nova senha no próximo login.')
+    avisar.sucesso('Senha alterada.', 'Use a nova senha no próximo acesso.')
   }
 
   return (
@@ -77,19 +78,19 @@ export default function FormAlterarSenha() {
       <h2 className="secao-titulo">Alterar senha</h2>
 
       <Campo rotulo="Senha atual" erro={erros['senha-atual']} id="senha-atual">
-        <input id="senha-atual" name="senhaAtual" type="password" autoComplete="current-password" />
+        <CampoSenha id="senha-atual" name="senhaAtual" autoComplete="current-password" />
       </Campo>
-      <Campo rotulo="Nova senha" ajuda="No mínimo 12 caracteres." erro={erros['senha-nova']} id="senha-nova">
-        <input id="senha-nova" name="novaSenha" type="password" autoComplete="new-password" />
+      <Campo rotulo="Nova senha" ajuda="Use pelo menos 6 caracteres. Evite sequências como 123456 e palavras fáceis de adivinhar." erro={erros['senha-nova']} id="senha-nova">
+        <CampoSenha id="senha-nova" name="novaSenha" autoComplete="new-password" />
       </Campo>
-      <Campo rotulo="Repita a nova senha" erro={erros['senha-confirmacao']} id="senha-confirmacao">
-        <input id="senha-confirmacao" name="confirmacao" type="password" autoComplete="new-password" />
+      <Campo rotulo="Confirme a nova senha" erro={erros['senha-confirmacao']} id="senha-confirmacao">
+        <CampoSenha id="senha-confirmacao" name="confirmacao" autoComplete="new-password" />
       </Campo>
 
       {erroGeral && <p className="aviso abaixo-4" role="alert">{erroGeral}</p>}
 
       <button type="submit" className="botao botao-secundario botao-largo" disabled={salvando}>
-        {salvando ? 'Alterando…' : 'Alterar senha'}
+        {salvando ? 'Salvando…' : 'Alterar senha'}
       </button>
     </form>
   )

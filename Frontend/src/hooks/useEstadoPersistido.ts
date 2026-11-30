@@ -76,7 +76,7 @@ export function useEstadoPersistido<T>(
         definirOtimista({ valor: resposta.dados })
         return resposta
       } catch {
-        return falha('ERRO_REDE', 'Não foi possível falar com o servidor.')
+        return falha('ERRO_REDE', 'Não foi possível conectar ao Balaio. Verifique sua conexão e tente novamente.')
       }
     })
     fila.current = operacao.then(() => {})

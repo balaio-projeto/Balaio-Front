@@ -12,7 +12,7 @@ import { tokenDaSessao } from '@/services/autenticacao'
 import { exigirAdmin } from '@/services/sessao/servidor'
 import { hrefAdmin, lerPagina } from '@/utils/filtrosAdmin'
 
-export const metadata = { title: 'Moderação de vídeos | Balaio' }
+export const metadata = { title: 'Moderação de vídeos' }
 
 type Props = { searchParams: Promise<{ estado?: string | string[]; pagina?: string | string[] }> }
 
@@ -45,8 +45,8 @@ export default async function ModeracaoVideos({ searchParams }: Props) {
 
       <h1 className="titulo-pagina">Moderação de vídeos</h1>
       <p className="subtitulo-pagina">
-        Suspenda vídeos que infringem as regras de publicação. Vídeos suspensos saem do Ateliê ao vivo e da página do
-        ateliê; o artesão é avisado com o motivo e continua vendo o vídeo no painel.
+        Suspenda vídeos que descumprem as regras de publicação. Vídeos suspensos deixam de aparecer em Vídeos e na
+        página do ateliê. O artesão recebe o motivo e continua vendo o vídeo no painel.
       </p>
 
       <nav className="chips-filtro abaixo-4" aria-label="Filtrar vídeos por estado">

@@ -62,17 +62,17 @@ export type DatasDoEvento = { dataInicio: string; dataFim: string; horarioInicio
 export function problemasDasDatas(datas: DatasDoEvento, hoje = hojeNoFusoDoEvento()): Record<string, string> {
   const problemas: Record<string, string> = {}
   const { dataInicio, dataFim, horarioInicio, horarioFim } = datas
-  if (!dataInicio) problemas.dataInicio = 'Informe o dia em que o evento começa'
-  else if (!dataValida(dataInicio)) problemas.dataInicio = 'Use uma data válida para o início'
-  if (!dataFim) problemas.dataFim = 'Informe o dia em que o evento termina'
-  else if (!dataValida(dataFim)) problemas.dataFim = 'Use uma data válida para o término'
-  else if (dataValida(dataInicio) && dataFim < dataInicio) problemas.dataFim = 'O término não pode ser antes do início'
-  else if (dataFim < hoje) problemas.dataFim = 'Este evento já terminou. Informe datas de hoje em diante'
-  if (horarioInicio && !horaValida(horarioInicio)) problemas.horarioInicio = 'Use um horário válido, como 09:00'
-  if (horarioFim && !horaValida(horarioFim)) problemas.horarioFim = 'Use um horário válido, como 18:00'
+  if (!dataInicio) problemas.dataInicio = 'Informe o dia em que o evento começa.'
+  else if (!dataValida(dataInicio)) problemas.dataInicio = 'Informe uma data de início válida.'
+  if (!dataFim) problemas.dataFim = 'Informe o dia em que o evento termina.'
+  else if (!dataValida(dataFim)) problemas.dataFim = 'Informe uma data de término válida.'
+  else if (dataValida(dataInicio) && dataFim < dataInicio) problemas.dataFim = 'A data de término não pode ser anterior à data de início.'
+  else if (dataFim < hoje) problemas.dataFim = 'Este evento já terminou. Informe datas a partir de hoje.'
+  if (horarioInicio && !horaValida(horarioInicio)) problemas.horarioInicio = 'Informe um horário válido, como 09:00.'
+  if (horarioFim && !horaValida(horarioFim)) problemas.horarioFim = 'Informe um horário válido, como 18:00.'
   const mesmoDia = dataInicio !== '' && dataInicio === dataFim
   if (mesmoDia && horaValida(horarioInicio) && horaValida(horarioFim) && horarioFim <= horarioInicio) {
-    problemas.horarioFim = 'Em evento de um dia só, o término precisa ser depois do início'
+    problemas.horarioFim = 'Em eventos de um único dia, o encerramento precisa ser depois da abertura.'
   }
   return problemas
 }

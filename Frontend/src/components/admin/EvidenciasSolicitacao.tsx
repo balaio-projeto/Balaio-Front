@@ -22,7 +22,7 @@ function conferirCriterios({ tecnica, territorio, pecas, pecasIndisponiveis, col
     : { situacao: 'falta' as const, texto: 'Técnica ou território não informados' }
 
   const fotos = pecasIndisponiveis
-    ? { situacao: 'conferir' as const, texto: 'Peças indisponíveis no momento' }
+    ? { situacao: 'conferir' as const, texto: 'Não foi possível carregar as peças' }
     : pecas.length === 0
       ? { situacao: 'falta' as const, texto: 'Nenhuma peça publicada' }
       : comFoto === pecas.length
@@ -31,7 +31,7 @@ function conferirCriterios({ tecnica, territorio, pecas, pecasIndisponiveis, col
 
   const vinculo = coletivo
     ? { situacao: 'ok' as const, texto: `Participa de ${coletivo}` }
-    : { situacao: 'conferir' as const, texto: 'Vínculo com associação: conferir' }
+    : { situacao: 'conferir' as const, texto: 'Vínculo com associação não confirmado' }
 
   return [identificacao, fotos, vinculo]
 }

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Pagina from '@/components/layout/Pagina'
 import EstadoVazio from '@/components/feedback/EstadoVazio'
@@ -12,6 +13,16 @@ import { pecasPorArtesao } from '@/services/api/pecas.servico'
 import type { Artesao } from '@/types/dominio'
 
 export const dynamic = 'force-dynamic'
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const { dados: coletivo } = await obterColetivo(slug)
+  if (!coletivo) return { title: 'Coletivo não encontrado' }
+  return {
+    title: coletivo.nome,
+    description: coletivo.historia || `Conheça os ateliês do coletivo ${coletivo.nome} e suas peças no Balaio.`,
+  }
+}
 
 export default async function PerfilColetivo({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
@@ -58,19 +69,21 @@ export default async function PerfilColetivo({ params }: { params: Promise<{ slu
           <strong>{membros.length}</strong>
           {membros.length === 1 ? 'ateliê associado' : 'ateliês associados'}
         </li>
-        <li>
-          <strong>{obras == null ? '—' : `${obras}+`}</strong>
-          {obras == null ? 'dados de vendas indisponíveis' : 'obras comercializadas'}
-        </li>
+        {obras != null && (
+          <li>
+            <strong>{obras}</strong>
+            {obras === 1 ? 'peça vendida' : 'peças vendidas'}
+          </li>
+        )}
         <li>
           <strong>{coletivo.tecnicas.length}</strong>
-          {coletivo.tecnicas.length === 1 ? 'técnica viva' : 'técnicas vivas'}
+          {coletivo.tecnicas.length === 1 ? 'técnica artesanal' : 'técnicas artesanais'}
         </li>
       </ul>
 
       <div className="duas-colunas secao">
         <section>
-          <h2 className="secao-titulo">Por que existe</h2>
+          <h2 className="secao-titulo">Sobre o coletivo</h2>
           <p className="texto-suave">{coletivo.historia}</p>
         </section>
 
@@ -98,8 +111,8 @@ export default async function PerfilColetivo({ params }: { params: Promise<{ slu
         {pecas.length === 0 ? (
           <EstadoVazio
             icone={<IconeJarra tamanho={34} />}
-            titulo="Nenhuma peça à venda agora"
-            descricao="Os ateliês deste coletivo ainda não têm peças publicadas. Volte em breve ou conheça os ateliês abaixo."
+            titulo="Nenhuma peça à venda no momento"
+            descricao="Os ateliês deste coletivo ainda não têm peças publicadas. Conheça os ateliês participantes abaixo."
           />
         ) : (
           <ListaEscalonada className="grade-pecas">
@@ -111,7 +124,7 @@ export default async function PerfilColetivo({ params }: { params: Promise<{ slu
       </section>
 
       <section className="secao">
-        <h2 className="secao-titulo">Ateliês que fazem parte</h2>
+        <h2 className="secao-titulo">Ateliês participantes</h2>
         <div className="grade-membros">
           {membros.map((a) => (
             <Link href={`/artisans/${a.slug}`} className="cartao membro-card" key={a.slug}>

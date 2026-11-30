@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Pagina from '@/components/layout/Pagina'
 import { Migalhas } from '@/components/ui/Basicos'
 import DetalheEvento from '@/components/eventos/DetalheEvento'
@@ -6,6 +7,16 @@ import EstadoErro from '@/components/feedback/EstadoErro'
 import { obterEvento } from '@/services/api/eventos.servico'
 
 export const dynamic = 'force-dynamic'
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const { dados: evento } = await obterEvento(slug)
+  if (!evento) return { title: 'Evento não encontrado' }
+  return {
+    title: evento.nome,
+    description: `${evento.nome}: ${evento.periodo}, em ${evento.cidade}. Confira local, horário e participantes.`,
+  }
+}
 
 export default async function PaginaEvento({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
@@ -17,7 +28,7 @@ export default async function PaginaEvento({ params }: { params: Promise<{ slug:
       <Migalhas
         trilha={[
           { texto: 'Início', href: '/' },
-          { texto: 'Eventos', href: '/events' },
+          { texto: 'Feiras e eventos', href: '/events' },
           { texto: evento ? evento.nome : 'Evento' },
         ]}
       />

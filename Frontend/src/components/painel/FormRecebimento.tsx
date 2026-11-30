@@ -19,7 +19,7 @@ export default function FormRecebimento({ slug, chavePix }: { slug: string; chav
     evento.preventDefault()
     if (salvando) return
     const chave = String(new FormData(evento.currentTarget).get('chavePix') ?? '').trim()
-    const problema = validarObrigatorio(chave, 'Informe a chave Pix que recebe os repasses')
+    const problema = validarObrigatorio(chave, 'Informe a chave Pix que vai receber os pagamentos.')
     definirErro(problema)
     definirErroEnvio(null)
     definirConfirmacao(null)
@@ -37,14 +37,14 @@ export default function FormRecebimento({ slug, chavePix }: { slug: string; chav
     definirSalvando(false)
 
     if (!dados) {
-      definirErroEnvio(erroApi?.mensagem ?? 'Não foi possível salvar agora.')
-      avisar.erro('Chave não atualizada', 'O que você digitou continua no formulário.')
+      definirErroEnvio(erroApi?.mensagem ?? 'Não foi possível salvar a chave Pix. Tente novamente.')
+      avisar.erro('Chave Pix não atualizada', 'A chave digitada continua no formulário.')
       return
     }
 
     definirSalva(dados.chavePix)
     definirConfirmacao({ tipo: 'salvo', horario: horarioAgora(), campos: ['Chave Pix'] })
-    avisar.sucesso('Chave Pix atualizada', 'O próximo repasse já usa a nova chave.')
+    avisar.sucesso('Chave Pix atualizada', 'Os próximos pagamentos serão feitos para a nova chave.')
   }
 
   return (
@@ -61,15 +61,15 @@ export default function FormRecebimento({ slug, chavePix }: { slug: string; chav
       )}
 
       <Campo
-        rotulo="Chave Pix para repasse"
-        ajuda="É para cá que o valor vai depois da entrega."
+        rotulo="Chave Pix para recebimento"
+        ajuda="O valor de cada venda é transferido para esta chave depois da entrega."
         erro={erro ?? undefined}
         id="cfg-pix"
       >
         <input id="cfg-pix" name="chavePix" defaultValue={salva} placeholder="E-mail, telefone, CPF ou chave aleatória" />
       </Campo>
       <button type="submit" className="botao botao-secundario botao-largo" disabled={salvando}>
-        {salvando ? 'Salvando…' : 'Atualizar chave'}
+        {salvando ? 'Salvando…' : 'Salvar chave Pix'}
       </button>
     </form>
   )

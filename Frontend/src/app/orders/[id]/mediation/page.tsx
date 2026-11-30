@@ -13,6 +13,11 @@ import { codigoDoPedido } from '@/utils/pedido'
 
 export const dynamic = 'force-dynamic'
 
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  return { title: `Mediação do pedido ${codigoDoPedido(id)}` }
+}
+
 export default async function Mediacao({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const { usuario, token } = await exigirSessao()
@@ -34,13 +39,13 @@ export default async function Mediacao({ params }: { params: Promise<{ id: strin
         ]}
       />
 
-      <h1 className="titulo-pagina">Pedir mediação da plataforma</h1>
+      <h1 className="titulo-pagina">Solicitar mediação</h1>
 
       {!pedidoAceitaMediacao(pedido.estado) ? (
         <EstadoVazio
           icone={<IconeAviso tamanho={34} />}
-          titulo="Este pedido ainda não pode ir para mediação"
-          descricao="A mediação fica disponível depois que o pagamento é confirmado. Antes disso, acompanhe ou cancele o pedido pela página dele."
+          titulo="A mediação ainda não está disponível para este pedido"
+          descricao="A mediação fica disponível após a confirmação do pagamento. Até lá, você pode acompanhar ou cancelar o pedido na página do pedido."
           acao={<Link href={`/orders/${pedido.id}`} className="botao botao-primario">Voltar ao pedido</Link>}
         />
       ) : <div className="duas-colunas">
@@ -54,14 +59,14 @@ export default async function Mediacao({ params }: { params: Promise<{ id: strin
           <h2 className="secao-titulo">Como funciona a mediação</h2>
           <ol className="lista-passos-evento abaixo-4">
             <li>Você conta o que aconteceu e o que resolveria.</li>
-            <li>O artesão é notificado e as duas partes têm 48h para responder.</li>
-            <li>Se houver decisão de reembolso, o pedido aguardará a confirmação do provedor de teste.</li>
-            <li>Sem acordo, a equipe da plataforma decide com base no histórico do pedido.</li>
+            <li>O artesão é notificado, e as duas partes têm 48 horas para responder.</li>
+            <li>Se houver reembolso, ele será concluído após a confirmação do Mercado Pago.</li>
+            <li>Se não houver acordo, a equipe do Balaio decide com base no histórico do pedido.</li>
           </ol>
           <p className="texto-suave">
-            Antes de abrir, vale tentar mais uma vez pela{' '}
-            <Link href={`/orders/${pedido.id}#conversa-pedido`}>conversa com o artesão</Link>. A maioria dos casos se
-            resolve por lá.
+            Antes de abrir a mediação, recomendamos tentar resolver pela{' '}
+            <Link href={`/orders/${pedido.id}#conversa-pedido`}>conversa com o artesão</Link>. A maioria dos casos é
+            resolvida por lá.
           </p>
         </aside>
       </div>}

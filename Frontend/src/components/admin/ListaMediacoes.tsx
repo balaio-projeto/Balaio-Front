@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import EstadoVazio from '@/components/feedback/EstadoVazio'
 import { avisar } from '@/components/feedback/Avisos'
 import { IconeAviso } from '@/components/ui/Icones'
@@ -13,11 +13,87 @@ import { type Mediacao } from '@/types/dominio'
 import { CLASSE_DO_SELO_DA_MEDIACAO, mediacaoAceitaCancelamento } from '@/components/pedido/situacaoMediacao'
 import { codigoDoPedido } from '@/utils/pedido'
 
+const MOTIVO_MINIMO = 10
+const MOTIVO_MAXIMO = 500
+
+function problemaNoMotivo(motivo: string): string | null {
+  const tamanho = motivo.trim().length
+  if (tamanho < MOTIVO_MINIMO) return `Descreva o motivo com pelo menos ${MOTIVO_MINIMO} caracteres.`
+  if (tamanho > MOTIVO_MAXIMO) return `O motivo pode ter no máximo ${MOTIVO_MAXIMO} caracteres.`
+  return null
+}
+
+function ConfirmacaoReembolso({ pedido, ocupado, aoConfirmar, aoCancelar }: {
+  pedido: string
+  ocupado: boolean
+  aoConfirmar: (motivo: string) => void
+  aoCancelar: () => void
+}) {
+  const id = useId()
+  const campo = useRef<HTMLTextAreaElement>(null)
+  const [motivo, definirMotivo] = useState('')
+  const [erro, definirErro] = useState<string | null>(null)
+
+  useEffect(() => {
+    campo.current?.focus()
+  }, [])
+
+  function enviar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault()
+    const problema = problemaNoMotivo(motivo)
+    definirErro(problema)
+    if (problema) {
+      campo.current?.focus()
+      return
+    }
+    aoConfirmar(motivo.trim())
+  }
+
+  return (
+    <form className="cancelamento-confirmacao" onSubmit={enviar} noValidate aria-labelledby={`${id}-titulo`}>
+      <span className="cancelamento-confirmacao-icone" aria-hidden="true">
+        <IconeAviso tamanho={20} />
+      </span>
+      <div>
+        <h3 id={`${id}-titulo`}>Cancelar o pedido {pedido} e reembolsar o comprador?</h3>
+        <p>
+          O pedido será cancelado e o valor pago será devolvido ao comprador. Essa ação não pode ser desfeita.
+        </p>
+        <label className="campo-rotulo" htmlFor={`${id}-motivo`}>Motivo da decisão</label>
+        <textarea
+          ref={campo}
+          id={`${id}-motivo`}
+          value={motivo}
+          maxLength={MOTIVO_MAXIMO}
+          onChange={(evento) => definirMotivo(evento.target.value)}
+          placeholder="Ex.: a peça chegou quebrada e o artesão não apresentou solução."
+          aria-invalid={erro ? true : undefined}
+          aria-describedby={`${id}-contador${erro ? ` ${id}-erro` : ''}`}
+          disabled={ocupado}
+        />
+        <span className="campo-ajuda" id={`${id}-contador`}>
+          {motivo.trim().length} de {MOTIVO_MAXIMO} caracteres (mínimo de {MOTIVO_MINIMO}).
+        </span>
+        {erro && <span className="campo-erro" id={`${id}-erro`} role="status">{erro}</span>}
+        <div className="cancelamento-acoes">
+          <button type="button" className="botao botao-fantasma botao-compacto" disabled={ocupado} onClick={aoCancelar}>
+            Voltar
+          </button>
+          <button type="submit" className="botao botao-perigo botao-compacto" disabled={ocupado}>
+            {ocupado ? 'Cancelando…' : 'Cancelar pedido e reembolsar'}
+          </button>
+        </div>
+      </div>
+    </form>
+  )
+}
+
 export default function ListaMediacoes({ iniciais }: { iniciais: Mediacao[] }) {
   const [lista, definirLista] = useState<Mediacao[]>(iniciais)
   const [abertas, definirAbertas] = useState<string[]>([])
   const [processando, definirProcessando] = useState<string[]>([])
   const [confirmandoEncerramento, definirConfirmandoEncerramento] = useState<string | null>(null)
+  const [confirmandoReembolso, definirConfirmandoReembolso] = useState<string | null>(null)
   const emAndamento = useRef(new Set<string>())
 
   function comecar(id: string): boolean {
@@ -40,31 +116,32 @@ export default function ListaMediacoes({ iniciais }: { iniciais: Mediacao[] }) {
     if (m.emAnalise || m.estado === 'emAnalise' || abertas.includes(m.id) || !comecar(m.id)) return
     try {
       const resposta = await iniciarAnaliseDaMediacao(m.id)
-      if (resposta.erro || !resposta.dados) { avisar.erro('Não foi possível atualizar', resposta.erro?.mensagem); return }
+      if (resposta.erro || !resposta.dados) { avisar.erro('Não foi possível iniciar a análise', resposta.erro?.mensagem); return }
       definirLista((atual) => atual.map((item) => item.id === m.id ? resposta.dados! : item))
       definirAbertas((atuais) => [...new Set([...atuais, m.id])])
-      avisar.info('Mediação em análise', 'Registre a decisão quando houver elementos suficientes.')
+      avisar.info('Mediação em análise', 'Registre a decisão depois de analisar o caso.')
     } catch {
-      avisar.erro('Não foi possível atualizar', 'Tente novamente.')
+      avisar.erro('Não foi possível iniciar a análise', 'Verifique sua conexão e tente novamente.')
     } finally {
       terminar(m.id)
     }
   }
 
-  async function decidirMediacao(m: Mediacao, decisao: DecisaoMediacao) {
+  async function decidirMediacao(m: Mediacao, decisao: DecisaoMediacao, motivo?: string) {
     if (!comecar(m.id)) return
     try {
-      const resposta = await registrarDecisao(m.id, decisao)
+      const resposta = await registrarDecisao(m.id, decisao, motivo)
       if (resposta.erro || !resposta.dados) {
         avisar.erro('Não foi possível registrar a decisão', resposta.erro?.mensagem)
         return
       }
       const atualizada = resposta.dados
       definirLista((atual) => atual.map((item) => item.id === m.id ? atualizada : item))
-      avisar.info('Decisão registrada', atualizada.estado === 'decisao_pendente'
-        ? 'O comando ao serviço de pedidos está pendente de confirmação.' : 'O serviço de pedidos recebeu a decisão.')
+      definirConfirmandoReembolso(null)
+      avisar.sucesso('Decisão registrada', atualizada.estado === 'decisao_pendente'
+        ? 'A decisão está sendo aplicada ao pedido.' : 'A decisão foi aplicada ao pedido.')
     } catch {
-      avisar.erro('Não foi possível registrar a decisão', 'Tente novamente.')
+      avisar.erro('Não foi possível registrar a decisão', 'Verifique sua conexão e tente novamente.')
     } finally {
       terminar(m.id)
     }
@@ -75,19 +152,19 @@ export default function ListaMediacoes({ iniciais }: { iniciais: Mediacao[] }) {
     try {
       const resposta = await reprocessarEntregaDaMediacao(m.id)
       if (resposta.erro || !resposta.dados) {
-        avisar.erro('Não foi possível reenviar a decisão', resposta.erro?.mensagem)
+        avisar.erro('Não foi possível aplicar a decisão', resposta.erro?.mensagem)
         return
       }
       const atualizada = resposta.dados
       definirLista((atual) => atual.map((item) => item.id === m.id ? atualizada : item))
       if (atualizada.estado === 'falha_entrega') {
-        avisar.erro('O serviço de pedidos recusou a decisão de novo', atualizada.ultimoErro ?? undefined)
+        avisar.erro('A decisão ainda não foi aplicada ao pedido', atualizada.ultimoErro ?? 'Tente novamente em alguns minutos.')
       } else {
-        avisar.info('Decisão reenviada', atualizada.estado === 'decisao_pendente'
-          ? 'O comando ao serviço de pedidos está pendente de confirmação.' : 'O serviço de pedidos recebeu a decisão.')
+        avisar.sucesso('Nova tentativa enviada', atualizada.estado === 'decisao_pendente'
+          ? 'A decisão está sendo aplicada ao pedido.' : 'A decisão foi aplicada ao pedido.')
       }
     } catch {
-      avisar.erro('Não foi possível reenviar a decisão', 'Tente novamente.')
+      avisar.erro('Não foi possível aplicar a decisão', 'Verifique sua conexão e tente novamente.')
     } finally {
       terminar(m.id)
     }
@@ -103,9 +180,9 @@ export default function ListaMediacoes({ iniciais }: { iniciais: Mediacao[] }) {
       }
       definirLista((atual) => atual.filter((item) => item.id !== m.id))
       definirConfirmandoEncerramento(null)
-      avisar.info('Mediação encerrada sem decisão', 'O comprador pode abrir uma nova mediação para este pedido.')
+      avisar.sucesso('Mediação encerrada sem decisão', 'O comprador pode abrir uma nova mediação para este pedido.')
     } catch {
-      avisar.erro('Não foi possível encerrar a mediação', 'Tente novamente.')
+      avisar.erro('Não foi possível encerrar a mediação', 'Verifique sua conexão e tente novamente.')
     } finally {
       terminar(m.id)
     }
@@ -149,6 +226,7 @@ export default function ListaMediacoes({ iniciais }: { iniciais: Mediacao[] }) {
       <EstadoVazio
         icone={<IconeAviso tamanho={34} />}
         titulo="Nenhuma mediação aberta"
+        descricao="Quando um comprador abrir uma mediação, ela aparecerá aqui."
       />
     )
   }
@@ -165,41 +243,57 @@ export default function ListaMediacoes({ iniciais }: { iniciais: Mediacao[] }) {
             <header className="cartao-curadoria-topo">
               <span className={`selo ${CLASSE_DO_SELO_DA_MEDIACAO[decidida ? 'decidida' : falhou ? 'falha' : pendente ? 'aplicando' : emAnalise ? 'analise' : 'aguardando']} cartao-disputa-selo`}>
                 <span className="selo-ponto" />
-                {decidida ? 'Decidida' : pendente ? 'Decisão pendente' : falhou ? 'Falha na entrega' : emAnalise ? 'Em análise' : 'Aguardando abertura'}
+                {decidida ? 'Decidida' : pendente ? 'Aplicando decisão' : falhou ? 'Decisão não aplicada' : emAnalise ? 'Em análise' : 'Aguardando análise'}
               </span>
               <span className="dado-rotulo cartao-disputa-pedido">
-                {m.id} · aberta {m.aberta}
+                Pedido {codigoDoPedido(m.pedido)} · aberta em {m.aberta}
               </span>
             </header>
 
             <div className="cartao-curadoria-corpo">
               <p className="cartao-curadoria-peca">{m.assunto}</p>
-              <p className="autoria cartao-disputa-pedido">
-                {m.partes} · pedido {codigoDoPedido(m.pedido)}
-              </p>
+              <p className="autoria cartao-disputa-pedido">{m.partes}</p>
               {m.relato && <p className="texto-suave acima-2" style={{ whiteSpace: 'pre-line' }}>{m.relato}</p>}
+              {m.motivoDecisao && (decidida || pendente || falhou) && (
+                <p className="campo-ajuda acima-2" style={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
+                  <strong>Motivo da decisão:</strong> {m.motivoDecisao}
+                </p>
+              )}
             </div>
 
             <footer className="acoes-linha acoes-empilhaveis cartao-curadoria-acoes">
               {falhou ? (
                 <>
                   <p className="campo-ajuda">
-                    {`O serviço de pedidos não aplicou a decisão (${m.decisao ? DECISOES_DE_MEDIACAO[m.decisao] : 'registrada'}).`}
+                    {`Não foi possível aplicar a decisão ao pedido (${m.decisao ? DECISOES_DE_MEDIACAO[m.decisao] : 'decisão registrada'}).`}
                     {m.ultimoErro ? ` Motivo: ${m.ultimoErro}.` : ''}
                   </p>
                   <button type="button" className="botao botao-primario" disabled={processando.includes(m.id)} onClick={() => void reenviarDecisao(m)}>
-                    Reenviar ao serviço de pedidos
+                    Aplicar decisão novamente
                   </button>
                 </>
               ) : decidida || pendente ? (
                 <p className="campo-ajuda">{pendente
-                  ? `Entrega ao serviço de pedidos em processamento${m.tentativas ? ` (${m.tentativas} ${m.tentativas === 1 ? 'tentativa' : 'tentativas'})` : ''}.`
+                  ? `A decisão está sendo aplicada ao pedido${m.tentativas ? ` (${m.tentativas} ${m.tentativas === 1 ? 'tentativa' : 'tentativas'})` : ''}.`
                   : `Decisão: ${m.decisao ? DECISOES_DE_MEDIACAO[m.decisao] : 'registrada'}`}</p>
+              ) : emAnalise && confirmandoReembolso === m.id ? (
+                <ConfirmacaoReembolso
+                  pedido={codigoDoPedido(m.pedido)}
+                  ocupado={processando.includes(m.id)}
+                  aoConfirmar={(motivo) => void decidirMediacao(m, 'cancelar_reembolsar', motivo)}
+                  aoCancelar={() => definirConfirmandoReembolso(null)}
+                />
               ) : emAnalise ? (
-                <form onSubmit={(evento) => { evento.preventDefault(); const dados = new FormData(evento.currentTarget); const decisao = dados.get('decisao'); if (ehDecisaoDeMediacao(decisao)) void decidirMediacao(m, decisao) }}>
+                <form onSubmit={(evento) => {
+                  evento.preventDefault()
+                  const decisao = new FormData(evento.currentTarget).get('decisao')
+                  if (!ehDecisaoDeMediacao(decisao)) return
+                  if (decisao === 'cancelar_reembolsar') definirConfirmandoReembolso(m.id)
+                  else void decidirMediacao(m, decisao)
+                }}>
                   <label htmlFor={`decisao-${m.id}`}>Decisão</label>
                   <select id={`decisao-${m.id}`} name="decisao" required defaultValue="">
-                    <option value="" disabled>Selecione</option>
+                    <option value="" disabled>Selecione uma decisão</option>
                     {Object.entries(DECISOES_DE_MEDIACAO).map(([valor, rotulo]) => (
                       <option key={valor} value={valor}>{rotulo}</option>
                     ))}
@@ -208,7 +302,7 @@ export default function ListaMediacoes({ iniciais }: { iniciais: Mediacao[] }) {
                 </form>
               ) : (
                 <button type="button" className="botao botao-primario" disabled={processando.includes(m.id)} onClick={() => abrirMediacao(m)}>
-                  Abrir mediação
+                  Iniciar análise
                 </button>
               )}
               {encerramento(m)}

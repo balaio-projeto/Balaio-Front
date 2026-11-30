@@ -5,7 +5,11 @@ import { encaminharApi } from '../src/services/api/proxy'
 import { destinoInicial, destinoSeguro, lerSessaoDoCookie, sessaoDoUsuario } from '../src/services/sessao/cookie'
 import { papeisDaRota, rotaPermitida, rotaProtegida } from '../src/services/sessao/rotas'
 import { validarSenha } from '../src/utils/validacao'
+import { entrar } from '../src/services/api/conta.servico'
+import { segundosDoRetryAfter } from '../src/services/api/cliente'
+import { acessoFoiPausado, mensagemDeAcessoPausado } from '../src/utils/acessoPausado'
 
+const EMAIL_BLOQUEADO = 'bloqueado@teste.invalid'
 const chamadas: { caminho: string; metodo: string; headers: IncomingMessage['headers']; corpo: string }[] = []
 let statusUsuario = 200
 const contaReal = { id: '160bf59e-eabe-4d15-9f94-ef881dfac9ed', nome: 'Conta real', email: 'conta@teste.invalid', papel: 'comprador' }
@@ -17,6 +21,12 @@ const gateway = createServer(async (req, res) => {
   if (req.url === '/api/v1/usuario') {
     res.statusCode = statusUsuario
     res.end(JSON.stringify({ dados: res.statusCode === 200 ? contaReal : null, erro: res.statusCode === 200 ? null : { codigo: 'NAO_AUTENTICADO', mensagem: 'Sem sessão' } }))
+    return
+  }
+  if (corpo.includes(EMAIL_BLOQUEADO)) {
+    res.statusCode = 429
+    res.setHeader('Retry-After', '300')
+    res.end(JSON.stringify({ dados: null, erro: { codigo: 'MUITAS_TENTATIVAS', mensagem: 'Muitas tentativas de acesso. Tente novamente mais tarde.' } }))
     return
   }
   res.setHeader('Set-Cookie', 'balaio_sessao=jwt.exemplo.assinatura; Path=/api/v1; HttpOnly; SameSite=Lax; Max-Age=3600')
@@ -131,8 +141,53 @@ test('rotas por limites de segmento e política de senha alinhada ao domínio', 
   assert.equal(rotaPermitida('/orders/123', 'artesao'), true)
   assert.equal(rotaPermitida('/orders/123', 'organizador'), false)
   assert.equal(rotaPermitida('/account/details', 'admin'), true)
-  assert.ok(validarSenha('curta123'))
+  assert.ok(validarSenha('curta'))
   assert.equal(validarSenha('SenhaSomenteTeste123'), null)
   assert.ok(validarSenha('á'.repeat(37)))
   assert.ok(validarSenha('a'.repeat(12) + '\u0000'))
+})
+
+test('login bloqueado chega ao navegador como 429 com Retry-After e o IP encaminhado ao gateway', async () => {
+  chamadas.length = 0
+  const resposta = await chamar('/auth/login', 'POST', { 'X-Forwarded-For': '203.0.113.5' }, { email: EMAIL_BLOQUEADO, senha: 'qualquer' })
+  assert.equal(resposta.status, 429)
+  assert.equal(resposta.headers.get('retry-after'), '300')
+  assert.equal(resposta.headers.get('cache-control'), 'no-store')
+  assert.equal((await resposta.json()).erro.codigo, 'MUITAS_TENTATIVAS')
+  assert.equal(chamadas[0].headers['x-forwarded-for'], '203.0.113.5')
+})
+
+test('atrás da Cloudflare o gateway recebe o IP do visitante e não o do servidor de borda', async () => {
+  chamadas.length = 0
+  await chamar('/auth/login', 'POST', { 'X-Forwarded-For': '198.51.100.7, 172.70.1.1', 'CF-Connecting-IP': '198.51.100.7' }, { email: EMAIL_BLOQUEADO, senha: 'qualquer' })
+  assert.equal(chamadas[0].headers['x-forwarded-for'], '198.51.100.7')
+})
+
+test('cliente da API preserva o tempo do Retry-After no erro de login', async () => {
+  const { dados, erro } = await entrar({ email: EMAIL_BLOQUEADO, senha: 'qualquer' })
+  assert.equal(dados, null)
+  assert.equal(erro?.status, 429)
+  assert.equal(erro?.codigo, 'MUITAS_TENTATIVAS')
+  assert.equal(erro?.segundosParaNovaTentativa, 300)
+  assert.equal(acessoFoiPausado(erro), true)
+  assert.equal(acessoFoiPausado({ codigo: 'CREDENCIAIS_INVALIDAS', mensagem: 'x', status: 401 }), false)
+})
+
+test('Retry-After em segundos ou data e mensagem clara de acesso pausado', () => {
+  assert.equal(segundosDoRetryAfter('120'), 120)
+  assert.equal(segundosDoRetryAfter(null), null)
+  assert.equal(segundosDoRetryAfter('depois'), null)
+  const daquiAUmMinuto = new Date(Date.now() + 60_000).toUTCString()
+  assert.ok((segundosDoRetryAfter(daquiAUmMinuto) ?? 0) > 0)
+  assert.equal(mensagemDeAcessoPausado(300),
+    'Por segurança, o acesso foi pausado após várias tentativas. Tente novamente em 5 minutos ou redefina sua senha.')
+  assert.match(mensagemDeAcessoPausado(45), /em 1 minuto ou/)
+  assert.match(mensagemDeAcessoPausado(61), /em 2 minutos ou/)
+  assert.match(mensagemDeAcessoPausado(undefined), /em alguns minutos ou/)
+})
+
+test('senhas fáceis de adivinhar são recusadas com a mesma mensagem do domínio', () => {
+  for (const senha of ['123456', 'Senha123', 'aaaaaa', 'abcdef', '654321', 'balaio', 'QWERTY'])
+    assert.equal(validarSenha(senha), 'Essa senha é fácil de adivinhar. Escolha outra combinação.')
+  assert.equal(validarSenha('feira-de-caruaru'), null)
 })

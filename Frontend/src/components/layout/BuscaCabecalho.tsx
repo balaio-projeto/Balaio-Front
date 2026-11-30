@@ -12,9 +12,9 @@ const LIMITE_TERMO = 80
 
 const hrefDaBusca = (termo: string) => `/search?q=${encodeURIComponent(termo)}`
 
-type Props = { sugestoes?: Promise<SugestaoBusca[]> }
+type Props = { sugestoes?: Promise<SugestaoBusca[]>; idCampo?: string; focarAoAbrir?: boolean }
 
-export default function BuscaCabecalho({ sugestoes }: Props) {
+export default function BuscaCabecalho({ sugestoes, idCampo = 'busca-topo', focarAoAbrir = false }: Props) {
   const raiz = useRef<HTMLDivElement>(null)
   const roteador = useRouter()
   const parametros = useSearchParams()
@@ -59,16 +59,18 @@ export default function BuscaCabecalho({ sugestoes }: Props) {
   return (
     <div ref={raiz} className="cabecalho-busca">
       <form action="/search" role="search" onSubmit={buscar}>
-        <button type="submit" className="cabecalho-busca-botao" aria-label="Buscar">
+        <button type="submit" className="cabecalho-busca-botao" aria-label="Buscar peças">
           <IconeBusca />
         </button>
-        <label className="so-leitor" htmlFor="busca-topo">Buscar peças</label>
+        <label className="so-leitor" htmlFor={idCampo}>Buscar peças</label>
         <input
-          id="busca-topo"
+          id={idCampo}
+          autoFocus={focarAoAbrir}
+          enterKeyHint="search"
           name="q"
           type="search"
           value={consulta}
-          placeholder="Buscar técnica, artesão, território..."
+          placeholder="Busque por peça, técnica, artesão ou território"
           autoComplete="off"
           onChange={(evento) => {
             definirConsulta(evento.currentTarget.value)
@@ -161,5 +163,5 @@ function ListaSugestoes({ sugestoes, consulta, aoEscolherTermo, aoAbrirPerfil }:
 }
 
 function SemSugestoes({ consulta }: { consulta: string }) {
-  return <p>Nenhuma sugestão. Pressione Enter para buscar por “{consulta}”.</p>
+  return <p>Nenhuma sugestão encontrada. Pressione Enter para buscar por “{consulta}”.</p>
 }

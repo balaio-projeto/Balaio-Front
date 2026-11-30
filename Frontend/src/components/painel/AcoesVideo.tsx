@@ -33,10 +33,10 @@ export default function AcoesVideo({ id, publicado }: { id: string; publicado: b
     return (
       <div className="video-painel-acoes">
         <p className="video-painel-pergunta" role="status">
-          Remover este vídeo? Os comentários também serão apagados, e isso não pode ser desfeito.
+          Remover este vídeo? Os comentários dele também serão apagados. Essa ação não pode ser desfeita.
         </p>
         <button ref={refConfirmar} type="button" className="botao botao-perigo" disabled={removendo} onClick={() => void remover()}>
-          {removendo ? 'Removendo…' : 'Confirmar remoção'}
+          {removendo ? 'Removendo…' : 'Remover vídeo'}
         </button>
         <button type="button" className="botao botao-fantasma" disabled={removendo} onClick={() => definirConfirmando(false)}>
           Cancelar
@@ -47,8 +47,8 @@ export default function AcoesVideo({ id, publicado }: { id: string; publicado: b
 
   return (
     <div className="video-painel-acoes">
-      <Link href={`/dashboard/videos/${encodeURIComponent(id)}`} className="botao botao-secundario">Editar</Link>
-      <button type="button" className="botao botao-fantasma" onClick={() => definirConfirmando(true)}>Remover</button>
+      <Link href={`/dashboard/videos/${encodeURIComponent(id)}`} className="botao botao-secundario">Editar vídeo</Link>
+      <button type="button" className="botao botao-fantasma" onClick={() => definirConfirmando(true)}>Remover vídeo</button>
       {publicado && (
         <Link
           href={`/videos#${encodeURIComponent(id)}`}
@@ -57,7 +57,7 @@ export default function AcoesVideo({ id, publicado }: { id: string; publicado: b
           rel="noopener"
         >
           <IconeNovaAba tamanho={15} />
-          Ver no ateliê
+          Ver vídeo publicado
           <span className="so-leitor"> (abre em nova aba)</span>
         </Link>
       )}

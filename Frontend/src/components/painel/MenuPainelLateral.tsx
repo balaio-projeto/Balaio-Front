@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { Retrato } from '@/components/ui/Basicos'
-import { IconeSelo, IconeSetaDireita } from '@/components/ui/Icones'
+import { IconeInfo, IconeSelo, IconeSetaDireita } from '@/components/ui/Icones'
 import BotaoSair from '@/components/conta/BotaoSair'
 import { itensPorGrupo, type ChavePainel, type ContagensPainel } from '@/components/painel/itensPainel'
 import type { Artesao } from '@/types/dominio'
@@ -43,6 +43,13 @@ export default function MenuPainelLateral({ ativo, artesao, contagens }: Props) 
           ))}
         </div>
       ))}
+
+      <div className="menu-grupo">
+        <Link href="/help?para=artesaos" className="menu-item">
+          <IconeInfo />
+          Central de ajuda
+        </Link>
+      </div>
 
       {artesao && (
         <Link href={`/artisans/${artesao.slug}`} className="menu-ver-loja">

@@ -10,12 +10,12 @@ export default function BotaoRastreio({ codigo, transportadora, className, child
   children: ReactNode
 }) {
   async function copiar() {
-    if (!codigo) return avisar.info('O código de rastreamento ainda não foi informado')
+    if (!codigo) return avisar.info('O código de rastreio ainda não foi informado pelo artesão.')
     try {
       await navigator.clipboard.writeText(codigo)
-      avisar.sucesso('Código de rastreamento copiado', `Use ${codigo} no site da ${transportadora ?? 'transportadora'}.`)
+      avisar.sucesso('Código de rastreio copiado.', `Use ${codigo} no site da ${transportadora ?? 'transportadora'}.`)
     } catch {
-      avisar.erro('Não foi possível copiar automaticamente', `Copie o código manualmente: ${codigo}`)
+      avisar.erro('Não foi possível copiar o código', `Selecione e copie manualmente: ${codigo}`)
     }
   }
 

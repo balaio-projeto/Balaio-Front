@@ -19,17 +19,24 @@ before(async () => {
 after(async () => { await new Promise<void>((resolve) => server.close(() => resolve())) })
 
 for (const [name, password] of [
-  ['12 caracteres ASCII', 'a'.repeat(12)], ['72 bytes ASCII', 'a'.repeat(72)],
-  ['36 acentos, 72 bytes', 'é'.repeat(36)], ['12 emojis, 48 bytes', '😀'.repeat(12)],
-  ['18 emojis, 72 bytes', '😀'.repeat(18)], ['combinação de caracteres', 'a'.repeat(10) + 'é😀'],
-  ['espaço não separável conforme política Java', '\u00a0'.repeat(12)],
+  ['6 caracteres ASCII', 'a'.repeat(5) + 'b'], ['72 bytes ASCII', 'a'.repeat(71) + 'b'],
+  ['36 acentos, 72 bytes', 'éè'.repeat(18)], ['6 emojis, 24 bytes', '😀🔒'.repeat(3)],
+  ['18 emojis, 72 bytes', '😀🔒'.repeat(9)], ['combinação de caracteres', 'a'.repeat(10) + 'é😀'],
+  ['sequência quebrada', '1234567a'], ['repetição quebrada', 'aaaaab'], ['frase com palavra comum', 'balaio2026!'],
+  ['espaço não separável conforme política Java', 'a' + '\u00a0'.repeat(11)],
   ['espaço literal sem trim', ' ${SEGREDO} '],
 ] as const) {
   test(`política compartilhada aceita ${name}`, () => assert.equal(validarSenha(password), null))
 }
+for (const password of ['123456', '654321', '123123', '111111', 'senha1', 'SENHA123', 'Qwerty', 'abc123', '102030',
+  'Brasil', 'artesanato', 'BALAIO', '1234567890', 'aaaaaa', 'AaAaAa', '🔒🔒🔒🔒🔒🔒', 'abcdef', 'ABCDEFGH', 'fedcba',
+  '0123456789', '98765432', 'mnopqr']) {
+  test(`política compartilhada recusa senha fácil ${password}`, () =>
+    assert.equal(validarSenha(password), 'Essa senha é fácil de adivinhar. Escolha outra combinação.'))
+}
 for (const [name, password] of [
-  ['11 caracteres ASCII', 'a'.repeat(11)], ['73 bytes ASCII', 'a'.repeat(73)],
-  ['37 acentos, 74 bytes', 'é'.repeat(37)], ['11 emojis apesar de 22 unidades UTF-16', '😀'.repeat(11)],
+  ['5 caracteres ASCII', 'a'.repeat(5)], ['73 bytes ASCII', 'a'.repeat(73)],
+  ['37 acentos, 74 bytes', 'é'.repeat(37)], ['5 emojis apesar de 10 unidades UTF-16', '😀'.repeat(5)],
   ['19 emojis, 76 bytes', '😀'.repeat(19)], ['controle', 'a'.repeat(12) + '\u0000'],
   ['UTF-16 inválido', 'a'.repeat(12) + '\ud800'], ['somente espaços', ' '.repeat(12)],
 ] as const) {

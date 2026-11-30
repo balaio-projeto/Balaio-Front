@@ -55,7 +55,7 @@ export default function FormMediacao({ pedidoId, pecaNome, pecaImagem }: Props) 
     listarMediacoesDasPartes().then((r) => {
       if (!vivo) return
       if (r.erro || !r.dados) {
-        definirErroConsulta(r.erro?.mensagem ?? 'Não foi possível consultar as mediações deste pedido.')
+        definirErroConsulta(r.erro?.mensagem ?? 'Não foi possível carregar as mediações deste pedido. Atualize a página para tentar novamente.')
         definirConsulta('erro')
         return
       }
@@ -64,7 +64,7 @@ export default function FormMediacao({ pedidoId, pecaNome, pecaImagem }: Props) 
       definirConsulta('pronta')
     }).catch(() => {
       if (!vivo) return
-      definirErroConsulta('Não foi possível consultar as mediações deste pedido.')
+      definirErroConsulta('Não foi possível carregar as mediações deste pedido. Atualize a página para tentar novamente.')
       definirConsulta('erro')
     })
     return () => { vivo = false }
@@ -84,7 +84,7 @@ export default function FormMediacao({ pedidoId, pecaNome, pecaImagem }: Props) 
       const resposta = await cancelarMediacao(mediacao.id)
       if (resposta.erro || !resposta.dados) {
         if (resposta.erro?.codigo === 'MEDIACAO_CONFLITANTE') {
-          avisar.erro('A mediação já não pode ser cancelada', resposta.erro.mensagem)
+          avisar.erro('Não é mais possível desistir desta mediação', resposta.erro.mensagem)
           definirConfirmandoDesistencia(false)
           definirAberta(null)
           consultarNovamente()
@@ -95,7 +95,7 @@ export default function FormMediacao({ pedidoId, pecaNome, pecaImagem }: Props) 
       }
       definirConfirmandoDesistencia(false)
       definirAberta(resposta.dados)
-      avisar.sucesso('Você desistiu da mediação', 'Se precisar, é possível abrir uma nova para este pedido.')
+      avisar.sucesso('Mediação encerrada.', 'Se precisar, você pode abrir uma nova mediação para este pedido.')
     } catch {
       definirErroDesistencia('Não foi possível desistir da mediação. Tente novamente.')
     } finally {
@@ -115,7 +115,7 @@ export default function FormMediacao({ pedidoId, pecaNome, pecaImagem }: Props) 
 
     const motivoEscolhido = motivos.find((m) => m.chave === motivo)
     const problemaMotivo = motivoEscolhido ? null : 'Escolha o que aconteceu com o pedido'
-    const problemaRelato = relato.trim() ? null : 'Conte o que aconteceu. É o que a plataforma vai ler primeiro'
+    const problemaRelato = relato.trim() ? null : 'Descreva o que aconteceu. Essa é a primeira informação analisada pela equipe do Balaio'
     definirErroMotivo(problemaMotivo)
     definirErroRelato(problemaRelato)
 
@@ -125,7 +125,7 @@ export default function FormMediacao({ pedidoId, pecaNome, pecaImagem }: Props) 
       } else {
         document.getElementById('mediacao-relato')?.focus()
       }
-      avisar.erro('Confira os campos destacados', 'Falta escolher o motivo ou contar o que aconteceu.')
+      avisar.erro('Revise os campos destacados', 'Selecione o motivo e descreva o que aconteceu.')
       return
     }
 
@@ -141,12 +141,12 @@ export default function FormMediacao({ pedidoId, pecaNome, pecaImagem }: Props) 
 Solução desejada: ${solucaoDesejada}` : relato.trim(),
       })
       if (resposta.erro?.codigo === 'MEDIACAO_EXISTENTE') {
-        avisar.info('Este pedido já tem uma mediação', 'Mostramos abaixo o andamento da mediação existente.')
+        avisar.info('Este pedido já tem uma mediação aberta', 'Confira abaixo o andamento.')
         consultarNovamente()
         return
       }
-      if (resposta.erro || !resposta.dados) { avisar.erro('Não foi possível abrir mediação', resposta.erro?.mensagem); return }
-      avisar.sucesso('Pedido de mediação registrado')
+      if (resposta.erro || !resposta.dados) { avisar.erro('Não foi possível abrir a mediação', resposta.erro?.mensagem ?? 'Tente novamente em instantes.'); return }
+      avisar.sucesso('Mediação aberta.', 'A equipe do Balaio e o artesão foram notificados.')
       definirAberta(resposta.dados)
     } finally {
       envioEmAndamento.current = false
@@ -154,7 +154,7 @@ Solução desejada: ${solucaoDesejada}` : relato.trim(),
     }
   }
 
-  if (consulta === 'carregando' && !aberta) return <EstadoCarregando rotulo="Consultando mediações do pedido…" cartoes={1} />
+  if (consulta === 'carregando' && !aberta) return <EstadoCarregando rotulo="Carregando as mediações do pedido…" cartoes={1} />
   if (consulta === 'erro' && !aberta) return <EstadoErro mensagem={erroConsulta ?? undefined} aoTentarNovamente={consultarNovamente} />
 
   if (aberta?.estado === 'cancelada') {
@@ -167,7 +167,7 @@ Solução desejada: ${solucaoDesejada}` : relato.trim(),
         </span>
         <h2 className="secao-titulo">Você desistiu desta mediação</h2>
         <p className="texto-suave abaixo-4">
-          A mediação <strong>{aberta.id}</strong>, sobre o pedido {codigoDoPedido(aberta.pedido)}, foi encerrada sem decisão
+          A mediação <strong>{codigoDoPedido(aberta.id)}</strong>, sobre o pedido {codigoDoPedido(aberta.pedido)}, foi encerrada sem decisão
           {aberta.canceladaEm ? ` em ${aberta.canceladaEm}` : ''}. Se o problema continuar, você pode abrir uma nova
           mediação para este pedido.
         </p>
@@ -192,24 +192,29 @@ Solução desejada: ${solucaoDesejada}` : relato.trim(),
           <span className="selo-ponto" />
           {situacao.rotulo}
         </span>
-        <h2 className="secao-titulo">{situacao.encerrada ? 'Sua mediação foi decidida' : 'Recebemos seu pedido de ajuda'}</h2>
+        <h2 className="secao-titulo">{situacao.encerrada ? 'Sua mediação foi concluída' : 'Recebemos sua solicitação de mediação'}</h2>
         <p className="texto-suave abaixo-4">
-          Sua mediação ficou registrada com o protocolo <strong>{aberta.id}</strong>, sobre o pedido {codigoDoPedido(aberta.pedido)}
+          Sua mediação foi registrada com o protocolo <strong>{codigoDoPedido(aberta.id)}</strong>, referente ao pedido {codigoDoPedido(aberta.pedido)}
           {aberta.aberta ? `, aberta em ${aberta.aberta}` : ''}.
         </p>
         <dl className="abaixo-4">
           <dt className="dado-rotulo">Motivo</dt>
           <dd className="dado-valor abaixo-2">{aberta.assunto}</dd>
           <dt className="dado-rotulo">Decisão da plataforma</dt>
-          <dd className="dado-valor">{situacao.decisao ?? 'Ainda não há decisão.'}</dd>
+          <dd className="dado-valor">{situacao.decisao ?? 'Aguardando decisão.'}</dd>
+          {situacao.decisao && aberta.motivoDecisao && (
+            <dd className="texto-suave acima-2" style={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
+              Motivo: {aberta.motivoDecisao}
+            </dd>
+          )}
         </dl>
         {!situacao.encerrada && (
           <>
-            <h3 className="campo-rotulo abaixo-2">O que acontece agora</h3>
+            <h3 className="campo-rotulo abaixo-2">Próximos passos</h3>
             <ol className="lista-passos-evento abaixo-4">
-              <li>O artesão é avisado e tem 48h para responder por aqui.</li>
-              <li>Enquanto isso, o repasse do pagamento fica retido pela plataforma.</li>
-              <li>Se não houver acordo, a equipe de curadoria decide com base na conversa e nas fotos.</li>
+              <li>O artesão é notificado e tem 48 horas para responder.</li>
+              <li>Enquanto isso, o pagamento ao ateliê fica retido pelo Balaio.</li>
+              <li>Se não houver acordo, a equipe do Balaio decide com base na conversa e nas fotos do pedido.</li>
             </ol>
           </>
         )}
@@ -241,7 +246,7 @@ Solução desejada: ${solucaoDesejada}` : relato.trim(),
             <div>
               <h3 id="titulo-desistir-mediacao">Desistir desta mediação?</h3>
               <p>
-                A plataforma encerra o caso sem decisão e o pedido continua como está. Se precisar, você poderá abrir uma
+                O caso será encerrado sem decisão, e o pedido continuará como está. Se precisar, você poderá abrir uma
                 nova mediação depois.
               </p>
               {erroDesistencia && <p className="cancelamento-erro" role="alert">{erroDesistencia}</p>}
@@ -258,7 +263,7 @@ Solução desejada: ${solucaoDesejada}` : relato.trim(),
                   Manter mediação
                 </button>
                 <button type="button" className="botao botao-perigo" disabled={desistindo} onClick={() => void desistir(aberta)}>
-                  {desistindo ? 'Desistindo…' : 'Sim, desistir'}
+                  {desistindo ? 'Encerrando…' : 'Desistir da mediação'}
                 </button>
               </div>
             </div>
@@ -311,13 +316,13 @@ Solução desejada: ${solucaoDesejada}` : relato.trim(),
 
       <Campo
         rotulo="Conte o que aconteceu"
-        ajuda="Fotos podem ser enviadas depois, pela conversa do pedido."
+        ajuda="Se precisar enviar fotos, use a conversa do pedido."
         id="mediacao-relato"
         erro={erroRelato ?? undefined}
       >
         <textarea
           id="mediacao-relato"
-          placeholder="Exemplo: o prazo era 26 de março, escrevi para o artesão duas vezes e não tive resposta."
+          placeholder="Ex.: o prazo de entrega era 26 de março. Enviei duas mensagens ao artesão e não tive resposta."
           value={relato}
           onChange={(e) => {
             definirRelato(e.target.value)

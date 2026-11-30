@@ -42,10 +42,10 @@ export default function EnderecosEntrega({ iniciais }: { iniciais: EnderecoUsuar
     if (!iniciarOperacao()) return
     try {
       const resposta = await atualizarEndereco(endereco.id, { principal: true })
-      if (!resposta.dados) return avisar.erro('Não foi possível atualizar', resposta.erro?.mensagem)
+      if (!resposta.dados) return avisar.erro('Não foi possível definir o endereço principal', resposta.erro?.mensagem ?? 'Tente novamente em instantes.')
       definirEnderecos((atuais) => atuais.map((e) => ({ ...e, principal: e.id === endereco.id })))
       await recarregar()
-      avisar.sucesso(`"${endereco.apelido}" agora é o endereço principal`)
+      avisar.sucesso(`"${endereco.apelido}" agora é o seu endereço principal.`)
     } finally {
       finalizarOperacao()
     }
@@ -55,7 +55,7 @@ export default function EnderecosEntrega({ iniciais }: { iniciais: EnderecoUsuar
     if (!iniciarOperacao()) return
     try {
       const resposta = await excluirEndereco(endereco.id)
-      if (!resposta.dados) return avisar.erro('Não foi possível excluir', resposta.erro?.mensagem)
+      if (!resposta.dados) return avisar.erro('Não foi possível excluir o endereço', resposta.erro?.mensagem ?? 'Tente novamente em instantes.')
       definirEnderecos((atuais) => {
         const restantes = atuais.filter((e) => e.id !== endereco.id)
         return endereco.principal && restantes.length > 0
@@ -64,7 +64,7 @@ export default function EnderecosEntrega({ iniciais }: { iniciais: EnderecoUsuar
       })
       await recarregar()
       definirEmEdicao((atual) => atual === endereco.id ? null : atual)
-      avisar.sucesso(`Endereço "${endereco.apelido}" excluído`)
+      avisar.sucesso(`Endereço "${endereco.apelido}" excluído.`)
     } finally {
       finalizarOperacao()
     }
@@ -74,12 +74,12 @@ export default function EnderecosEntrega({ iniciais }: { iniciais: EnderecoUsuar
     if (!iniciarOperacao()) return
     try {
       const resposta = id === NOVO ? await criarEndereco(dados) : await atualizarEndereco(id, dados)
-      if (!resposta.dados) return avisar.erro('Não foi possível salvar', resposta.erro?.mensagem)
+      if (!resposta.dados) return avisar.erro('Não foi possível salvar o endereço', resposta.erro?.mensagem ?? 'Tente novamente em instantes.')
       const salvo = resposta.dados
       definirEnderecos((atuais) => id === NOVO ? [...atuais, salvo] : atuais.map((e) => (e.id === id ? salvo : e)))
       await recarregar()
       definirEmEdicao((atual) => atual === id ? null : atual)
-      avisar.sucesso('Endereço salvo')
+      avisar.sucesso('Endereço salvo.')
     } finally {
       finalizarOperacao()
     }
@@ -101,6 +101,9 @@ export default function EnderecosEntrega({ iniciais }: { iniciais: EnderecoUsuar
   return (
     <section className="cartao" aria-busy={processando}>
       <h2 className="secao-titulo">{emEdicao === NOVO && enderecos.length === 0 ? 'Novo endereço' : 'Endereços salvos'}</h2>
+      {enderecos.length === 0 && emEdicao !== NOVO && (
+        <p className="texto-suave">Você ainda não tem endereços salvos. Adicione um endereço para agilizar suas próximas compras.</p>
+      )}
       {enderecos.map((e) => (
         <div className="endereco" key={e.id}>
           <div className="encolhivel">
@@ -126,10 +129,10 @@ export default function EnderecosEntrega({ iniciais }: { iniciais: EnderecoUsuar
                   className="botao botao-compacto botao-fantasma"
                   onClick={() => tornarPrincipal(e)}
                   disabled={processando}
-                  aria-label={`Tornar "${e.apelido}" o endereço principal`}
+                  aria-label={`Definir "${e.apelido}" como endereço principal`}
                 >
                   <IconeEstrela tamanho={15} />
-                  Tornar principal
+                  Definir como principal
                 </button>
               )}
               <button

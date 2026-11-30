@@ -29,17 +29,27 @@ export async function buscar<T>(caminho: string, opcoes?: RequestInit): Promise<
     if (!resposta.ok) {
       if (resposta.status === 401) avisarSessaoRecusada(caminho)
       const resultado = falha(corpo?.erro?.codigo ?? `HTTP_${resposta.status}`,
-        corpo?.erro?.mensagem ?? 'Não foi possível concluir a solicitação.',
+        corpo?.erro?.mensagem ?? 'Não foi possível concluir a operação. Tente novamente em instantes.',
         corpo?.erro?.campos, corpo?.erro?.campo)
       resultado.erro!.status = resposta.status
+      const segundosParaNovaTentativa = segundosDoRetryAfter(resposta.headers.get('retry-after'))
+      if (segundosParaNovaTentativa !== null) resultado.erro!.segundosParaNovaTentativa = segundosParaNovaTentativa
       return resultado
     }
     if (resposta.status === 204) return { dados: null, erro: null }
-    if (!corpo || typeof corpo !== 'object' || Array.isArray(corpo) || !('dados' in corpo) || !('erro' in corpo)) return falha('RESPOSTA_INVALIDA', 'O servidor retornou uma resposta inválida.')
+    if (!corpo || typeof corpo !== 'object' || Array.isArray(corpo) || !('dados' in corpo) || !('erro' in corpo)) return falha('RESPOSTA_INVALIDA', 'Não foi possível concluir a operação. Tente novamente em instantes.')
     return corpo as RespostaApi<T>
   } catch {
-    return falha('ERRO_REDE', 'Não foi possível falar com o servidor.')
+    return falha('ERRO_REDE', 'Não foi possível conectar ao Balaio. Verifique sua conexão e tente novamente.')
   }
+}
+
+export function segundosDoRetryAfter(valor: string | null): number | null {
+  if (!valor) return null
+  const texto = valor.trim()
+  if (/^\d+$/.test(texto)) return Number(texto)
+  const data = Date.parse(texto)
+  return Number.isNaN(data) ? null : Math.max(0, Math.ceil((data - Date.now()) / 1000))
 }
 
 export function comToken(token?: string): RequestInit | undefined {

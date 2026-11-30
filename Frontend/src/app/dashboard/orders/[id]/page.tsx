@@ -4,6 +4,7 @@ import { Migalhas } from '@/components/ui/Basicos'
 import ConversaPedido from '@/components/pedido/ConversaPedido'
 import CompradorDoPedido from '@/components/pedido/CompradorDoPedido'
 import ResumoItensPedido from '@/components/pedido/ResumoItensPedido'
+import DetalhesDaCompra from '@/components/pedido/DetalhesDaCompra'
 import { pedidoInexistente } from '@/components/pedido/acaoCancelamentoPedido'
 import { IconeSetaDireita } from '@/components/ui/Icones'
 import { rotuloEstadoPedido } from '@/constants/rotulos'
@@ -17,9 +18,14 @@ import { PROVEDOR_FRETE_LOCAL } from '@/utils/frete'
 export const dynamic = 'force-dynamic'
 
 const PROXIMO_PASSO: Partial<Record<EstadoPedido, string>> = {
-  confirmado: 'Aceite ou recuse este pedido em Novos pedidos recebidos, no painel.',
-  producao: 'Quando despachar, registre o envio com o código de rastreio no painel.',
-  enviado: 'Quando o comprador receber, marque o pedido como entregue no painel.',
+  confirmado: 'Aceite ou recuse este pedido na lista de novos pedidos do painel.',
+  producao: 'Depois de despachar a peça, registre o envio com o código de rastreio no painel.',
+  enviado: 'Quando o comprador receber a peça, marque o pedido como entregue no painel.',
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  return { title: `Pedido ${codigoDoPedido(id)}` }
 }
 
 export default async function PedidoDoArtesao({ params }: { params: Promise<{ id: string }> }) {
@@ -37,9 +43,9 @@ export default async function PedidoDoArtesao({ params }: { params: Promise<{ id
 
   return (
     <>
-      <Migalhas trilha={[{ texto: 'Painel do artesão', href: '/dashboard' }, { texto: `Pedido ${codigo}` }]} />
+      <Migalhas trilha={[{ texto: 'Painel do ateliê', href: '/dashboard' }, { texto: `Pedido ${codigo}` }]} />
       <h1 className="titulo-pagina">Pedido {codigo}</h1>
-      <p className="subtitulo-pagina">Combine detalhes e prazos com quem comprou pela conversa deste pedido.</p>
+      <p className="subtitulo-pagina">Use a conversa deste pedido para combinar detalhes e prazos com o comprador.</p>
 
       <section className="cartao abaixo-5" data-pedido-id={pedido.id}>
         <div className="linha-flex linha-entre">
@@ -58,12 +64,13 @@ export default async function PedidoDoArtesao({ params }: { params: Promise<{ id
         </div>
 
         <ResumoItensPedido pedido={pedido} />
+        <DetalhesDaCompra pedido={pedido} publico="artesao" />
 
         {pedido.freteProvedor === PROVEDOR_FRETE_LOCAL ? (
           <div className="entrega-artesao acima-4">
             <p className="dado-rotulo">Entrega</p>
             <p className="dado-valor">{pedido.freteOpcao ?? 'Entrega combinada'}</p>
-            <p className="texto-suave">Combine o local e o horário com quem comprou pela conversa abaixo.</p>
+            <p className="texto-suave">Combine o local e o horário da entrega com o comprador pela conversa abaixo.</p>
           </div>
         ) : pedido.enderecoEntrega?.endereco ? (
           <div className="entrega-artesao acima-4">
@@ -79,7 +86,7 @@ export default async function PedidoDoArtesao({ params }: { params: Promise<{ id
 
         {pedido.rastreio && (
           <p className="texto-suave acima-3">
-            Rastreio: <strong>{pedido.rastreio}</strong>{pedido.transportadora ? ` · ${pedido.transportadora}` : ''}
+            Código de rastreio: <strong>{pedido.rastreio}</strong>{pedido.transportadora ? ` · ${pedido.transportadora}` : ''}
           </p>
         )}
         {pedido.motivoEncerramento && <p className="texto-suave acima-3">{pedido.motivoEncerramento}</p>}

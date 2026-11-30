@@ -47,7 +47,7 @@ export default function SeletorEnderecoSalvo({
         />
         <span className="encolhivel">
           <span className="linha-flex" style={{ fontWeight: 600 }}>Usar outro endereço</span>
-          <span className="campo-ajuda">Vale só para esta compra.</span>
+          <span className="campo-ajuda">Usado apenas nesta compra.</span>
         </span>
       </label>
       <Link href="/account/addresses" className="botao-texto">Gerenciar endereços</Link>

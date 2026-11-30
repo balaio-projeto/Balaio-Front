@@ -16,13 +16,13 @@ function estadoDefinitivo(pedido: Pedido): boolean {
 }
 
 function mensagem(pedido: Pedido): string {
-  if (pagamentoConfirmado(pedido.estado)) return 'Pagamento confirmado pelo provedor de teste.'
-  if (pedido.estado === 'reembolsado') return 'Reembolso confirmado pelo provedor de teste.'
-  if (pedido.estado === 'reembolso_pendente') return 'Reembolso solicitado; aguardando confirmação do provedor.'
-  if (pedido.estado === 'cancelamento_pendente') return 'Cancelamento solicitado; aguardando confirmação do provedor.'
-  if (pedido.estado === 'falha_pagamento') return 'O pagamento não foi concluído e o pedido foi encerrado. A peça volta para a vitrine.'
-  if (pedidoEncerrado(pedido.estado)) return 'Este pedido foi encerrado. Consulte os detalhes do pedido.'
-  return 'Aguardando confirmação do pagamento pelo Mercado Pago. O retorno ao site não confirma a cobrança.'
+  if (pagamentoConfirmado(pedido.estado)) return 'Pagamento confirmado pelo Mercado Pago.'
+  if (pedido.estado === 'reembolsado') return 'Reembolso confirmado pelo Mercado Pago.'
+  if (pedido.estado === 'reembolso_pendente') return 'Reembolso solicitado. Aguardando a confirmação do Mercado Pago.'
+  if (pedido.estado === 'cancelamento_pendente') return 'Cancelamento solicitado. Aguardando a confirmação do Mercado Pago.'
+  if (pedido.estado === 'falha_pagamento') return 'O pagamento não foi concluído, e o pedido foi encerrado. A peça voltou a ficar disponível na vitrine.'
+  if (pedidoEncerrado(pedido.estado)) return 'Este pedido foi encerrado. Os detalhes estão disponíveis na página do pedido.'
+  return 'Aguardando a confirmação do pagamento pelo Mercado Pago. Esta página é atualizada automaticamente.'
 }
 
 export default function EstadoPagamento({ inicial }: { inicial: Pedido }) {
@@ -76,8 +76,8 @@ export default function EstadoPagamento({ inicial }: { inicial: Pedido }) {
       )}
       {consultaEsgotada && (
         <p className="campo-ajuda acima-3">
-          Paramos de atualizar automaticamente.{' '}
-          <button type="button" className="botao-texto" onClick={consultarDeNovo}>Verificar novamente</button>
+          A atualização automática foi pausada.{' '}
+          <button type="button" className="botao-texto" onClick={consultarDeNovo}>Verificar pagamento</button>
         </p>
       )}
     </div>

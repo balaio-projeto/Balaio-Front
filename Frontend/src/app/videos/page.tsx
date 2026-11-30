@@ -12,8 +12,8 @@ import { lerSessao } from '@/services/sessao/servidor'
 import type { Peca, Video } from '@/types/dominio'
 
 export const metadata = {
-  title: 'Ateliê ao vivo | Balaio',
-  description: 'Vídeos curtos em que os artesãos mostram o processo por trás de cada peça.',
+  title: 'Vídeos',
+  description: 'Vídeos curtos em que os artesãos de Pernambuco mostram o processo de produção de cada peça.',
 }
 
 const PECAS_BUSCADAS_POR_VEZ = 10
@@ -52,24 +52,24 @@ export default async function Videos() {
 
   return (
     <Pagina>
-      <Migalhas trilha={[{ texto: 'Início', href: '/' }, { texto: 'Ateliê ao vivo' }]} />
+      <Migalhas trilha={[{ texto: 'Início', href: '/' }, { texto: 'Vídeos' }]} />
 
-      <h1 className="so-leitor">Ateliê ao vivo</h1>
+      <h1 className="so-leitor">Vídeos dos artesãos</h1>
 
       {falhou ? (
         <EstadoErro mensagem={videos.erro?.mensagem ?? artesaos.erro?.mensagem ?? pecas.erro?.mensagem} />
       ) : listaVideos.length === 0 ? (
         <EstadoVazio
           icone={<IconePlay tamanho={34} />}
-          titulo="Nenhum vídeo publicado ainda"
+          titulo="Nenhum vídeo publicado"
           descricao={
             podePublicar
-              ? 'Mostre o processo por trás das suas peças e seja o primeiro a aparecer aqui.'
-              : 'Em breve os artesãos vão mostrar aqui o processo por trás de cada peça.'
+              ? 'Publique um vídeo curto mostrando como você produz suas peças.'
+              : 'Os artesãos ainda não publicaram vídeos. Enquanto isso, conheça as peças do catálogo.'
           }
           acao={botaoPublicar || (
             <Link href="/search" className="botao botao-primario">
-              Explorar o catálogo
+              Ver catálogo de peças
             </Link>
           )}
         />
@@ -99,23 +99,23 @@ export default async function Videos() {
           <div className="video-fim">
             {listaIncompleta ? (
               <>
-                <p className="texto-forte">Esses são os {listaVideos.length} vídeos mais recentes</p>
+                <p className="texto-forte">Estes são os {listaVideos.length} vídeos mais recentes</p>
                 <p>
                   {videos.cortadoPor === 'falha'
-                    ? 'Não foi possível carregar os vídeos mais antigos agora. Tente recarregar a página.'
-                    : 'Por enquanto o feed mostra só os mais recentes.'}
+                    ? 'Não foi possível carregar os vídeos mais antigos. Atualize a página para tentar novamente.'
+                    : 'No momento, exibimos apenas os vídeos mais recentes.'}
                 </p>
               </>
             ) : (
               <>
-                <p className="texto-forte">Você chegou ao fim por enquanto</p>
-                <p>Novos vídeos entram toda semana.</p>
+                <p className="texto-forte">Você já viu todos os vídeos</p>
+                <p>Volte em breve para conferir novas publicações dos artesãos.</p>
               </>
             )}
             {botaoPublicar}
             {listaVideos[0] && (
               <Link href={`#${listaVideos[0].id}`} className="botao botao-fantasma">
-                Voltar ao início
+                Voltar ao primeiro vídeo
               </Link>
             )}
           </div>

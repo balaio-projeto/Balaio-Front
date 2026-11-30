@@ -9,8 +9,8 @@ const CACHE_DE_ARQUIVO_IMUTAVEL = 'public, max-age=31536000, immutable'
 const PRAZO_ESCRITA_DE_PECA_MS = 60_000
 const CAMINHO_DE_SAIDA = '/auth/logout'
 const PRAZO_CABECALHOS_MIDIA_MS = 10 * 60_000
-const CABECALHOS_ENCAMINHADOS = ['accept', 'content-type', 'origin', 'idempotency-key']
-const CABECALHOS_DE_RESPOSTA = ['content-type', 'content-disposition', 'www-authenticate']
+const CABECALHOS_ENCAMINHADOS = ['accept', 'content-type', 'origin', 'idempotency-key', 'x-forwarded-for']
+const CABECALHOS_DE_RESPOSTA = ['content-type', 'content-disposition', 'www-authenticate', 'retry-after']
 const CABECALHOS_DE_MIDIA = ['content-range', 'accept-ranges', 'content-length']
 
 function erro(status: number, codigo: string, mensagem: string, cookies: string[] = []) {
@@ -81,6 +81,8 @@ function cabecalhosParaOGateway(requisicao: Request, midia: boolean): Headers {
     const valor = requisicao.headers.get(nome)
     if (valor) headers.set(nome, valor)
   }
+  const ipDoVisitanteNaCloudflare = requisicao.headers.get('cf-connecting-ip')?.trim()
+  if (ipDoVisitanteNaCloudflare) headers.set('x-forwarded-for', ipDoVisitanteNaCloudflare)
   const sessao = cookiesDeSessao(requisicao)
   if (sessao.length) headers.set('cookie', sessao[0])
   const autorizacao = requisicao.headers.get('authorization')
@@ -126,10 +128,10 @@ function respostaAoNavegador(resposta: Response, url: URL, midia: boolean, image
 export async function encaminharApi(requisicao: Request): Promise<Response> {
   const url = new URL(requisicao.url)
   const caminho = url.pathname.slice(PREFIXO_DA_API.length)
-  if (caminhoInvalido(url, caminho)) return erro(400, 'REQUISICAO_INVALIDA', 'Requisição inválida.')
+  if (caminhoInvalido(url, caminho)) return erro(400, 'REQUISICAO_INVALIDA', 'Não foi possível processar a solicitação. Atualize a página e tente novamente.')
   const metodo = requisicao.method.toUpperCase()
   if (AUTENTICACAO.has(caminho) && metodo !== 'POST') {
-    return erro(405, 'METODO_NAO_PERMITIDO', 'Método não permitido.')
+    return erro(405, 'METODO_NAO_PERMITIDO', 'Esta operação não está disponível.')
   }
   const semCorpo = ['GET', 'HEAD'].includes(metodo)
   const imagemPerfil = ehLeituraDeImagemPerfil(metodo, caminho)
@@ -138,12 +140,12 @@ export async function encaminharApi(requisicao: Request): Promise<Response> {
     return erro(404, 'RECURSO_NAO_ENCONTRADO', 'Arquivo não encontrado.')
   }
   if (!semCorpo && tokenDoCookie(requisicao) && !requisicao.headers.get('authorization') && !origemPermitida(requisicao)) {
-    return erro(403, 'SEM_PERMISSAO', 'Origem não permitida.')
+    return erro(403, 'SEM_PERMISSAO', 'Não foi possível validar a solicitação. Atualize a página e tente novamente.')
   }
   const midia = ehRotaDeMidia(caminho)
   const limite = semCorpo ? null : limiteDoCorpo(metodo, caminho)
   if (limite !== null && Number(requisicao.headers.get('content-length')) > limite) {
-    return erro(413, 'REQUISICAO_INVALIDA', 'O conteúdo enviado é grande demais.')
+    return erro(413, 'REQUISICAO_INVALIDA', 'O conteúdo enviado excede o tamanho permitido. Reduza o arquivo e tente novamente.')
   }
   const headers = cabecalhosParaOGateway(requisicao, midia)
   if (imagemPerfil || fotoDePeca) {
@@ -157,7 +159,7 @@ export async function encaminharApi(requisicao: Request): Promise<Response> {
     if (!semCorpo && !midia) {
       corpo = await requisicao.arrayBuffer()
       if (limite !== null && corpo.byteLength > limite) {
-        return erro(413, 'REQUISICAO_INVALIDA', 'O conteúdo enviado é grande demais.')
+        return erro(413, 'REQUISICAO_INVALIDA', 'O conteúdo enviado excede o tamanho permitido. Reduza o arquivo e tente novamente.')
       }
     }
     const resposta = midia
@@ -171,7 +173,7 @@ export async function encaminharApi(requisicao: Request): Promise<Response> {
         signal: AbortSignal.timeout(ehEscritaDePeca(metodo, caminho) ? PRAZO_ESCRITA_DE_PECA_MS : PRAZO_PADRAO_MS),
       })
     if (resposta.status >= 300 && resposta.status < 400) {
-      return erro(502, 'API_INDISPONIVEL', 'A API retornou um redirecionamento inesperado.')
+      return erro(502, 'API_INDISPONIVEL', 'O serviço está temporariamente indisponível. Tente novamente em instantes.')
     }
     const sessaoRecusada = resposta.status === 401 && tokenDoCookie(requisicao) !== null
     if (fotoDePeca) return respostaDeFotoDePeca(resposta, metodo === 'HEAD')
@@ -180,6 +182,6 @@ export async function encaminharApi(requisicao: Request): Promise<Response> {
     const cookiesDeSaida = caminho === CAMINHO_DE_SAIDA
       ? [`balaio_sessao=; HttpOnly; Path=/; ${sufixoDeCookieExpirado(url)}`, `balaio-sessao=; Path=/; ${sufixoDeCookieExpirado(url)}`]
       : []
-    return erro(502, 'API_INDISPONIVEL', 'Não foi possível falar com o servidor.', cookiesDeSaida)
+    return erro(502, 'API_INDISPONIVEL', 'O serviço está temporariamente indisponível. Tente novamente em instantes.', cookiesDeSaida)
   }
 }

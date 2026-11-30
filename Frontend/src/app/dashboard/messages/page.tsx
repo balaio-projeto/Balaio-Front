@@ -8,6 +8,8 @@ import { listarConversasArtesao } from '@/services/api/pedidos.servico'
 import { exigirArtesao } from '@/services/autenticacao'
 import { rotaPedidoDoArtesao } from '@/utils/pedido'
 
+export const metadata = { title: 'Mensagens' }
+
 type Props = { searchParams: Promise<{ pedido?: string | string[] }> }
 
 export default async function Conversas({ searchParams }: Props) {
@@ -18,15 +20,16 @@ export default async function Conversas({ searchParams }: Props) {
 
   return (
     <>
-      <Migalhas trilha={[{ texto: 'Painel do artesão', href: '/dashboard' }, { texto: 'Conversas' }]} />
-      <h1 className="titulo-pagina">Central de mensagens</h1>
+      <Migalhas trilha={[{ texto: 'Painel do ateliê', href: '/dashboard' }, { texto: 'Mensagens' }]} />
+      <h1 className="titulo-pagina">Mensagens</h1>
 
       {erro || !fios ? (
-        <EstadoErro mensagem={erro?.mensagem ?? 'Não foi possível carregar as conversas.'} />
+        <EstadoErro mensagem={erro?.mensagem ?? 'Não foi possível carregar as mensagens. Recarregue a página para tentar novamente.'} />
       ) : fios.length === 0 ? (
         <EstadoVazio
           icone={<IconeEnviar tamanho={34} />}
           titulo="Nenhuma conversa ainda"
+          descricao="As conversas com os compradores sobre cada pedido aparecem aqui."
         />
       ) : (
         <CaixaConversas fios={fios} />

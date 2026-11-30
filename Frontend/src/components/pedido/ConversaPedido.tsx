@@ -6,6 +6,8 @@ import { IconeEnviar } from '@/components/ui/Icones'
 import { enviarMensagem } from '@/services/api/pedidos.servico'
 import { avisar } from '@/components/feedback/Avisos'
 import { type Mensagem } from '@/types/dominio'
+import RespostasRapidas from './RespostasRapidas'
+import { combinarComRascunho, trechoDaLacuna } from './modelosResposta'
 
 const FUSO_DA_CONVERSA = 'America/Recife'
 export const TAMANHO_MAXIMO_MENSAGEM = 2000
@@ -108,6 +110,24 @@ export default function ConversaPedido({ iniciais, atelie, imagem, id, pedidoId,
   const [erroEnvio, definirErroEnvio] = useState<string | null>(null)
   const envioEmAndamento = useRef(false)
   const tentativaPendente = useRef<{ texto: string; chave: string } | null>(null)
+  const campoMensagem = useRef<HTMLInputElement>(null)
+  const ultimoModelo = useRef<string | null>(null)
+
+  function usarModelo(modelo: string) {
+    const texto = combinarComRascunho(rascunho, modelo, ultimoModelo.current).slice(0, TAMANHO_MAXIMO_MENSAGEM)
+    ultimoModelo.current = texto
+    definirRascunho(texto)
+    definirErroEnvio(null)
+    requestAnimationFrame(() => {
+      const campo = campoMensagem.current
+      if (!campo) return
+      campo.focus()
+      const inicioDoModelo = texto.length - modelo.length
+      const lacuna = trechoDaLacuna(modelo)
+      if (lacuna && inicioDoModelo >= 0) campo.setSelectionRange(inicioDoModelo + lacuna.inicio, inicioDoModelo + lacuna.fim)
+      else campo.setSelectionRange(texto.length, texto.length)
+    })
+  }
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
@@ -125,7 +145,7 @@ export default function ConversaPedido({ iniciais, atelie, imagem, id, pedidoId,
     try {
       const resposta = await enviarMensagem(pedidoId, { texto }, tentativaPendente.current.chave)
       if (resposta.erro || !resposta.dados) {
-        const mensagem = resposta.erro?.mensagem ?? 'Tente novamente em instantes.'
+        const mensagem = resposta.erro?.mensagem ?? 'Verifique sua conexão e tente novamente.'
         definirErroEnvio(mensagem)
         avisar.erro('Mensagem não enviada', mensagem)
         return
@@ -147,25 +167,28 @@ export default function ConversaPedido({ iniciais, atelie, imagem, id, pedidoId,
         <Retrato imagem={imagem} tamanho={44} />
         <div className="encolhivel">
           <p className="texto-forte">{atelie}</p>
-          <p className="autoria">Conversa deste pedido</p>
+          <p className="autoria">Conversa sobre este pedido</p>
         </div>
       </div>
 
       <div className="conversa">
-        {erroCarregamento && <p role="alert">Não foi possível carregar a conversa: {erroCarregamento}</p>}
+        {erroCarregamento && <p role="alert">Não foi possível carregar as mensagens. {erroCarregamento} Atualize a página para tentar novamente.</p>}
         <ListaMensagens mensagens={mensagens} minhas={minhas} />
       </div>
 
-      {erroEnvio && <p className="campo-erro acima-3" role="alert">{erroEnvio} Sua mensagem foi mantida.</p>}
+      {erroEnvio && <p className="campo-erro acima-3" role="alert">{erroEnvio} O texto foi mantido para você enviar novamente.</p>}
+
+      {minhas === 'artesao' && <RespostasRapidas nomeComprador={atelie} rascunho={rascunho} aoEscolher={usarModelo} />}
 
       <form className="conversa-envio" onSubmit={enviar}>
         <label className="so-leitor" htmlFor="mensagem">
           Escreva sua mensagem
         </label>
         <input
+          ref={campoMensagem}
           id="mensagem"
           className="campo-select"
-          placeholder="Escreva sua mensagem..."
+          placeholder="Escreva sua mensagem"
           style={{ flex: 1, minHeight: 48 }}
           value={rascunho}
           maxLength={TAMANHO_MAXIMO_MENSAGEM}

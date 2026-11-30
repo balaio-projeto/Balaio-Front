@@ -28,12 +28,12 @@ type Leitura = Pick<ContextoEstadoCliente, 'estado' | 'pronto' | 'erro' | 'curti
 
 const Contexto = createContext<ContextoEstadoCliente | null>(null)
 const LEITURA_INICIAL: Leitura = { estado: null, pronto: false, erro: null, curtidosNoCarregamento: [] }
-const ERRO_ARMAZENAMENTO = 'Não foi possível guardar neste dispositivo.'
+const ERRO_ARMAZENAMENTO = 'Não foi possível salvar as informações neste aparelho.'
 
 async function carregarColecoesDaConta(): Promise<RespostaApi<ColecoesDoUsuario>> {
   const respostas = await Promise.all(COLECOES.map(obterColecao))
   const problema = respostas.find((resposta) => resposta.erro || !resposta.dados)
-  if (problema) return falha(problema.erro?.codigo ?? 'RESPOSTA_INVALIDA', problema.erro?.mensagem ?? 'Não foi possível carregar seus dados.')
+  if (problema) return falha(problema.erro?.codigo ?? 'RESPOSTA_INVALIDA', problema.erro?.mensagem ?? 'Não foi possível carregar suas informações. Atualize a página para tentar novamente.')
   const remotas = normalizarColecoes(Object.fromEntries(COLECOES.map((colecao, indice) => [colecao, respostas[indice].dados])))
   return sucesso(await migrarColecoesDoVisitante(remotas))
 }
@@ -80,7 +80,7 @@ export function EstadoClienteProvider({ children }: { children: ReactNode }) {
         if (!ativo) return
         definirLeitura(dados
           ? { estado: { ...dados, id: usuarioId }, pronto: true, erro: null, curtidosNoCarregamento: dados.videosCurtidos }
-          : { ...LEITURA_INICIAL, pronto: true, erro: erro?.mensagem ?? 'Não foi possível carregar seus dados.' })
+          : { ...LEITURA_INICIAL, pronto: true, erro: erro?.mensagem ?? 'Não foi possível carregar suas informações. Atualize a página para tentar novamente.' })
         return
       }
       if (ativo) definirLeitura({ estado: estadoDoVisitante(), pronto: true, erro: null, curtidosNoCarregamento: [] })

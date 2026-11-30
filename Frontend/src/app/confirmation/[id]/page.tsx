@@ -13,12 +13,17 @@ import { codigoDoPedido } from '@/utils/pedido'
 
 export const dynamic = 'force-dynamic'
 
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  return { title: `Pedido ${codigoDoPedido(id)} registrado` }
+}
+
 function cabecalhoDoPedido(pedido: Pedido) {
   if (pagamentoConfirmado(pedido.estado))
     return { titulo: 'Pagamento confirmado', icone: <IconeCheck tamanho={38} />, fundo: 'var(--verde)' }
   if (pedidoEncerrado(pedido.estado))
-    return { titulo: 'O pedido foi encerrado', icone: <IconeAviso tamanho={38} />, fundo: 'var(--vermelho)' }
-  return { titulo: 'Acompanhe a confirmação do pedido', icone: <IconeRelogio tamanho={38} />, fundo: 'var(--tinta-suave)' }
+    return { titulo: 'Pedido encerrado', icone: <IconeAviso tamanho={38} />, fundo: 'var(--vermelho)' }
+  return { titulo: 'Pedido registrado', icone: <IconeRelogio tamanho={38} />, fundo: 'var(--tinta-suave)' }
 }
 
 export default async function Confirmacao({ params }: { params: Promise<{ id: string }> }) {
@@ -40,7 +45,7 @@ export default async function Confirmacao({ params }: { params: Promise<{ id: st
         </span>
         <h1 className="titulo-pagina">{cabecalho.titulo}</h1>
         <p className="subtitulo-pagina" style={{ margin: '0 auto 24px' }}>
-          Seu pedido <strong>{codigoDoPedido(pedido.id)}</strong> está registrado e pode ser acompanhado pela plataforma.
+          Seu pedido <strong>{codigoDoPedido(pedido.id)}</strong> foi registrado. Você pode acompanhá-lo em Meus pedidos.
         </p>
         <EstadoPagamento inicial={pedido} />
       </div>
@@ -56,16 +61,16 @@ export default async function Confirmacao({ params }: { params: Promise<{ id: st
         </section>
 
         <section className="cartao">
-          <h2 className="secao-titulo">E agora, o que acontece</h2>
+          <h2 className="secao-titulo">Próximos passos</h2>
           <ol style={{ paddingLeft: 18, display: 'grid', gap: 14, color: 'var(--tinta-suave)', margin: 0 }}>
             <li>
-              <strong style={{ color: 'var(--tinta)' }}>O pedido aparece em Meus pedidos</strong> com o estado atual da compra.
+              <strong style={{ color: 'var(--tinta)' }}>O pedido aparece em Meus pedidos</strong> com a situação atualizada.
             </li>
             <li>
-              <strong style={{ color: 'var(--tinta)' }}>Você acompanha cada etapa</strong> pela página do pedido e conversa com o artesão por lá.
+              <strong style={{ color: 'var(--tinta)' }}>Você acompanha cada etapa</strong> na página do pedido, onde também pode conversar com o artesão.
             </li>
             <li>
-              <strong style={{ color: 'var(--tinta)' }}>O rastreio aparece no pedido</strong> quando o envio for registrado.
+              <strong style={{ color: 'var(--tinta)' }}>O código de rastreio aparece no pedido</strong> assim que o envio for registrado.
             </li>
             <li>
               <strong style={{ color: 'var(--tinta)' }}>Após a entrega</strong>, você poderá avaliar a compra.

@@ -54,7 +54,7 @@ export default function FiltrosAdmin({ caminho, chips, rotuloChips, busca, rotul
         </button>
         {busca && (
           <Link href={hrefLimpar} className="botao-texto">
-            Limpar
+            Limpar busca
           </Link>
         )}
       </Form>

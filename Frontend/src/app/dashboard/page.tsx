@@ -7,16 +7,24 @@ import { listarVendasArtesao, listarPedidosPendentes, listarConversasArtesao, re
 import { pecasPainelArtesao } from '@/services/api/pecas.servico'
 import { listarMediacoesDasPartes } from '@/services/api/mediacoes.servico'
 import { exigirArtesao } from '@/services/autenticacao'
+import { obterConfiguracoes } from '@/services/api/artesaos.servico'
+import CompleteSuaLoja from '@/components/painel/inicio/CompleteSuaLoja'
+import { montarChecklistLoja } from '@/components/painel/inicio/completeLoja'
+import { possuiVideoPublicado } from '@/components/painel/inicio/dadosCompleteLoja'
+
+export const metadata = { title: 'Painel do ateliê' }
 
 export default async function Painel() {
   const { artesao, token } = await exigirArtesao()
   const [
     { dados: pend, erro: erroPendentes },
     { dados: conversas, erro: erroConversas },
-    { dados: pecas },
+    { dados: pecas, erro: erroPecas },
     { dados: pedidos, erro: erroVendas },
     { dados: resumo, erro: erroResumo },
     { dados: mediacoes, erro: erroMediacoes },
+    { dados: configuracoes, erro: erroConfiguracoes },
+    temVideo,
   ] = await Promise.all([
     listarPedidosPendentes(token),
     listarConversasArtesao(token),
@@ -24,7 +32,19 @@ export default async function Painel() {
     listarVendasArtesao(token),
     resumoPainel(token),
     listarMediacoesDasPartes(token),
+    obterConfiguracoes(artesao.slug, token),
+    possuiVideoPublicado(token),
   ])
+  const checklistLoja = configuracoes && !erroConfiguracoes && pecas && !erroPecas
+    ? montarChecklistLoja({
+        imagem: artesao.imagem,
+        historia: artesao.historia,
+        chavePix: configuracoes.chavePix,
+        cepOrigem: configuracoes.cepOrigem,
+        pecas,
+        temVideo,
+      })
+    : null
   const mapaPecas = new Map((pecas ?? []).map((p) => [p.slug, p]))
   const conversasArtesao = conversas ?? []
 
@@ -38,6 +58,10 @@ export default async function Painel() {
       pecaNome: peca?.nome,
       pecaTecnica: peca?.tecnica,
       pecaImagem: peca?.imagem,
+      observacao: pedido.observacao,
+      ehPresente: pedido.ehPresente,
+      mensagemPresente: pedido.mensagemPresente,
+      ocultarValores: pedido.ocultarValores,
     }
   })
 
@@ -49,16 +73,19 @@ export default async function Painel() {
   const emAndamento = pedidosDoArtesao.flatMap((pedido) => pedido.estado === 'producao' || pedido.estado === 'enviado'
     ? [{ id: pedido.id, estado: pedido.estado, pecaNome: mapaPecas.get(pedido.pecaSlug)?.nome, quando: pedido.data,
         valor: pedido.total, rastreio: pedido.rastreio, emDisputa: pedidosEmDisputa.has(pedido.id),
-        comprador: pedido.comprador, freteProvedor: pedido.freteProvedor }]
+        comprador: pedido.comprador, freteProvedor: pedido.freteProvedor, observacao: pedido.observacao,
+        ehPresente: pedido.ehPresente, mensagemPresente: pedido.mensagemPresente, ocultarValores: pedido.ocultarValores }]
     : [])
 
   return (
     <>
-      <Migalhas trilha={[{ texto: 'Painel do artesão', href: '/dashboard' }, { texto: 'Pedidos pendentes' }]} />
-      <h1 className="titulo-pagina">Gerenciamento de pedidos</h1>
+      <Migalhas trilha={[{ texto: 'Painel do ateliê', href: '/dashboard' }, { texto: 'Pedidos' }]} />
+      <h1 className="titulo-pagina">Pedidos</h1>
       <p className="subtitulo-pagina">
-        Quem comprou é avisado a cada etapa que você marcar.
+        O comprador recebe um aviso a cada etapa que você atualizar.
       </p>
+
+      {checklistLoja && <CompleteSuaLoja slug={artesao.slug} checklist={checklistLoja} />}
 
       <PedidosPendentes
         iniciais={pendentes}
@@ -74,8 +101,8 @@ export default async function Painel() {
         <p className="aviso acima-3" role="status">
           <IconeAviso />
           <span>
-            Não foi possível carregar as disputas agora, então os pedidos em disputa podem não aparecer marcados.{' '}
-            <Link href="/dashboard/disputes">Ver disputas</Link>
+            Não foi possível carregar as mediações. Os pedidos em mediação podem aparecer sem a marcação.{' '}
+            <Link href="/dashboard/disputes">Ver mediações</Link>
           </span>
         </p>
       )}
@@ -83,18 +110,18 @@ export default async function Painel() {
       <PedidosEmAndamento pedidos={emAndamento} erroCarregamento={erroVendas?.mensagem} />
 
       <section className="secao">
-        <h2 className="secao-titulo">Conversas</h2>
+        <h2 className="secao-titulo">Mensagens</h2>
         <div className="cartao linha-flex linha-entre">
           {erroConversas ? (
-            <p role="alert">Não foi possível carregar as conversas agora.</p>
+            <p role="alert">Não foi possível carregar as mensagens. Recarregue a página para tentar novamente.</p>
           ) : (
             <p>
-              {conversasArtesao.length} conversas em andamento
+              {conversasArtesao.length} {conversasArtesao.length === 1 ? 'conversa em andamento' : 'conversas em andamento'}
               {naoLidas > 0 ? ` · ${naoLidas} não ${naoLidas === 1 ? 'lida' : 'lidas'}` : ''}
             </p>
           )}
           <Link href="/dashboard/messages" className="botao botao-primario">
-            Ver central de mensagens
+            Abrir mensagens
             <IconeSetaDireita />
           </Link>
         </div>

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
 import { Campo } from '@/components/ui/Basicos'
+import { CampoSenha } from '@/components/ui/CampoSenha'
 import { redefinirSenha, sair } from '@/services/api/conta.servico'
 import { useSessao } from '@/store/sessao'
 import { validarSenha } from '@/utils/validacao'
@@ -26,31 +27,31 @@ export default function FormRedefinirSenha() {
     const confirmacao = String(campos.get('confirmacao') ?? '')
     const problemaSenha = validarSenha(senha)
     if (problemaSenha) return definirErro(problemaSenha)
-    if (senha !== confirmacao) return definirErro('As senhas precisam ser iguais.')
-    if (!token) return definirErro('Link inválido. Solicite outro link de recuperação.')
+    if (senha !== confirmacao) return definirErro('As senhas não coincidem. Digite a mesma senha nos dois campos.')
+    if (!token) return definirErro('Este link é inválido ou expirou. Solicite um novo link de recuperação.')
     definirErro(null)
     definirEnviando(true)
     const resposta = await redefinirSenha(token, senha)
     definirEnviando(false)
     if (resposta.erro?.codigo === 'TOKEN_INVALIDO') return definirLinkRecusado(resposta.erro.mensagem)
-    if (!resposta.dados) return definirErro(resposta.erro?.mensagem ?? 'Não foi possível redefinir a senha.')
+    if (!resposta.dados) return definirErro(resposta.erro?.mensagem ?? 'Não foi possível redefinir a senha. Tente novamente em instantes.')
     definirConcluido(true)
     await sair()
     roteador.replace('/login/reset?redefinida=1')
     encerrarSessao()
   }
 
-  if (concluido || redefinidaNaUrl) return <div className="cartao cartao-auth-sucesso" role="status"><p className="texto-forte">Senha redefinida</p><p>Entre com sua nova senha.</p><Link href="/login" className="botao botao-primario botao-largo">Ir para o login</Link></div>
-  if (!token || linkRecusado) return <div className="cartao" role="alert"><p>{linkRecusado ?? 'Link inválido. Solicite outro link de recuperação.'}</p><Link href="/login/recover">Solicitar novo link</Link></div>
+  if (concluido || redefinidaNaUrl) return <div className="cartao cartao-auth-sucesso" role="status"><p className="texto-forte">Senha redefinida.</p><p>Agora você já pode entrar com a nova senha.</p><Link href="/login" className="botao botao-primario botao-largo">Entrar</Link></div>
+  if (!token || linkRecusado) return <div className="cartao" role="alert"><p>{linkRecusado ?? 'Este link é inválido ou expirou. Solicite um novo link de recuperação.'}</p><Link href="/login/recover">Solicitar novo link</Link></div>
 
   return <form className="cartao" onSubmit={enviar} noValidate>
-    <Campo id="nova-senha" rotulo="Nova senha" ajuda="No mínimo 12 caracteres.">
-      <input id="nova-senha" name="senha" type="password" autoComplete="new-password" minLength={12} required />
+    <Campo id="nova-senha" rotulo="Nova senha" ajuda="Use pelo menos 6 caracteres. Evite sequências como 123456 e palavras fáceis de adivinhar.">
+      <CampoSenha id="nova-senha" name="senha" autoComplete="new-password" minLength={6} required />
     </Campo>
     <Campo id="confirmar-senha" rotulo="Confirme a nova senha">
-      <input id="confirmar-senha" name="confirmacao" type="password" autoComplete="new-password" minLength={12} required />
+      <CampoSenha id="confirmar-senha" name="confirmacao" autoComplete="new-password" minLength={6} required />
     </Campo>
     {erro && <p role="alert">{erro}</p>}
-    <button className="botao botao-primario botao-largo" disabled={enviando}>{enviando ? 'Salvando...' : 'Salvar nova senha'}</button>
+    <button className="botao botao-primario botao-largo" disabled={enviando}>{enviando ? 'Salvando…' : 'Salvar nova senha'}</button>
   </form>
 }

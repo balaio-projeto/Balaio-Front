@@ -20,8 +20,8 @@ const ROTULO_ETAPA: Record<EtapaPublicacao, string> = {
 }
 
 const SUCESSO: Record<DestinoDoVideo, string> = {
-  publicar: 'Vídeo publicado',
-  rascunho: 'Rascunho salvo',
+  publicar: 'Vídeo publicado.',
+  rascunho: 'Rascunho salvo.',
 }
 
 export default function FormPublicarVideo({ pecas }: { pecas: PecaVinculavel[] }) {
@@ -44,7 +44,7 @@ export default function FormPublicarVideo({ pecas }: { pecas: PecaVinculavel[] }
     if (!campos.valido || problemaArquivo) {
       const primeiroInvalido = problemaArquivo ? 'video-arquivo' : campos.erros.legenda ? 'video-legenda' : 'video-etiquetas'
       document.getElementById(primeiroInvalido)?.focus()
-      avisar.erro('Confira os campos destacados')
+      avisar.erro('Revise os campos destacados')
       return null
     }
     return { ...campos, peca: String(dados.get('peca') ?? '') }
@@ -53,7 +53,7 @@ export default function FormPublicarVideo({ pecas }: { pecas: PecaVinculavel[] }
   function comunicar(resultado: ResultadoPublicacao, destino: DestinoDoVideo) {
     switch (resultado.tipo) {
       case 'arquivoIlegivel':
-        definirErroArquivo('Não foi possível ler este vídeo. Tente outro arquivo.')
+        definirErroArquivo('Não foi possível ler este vídeo. Selecione outro arquivo.')
         avisar.erro('Não foi possível ler o vídeo')
         return
       case 'falhou':
@@ -67,7 +67,7 @@ export default function FormPublicarVideo({ pecas }: { pecas: PecaVinculavel[] }
         formulario.current?.reset()
         definirVersaoCampos((versao) => versao + 1)
         definirArquivo(null)
-        avisar.sucesso(SUCESSO[destino], resultado.capaGerada ? undefined : 'A capa não foi gerada; o vídeo usa a imagem padrão.')
+        avisar.sucesso(SUCESSO[destino], resultado.capaGerada ? undefined : 'Não foi possível gerar a capa. O vídeo usará a imagem padrão.')
         roteador.refresh()
     }
   }
@@ -101,7 +101,7 @@ export default function FormPublicarVideo({ pecas }: { pecas: PecaVinculavel[] }
             <IconePincel tamanho={26} />
           </span>
           <span style={{ display: 'block', fontWeight: 600, color: 'var(--tinta)' }}>
-            {arquivo ? arquivo.name : 'Toque para escolher o vídeo'}
+            {arquivo ? arquivo.name : 'Selecionar vídeo'}
           </span>
           <span className="campo-ajuda">{DESCRICAO_LIMITE_VIDEO}</span>
           <input

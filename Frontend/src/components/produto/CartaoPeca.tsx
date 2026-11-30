@@ -34,7 +34,7 @@ export default function CartaoPeca({ peca }: { peca: Peca }) {
             <IconeEstrela tamanho={14} />
             <strong>{peca.avaliacao.toFixed(1)}</strong>
             <span className="texto-suave">
-              · {peca.totalAvaliacoes} {peca.totalAvaliacoes === 1 ? 'avaliação' : 'avaliações'}
+              · {peca.totalAvaliacoes ?? 0} {peca.totalAvaliacoes === 1 ? 'avaliação' : 'avaliações'}
             </span>
           </span>
         )}

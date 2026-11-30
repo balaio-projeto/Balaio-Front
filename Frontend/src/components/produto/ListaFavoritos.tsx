@@ -30,7 +30,7 @@ function CartaoFavoritoIndisponivel({ favorito }: { favorito: FavoritoIndisponiv
 
   function remover() {
     alternar(favorito.slug)
-    avisar.info('Peça removida das salvas')
+    avisar.info('Peça removida dos favoritos.')
   }
 
   return (
@@ -45,10 +45,10 @@ function CartaoFavoritoIndisponivel({ favorito }: { favorito: FavoritoIndisponiv
         </span>
         <h3 className="cartao-peca-nome">{favorito.nome}</h3>
         <p className="autoria">
-          {favorito.motivo === 'removida' ? 'O ateliê retirou esta peça da plataforma.' : 'Esta peça foi vendida ou saiu do catálogo.'}
+          {favorito.motivo === 'removida' ? 'O artesão retirou esta peça do Balaio.' : 'Esta peça foi vendida ou saiu do catálogo.'}
         </p>
         <button type="button" className="botao-texto botao-texto-perigo acima-3" onClick={remover}
-          aria-label={`Remover ${favorito.nome} das peças salvas`}>
+          aria-label={`Remover ${favorito.nome} dos favoritos`}>
           Remover dos favoritos
         </button>
       </div>
@@ -87,11 +87,11 @@ export default function ListaFavoritos() {
     return (
       <EstadoVazio
         icone={<IconeCoracao tamanho={34} />}
-        titulo="Você ainda não salvou nenhuma peça"
-        descricao="Ao navegar pelo catálogo, use o coração no canto da peça para guardá-la aqui e decidir com calma."
+        titulo="Nenhuma peça nos favoritos"
+        descricao="Toque no coração de uma peça para salvá-la nos favoritos e encontrá-la aqui depois."
         acao={
-          <Link href="/" className="botao botao-primario">
-            Explorar o catálogo
+          <Link href="/search" className="botao botao-primario">
+            Ver catálogo de peças
           </Link>
         }
       />
@@ -110,7 +110,7 @@ export default function ListaFavoritos() {
       {indisponiveis.length > 0 && (
         <section className="secao" aria-labelledby="favoritos-indisponiveis">
           <h2 className="secao-titulo" id="favoritos-indisponiveis">Indisponíveis</h2>
-          <p className="texto-suave abaixo-4">Peças salvas que não estão mais à venda. Elas ficam aqui até você removê-las.</p>
+          <p className="texto-suave abaixo-4">Peças favoritas que não estão mais à venda. Elas permanecem aqui até você removê-las.</p>
           <div className="grade-pecas grade-pecas-compacta">
             {indisponiveis.map((favorito) => (
               <CartaoFavoritoIndisponivel key={favorito.slug} favorito={favorito} />

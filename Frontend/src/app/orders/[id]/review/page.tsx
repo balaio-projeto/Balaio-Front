@@ -15,6 +15,11 @@ import { codigoDoPedido } from '@/utils/pedido'
 
 export const dynamic = 'force-dynamic'
 
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  return { title: `Avaliar pedido ${codigoDoPedido(id)}` }
+}
+
 export default async function Avaliar({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const { usuario, token } = await exigirSessao()
@@ -53,7 +58,7 @@ export default async function Avaliar({ params }: { params: Promise<{ id: string
           { texto: 'Início', href: '/' },
           { texto: 'Meus pedidos', href: '/orders' },
           { texto: `Pedido ${codigoDoPedido(pedido.id)}`, href: `/orders/${pedido.id}` },
-          { texto: 'Avaliar' },
+          { texto: 'Avaliar compra' },
         ]}
       />
 
@@ -68,11 +73,11 @@ export default async function Avaliar({ params }: { params: Promise<{ id: string
         />
 
         <aside className="cartao">
-          <h2 className="secao-titulo">Se algo deu errado</h2>
+          <h2 className="secao-titulo">Teve algum problema?</h2>
           <p className="texto-suave">
-            Avaliar não é o único caminho: você pode{' '}
-            <Link href={`/orders/${pedido.id}`}>abrir uma conversa</Link> com o artesão ou{' '}
-            <Link href={`/orders/${pedido.id}/mediation`}>pedir mediação da plataforma</Link>.
+            Você também pode{' '}
+            <Link href={`/orders/${pedido.id}#conversa-pedido`}>conversar com o artesão</Link> ou{' '}
+            <Link href={`/orders/${pedido.id}/mediation`}>solicitar mediação</Link>.
           </p>
         </aside>
       </div>

@@ -91,9 +91,9 @@ export default function CarrosselDestaques({
   if (!noSlideEventos && !noSlideVideo && !destaque) return null
 
   const nomeSlideAtual = noSlideEventos
-    ? 'Mapa de eventos perto de você'
+    ? 'Mapa de feiras e eventos'
     : noSlideVideo
-      ? 'Vídeos do ateliê'
+      ? 'Vídeos dos artesãos'
       : destaque!.nome
 
   function anterior() {
@@ -108,7 +108,7 @@ export default function CarrosselDestaques({
     <section
       className={`hero hero-carrossel${saindo ? ' hero-carrossel-saindo' : ''}${pausado ? ' hero-carrossel-pausado' : ''}`}
       aria-roledescription="carrossel"
-      aria-label="Destaques da semana"
+      aria-label="Destaques"
       onMouseEnter={() => definirPausado(true)}
       onMouseLeave={() => definirPausado(false)}
       onFocus={() => definirPausado(true)}
@@ -122,15 +122,15 @@ export default function CarrosselDestaques({
             </span>
           </Link>
           <div className="hero-texto" key="texto-eventos">
-            <p className="hero-kicker">Eventos perto de você</p>
+            <p className="hero-kicker">Feiras e eventos</p>
             <Titulo className="titulo-pagina">Feiras e festivais no mapa</Titulo>
             <p className="subtitulo-pagina">
-              Veja no mapa os eventos de artesanato mais próximos, como a Fenearte, e descubra quem da plataforma
-              vai estar em cada um.
+              Encontre no mapa as feiras de artesanato mais próximas, como a Fenearte, e veja quais artesãos do
+              Balaio vão participar de cada uma.
             </p>
             <div className="acoes-linha">
               <Link href="/events" className="botao botao-primario">
-                Ver o mapa de eventos
+                Ver feiras e eventos
                 <IconeSetaDireita />
               </Link>
             </div>
@@ -150,12 +150,12 @@ export default function CarrosselDestaques({
           </Link>
           <div className="hero-texto" key="texto-video">
             <p className="hero-kicker">
-              Ateliê ao vivo · {videos.total} {videos.total === 1 ? 'vídeo' : 'vídeos'}
+              Vídeos · {videos.total} {videos.total === 1 ? 'vídeo publicado' : 'vídeos publicados'}
             </p>
-            <Titulo className="titulo-pagina">O processo de perto, gravado na bancada</Titulo>
+            <Titulo className="titulo-pagina">O processo de produção, de perto</Titulo>
             <p className="subtitulo-pagina">
               Vídeos curtos dos artesãos mostrando como cada peça nasce: o barro no torno, a renda na almofada, a
-              goiva na madeira. Assista antes de escolher a sua.
+              goiva na madeira. Assista antes de escolher a sua peça.
             </p>
             <div className="acoes-linha">
               <Link href="/videos" className="botao botao-primario">
@@ -176,7 +176,7 @@ export default function CarrosselDestaques({
             <p className="subtitulo-pagina">{destaque!.resumo}</p>
             <div className="acoes-linha">
               <Link href={`/pieces/${destaque!.slug}`} className="botao botao-primario">
-                Conhecer peça
+                Ver peça
                 <IconeSetaDireita />
               </Link>
             </div>
@@ -204,7 +204,7 @@ export default function CarrosselDestaques({
               key="eventos"
               type="button"
               className="hero-ponto"
-              aria-label={`Ver destaque ${indiceEventos + 1} de ${totalSlides}: mapa de eventos perto de você`}
+              aria-label={`Ver destaque ${indiceEventos + 1} de ${totalSlides}: mapa de feiras e eventos`}
               aria-current={indice === indiceEventos}
               onClick={() => irPara(indiceEventos)}
             />
@@ -214,7 +214,7 @@ export default function CarrosselDestaques({
               key="video"
               type="button"
               className="hero-ponto"
-              aria-label={`Ver destaque ${indiceVideo + 1} de ${totalSlides}: vídeos do ateliê`}
+              aria-label={`Ver destaque ${indiceVideo + 1} de ${totalSlides}: vídeos dos artesãos`}
               aria-current={indice === indiceVideo}
               onClick={() => irPara(indiceVideo)}
             />

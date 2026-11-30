@@ -45,7 +45,7 @@ function camposIniciais(endereco?: EnderecoUsuario): Campos {
 function validar(campos: Campos): Record<string, string> {
   const erros: Record<string, string> = {}
   const problemas: [string, string | null][] = [
-    ['end-apelido', validarObrigatorio(campos.apelido, 'Dê um nome a este endereço, como Casa')
+    ['end-apelido', validarObrigatorio(campos.apelido, 'Informe um nome para este endereço, como Casa ou Trabalho')
       ?? validarComprimento(campos.apelido, LIMITE_APELIDO, `Use até ${LIMITE_APELIDO} caracteres no nome do endereço`)],
     ['end-cep', validarCEP(campos.cep)],
     ['end-rua', validarObrigatorio(campos.rua, 'Informe a rua')
@@ -54,7 +54,7 @@ function validar(campos: Campos): Record<string, string> {
       ?? validarComprimento(campos.numero, LIMITE_NUMERO, `Use até ${LIMITE_NUMERO} caracteres no número`)],
     ['end-complemento', validarComprimento(campos.complemento, LIMITE_COMPLEMENTO, `Use até ${LIMITE_COMPLEMENTO} caracteres no complemento`)],
     ['end-bairro', validarComprimento(campos.bairro, LIMITE_BAIRRO, `Use até ${LIMITE_BAIRRO} caracteres no bairro`)
-      ?? validarComprimento(comporBairro(campos), LIMITE_BAIRRO_COMPOSTO, 'Bairro e cidade estão longos demais; abrevie um deles')],
+      ?? validarComprimento(comporBairro(campos), LIMITE_BAIRRO_COMPOSTO, 'Bairro e cidade excedem o tamanho permitido. Abrevie um deles')],
     ['end-cidade', validarObrigatorio(campos.cidade, 'Informe a cidade')
       ?? validarComprimento(campos.cidade, LIMITE_CIDADE, `Use até ${LIMITE_CIDADE} caracteres na cidade`)],
     ['end-uf', validarEstado(campos.uf)],
@@ -112,7 +112,7 @@ export default function FormularioEndereco({
     const primeiro = Object.keys(proximosErros)[0]
     if (primeiro) {
       document.getElementById(primeiro)?.focus()
-      avisar.erro('Confira os campos destacados')
+      avisar.erro('Revise os campos destacados')
       return
     }
     const numero = campos.numero.trim()
@@ -130,7 +130,7 @@ export default function FormularioEndereco({
     <form onSubmit={enviar} noValidate className="formulario-endereco acima-3" aria-busy={processando || busca.carregando}>
       <div className="endereco-metade">
         <Campo rotulo="Nome do endereço" erro={erros['end-apelido']} id="end-apelido">
-          <input id="end-apelido" name="apelido" maxLength={LIMITE_APELIDO} value={campos.apelido} onChange={(e) => atualizar('apelido', e.target.value)} placeholder="Casa" disabled={processando} />
+          <input id="end-apelido" name="apelido" maxLength={LIMITE_APELIDO} value={campos.apelido} onChange={(e) => atualizar('apelido', e.target.value)} placeholder="Ex.: Casa" disabled={processando} />
         </Campo>
       </div>
       <div className="endereco-metade endereco-cep">
@@ -148,7 +148,7 @@ export default function FormularioEndereco({
           />
         </Campo>
         <p className={busca.situacao === 'inexistente' || busca.situacao === 'erro' ? 'aviso' : 'campo-ajuda'} role="status" aria-live="polite" data-busca-cep={busca.situacao}>
-          {busca.mensagem ?? 'Rua, bairro, cidade e estado são preenchidos pelo CEP.'}
+          {busca.mensagem ?? 'Informe o CEP para preencher rua, bairro, cidade e estado automaticamente.'}
         </p>
       </div>
       <div className="endereco-largo">

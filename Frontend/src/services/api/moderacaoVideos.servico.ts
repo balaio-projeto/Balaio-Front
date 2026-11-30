@@ -15,7 +15,7 @@ export function ehFiltroModeracaoVideo(valor: unknown): valor is FiltroModeracao
 export function validarMotivoSuspensao(motivo: string): string | null {
   const tamanho = motivo.trim().length
   if (tamanho < TAMANHO_MINIMO_MOTIVO_SUSPENSAO) {
-    return `Explique o motivo com pelo menos ${TAMANHO_MINIMO_MOTIVO_SUSPENSAO} caracteres; o artesão vai receber esse texto.`
+    return `Explique o motivo com pelo menos ${TAMANHO_MINIMO_MOTIVO_SUSPENSAO} caracteres. O artesão receberá este texto.`
   }
   if (tamanho > TAMANHO_MAXIMO_MOTIVO_SUSPENSAO) {
     return `O motivo pode ter até ${TAMANHO_MAXIMO_MOTIVO_SUSPENSAO} caracteres.`

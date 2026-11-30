@@ -27,6 +27,10 @@ import SeletorEstado from '@/components/forms/SeletorEstado'
 import { abrirPagamentoAposLimpeza, linkDePagamentoConfiavel } from './abrirPagamento'
 import { agruparPorAtelie, grupoEscolhido } from './gruposAtelie'
 import Preco from '@/components/ui/Preco'
+import DetalhesCompraCheckout from './DetalhesCompraCheckout'
+import {
+  DETALHES_COMPRA_VAZIOS, camposDosDetalhesCompra, errosDosDetalhesCompra, type DetalhesCompraFormulario,
+} from '@/components/pedido/detalhesCompra'
 
 const LIMITE_ENDERECO = 200
 const LIMITE_CIDADE = 100
@@ -92,6 +96,20 @@ export default function CheckoutFormulario() {
   const itensDaSimulacao = itensDoGrupo.map((item) => ({ slug: item.slug, quantidade: item.quantidade }))
   const chaveSimulacao = JSON.stringify([itensDaSimulacao, cupomAplicado, frete?.valor ?? null, rodadaCupom])
   const simulacaoAtiva = pronto && !erroSacola && !conflito && itensDaSimulacao.length > 0
+  const [detalhesPorAtelie, definirDetalhesPorAtelie] = useState<Record<string, DetalhesCompraFormulario>>({})
+  const detalhesCompra = (grupo && detalhesPorAtelie[grupo.artesao]) || DETALHES_COMPRA_VAZIOS
+
+  function alterarDetalhesCompra(proximos: DetalhesCompraFormulario, campoAlterado: string) {
+    if (!grupo) return
+    definirDetalhesPorAtelie((atuais) => ({ ...atuais, [grupo.artesao]: proximos }))
+    definirErros((atuais) => {
+      if (!atuais[campoAlterado] && !atuais['observacao-checkout'] && !atuais['mensagem-presente-checkout']) return atuais
+      const proximosErros = { ...atuais }
+      delete proximosErros['observacao-checkout']
+      delete proximosErros['mensagem-presente-checkout']
+      return { ...proximosErros, ...errosDosDetalhesCompra(proximos) }
+    })
+  }
 
   function limparErrosDaEntrega(carregada: EntregaDoCheckout) {
     definirErros((atuais) => {
@@ -178,7 +196,7 @@ export default function CheckoutFormulario() {
     const resposta = await simularCupom({ itens: itensDaSimulacao, cupom: codigo, ...(frete ? { frete: frete.valor } : {}) })
     definirAplicandoCupom(false)
     if (resposta.erro || !resposta.dados) {
-      definirErroCupom(resposta.erro?.mensagem ?? 'Não foi possível validar o cupom agora.')
+      definirErroCupom(resposta.erro?.mensagem ?? 'Não foi possível validar o cupom. Tente novamente em instantes.')
       return
     }
     definirCupomAplicado(codigo)
@@ -243,12 +261,13 @@ export default function CheckoutFormulario() {
       const problemaComplemento = validarComprimento(complementoEntrega, LIMITE_COMPLEMENTO, `Use até ${LIMITE_COMPLEMENTO} caracteres no complemento`)
       if (problemaComplemento) proximosErros['complemento-checkout'] = problemaComplemento
     }
+    Object.assign(proximosErros, errosDosDetalhesCompra(detalhesCompra))
 
     definirErros(proximosErros)
     const primeiro = Object.keys(proximosErros)[0]
     if (primeiro) {
       document.getElementById(primeiro)?.focus()
-      avisar.erro('Confira os campos destacados')
+      avisar.erro('Revise os campos destacados', 'Corrija as informações indicadas para continuar.')
       return
     }
 
@@ -257,13 +276,13 @@ export default function CheckoutFormulario() {
     const atual = await cotacao.revalidar()
     if (!atual || !atual.podeProsseguir) {
       definirSalvando(false)
-      definirErroConfirmacao('Não foi possível confirmar preço e disponibilidade atuais. Confira a sacola e tente novamente.')
+      definirErroConfirmacao('Não foi possível confirmar o preço e a disponibilidade das peças. Revise a sacola e tente novamente.')
       return
     }
     if (JSON.stringify(atual.itens.map((item) => [item.slug, item.precoAtual, item.situacao]))
         !== JSON.stringify(cotacao.dados.itens.map((item) => [item.slug, item.precoAtual, item.situacao]))) {
       definirSalvando(false)
-      definirErroConfirmacao('O preço ou a disponibilidade mudou. Revise os valores atuais antes de confirmar.')
+      definirErroConfirmacao('O preço ou a disponibilidade de uma peça mudou. Revise os valores atualizados antes de confirmar.')
       return
     }
     const slugsDoGrupo = itensDoGrupo.map((item) => item.slug)
@@ -272,12 +291,13 @@ export default function CheckoutFormulario() {
       endereco: preenchida,
       ...(enderecoSalvoId.current ? { enderecoId: enderecoSalvoId.current } : {}),
       ...(cupomAplicado ? { cupom: cupomAplicado } : {}),
+      ...camposDosDetalhesCompra(detalhesCompra),
     })
     definirSalvando(false)
     if (resposta.erro || !resposta.dados) {
       const mensagem = resposta.erro?.codigo === 'PEDIDO_CONFLITANTE'
-        ? 'Cada ateliê é pago separadamente e alguma peça deste pagamento pertence a outro ateliê. Volte à sacola, confira as peças e tente novamente.'
-        : resposta.erro?.mensagem ?? 'Tente novamente em instantes.'
+        ? 'Cada ateliê é pago separadamente, e uma peça deste pagamento pertence a outro ateliê. Volte para a sacola, revise as peças e tente novamente.'
+        : resposta.erro?.mensagem ?? 'Verifique sua conexão e tente novamente em instantes.'
       if (resposta.erro?.codigo === 'FRETE_INDISPONIVEL') cotacaoFrete.tentarNovamente()
       if (resposta.erro?.codigo?.startsWith('CUPOM_') || resposta.erro?.codigo === 'PROMOCAO_ENCERRADA') {
         if (resposta.erro.codigo.startsWith('CUPOM_')) { definirCupomAplicado(null); definirErroCupom(mensagem) }
@@ -288,12 +308,12 @@ export default function CheckoutFormulario() {
       return
     }
     if (!resposta.dados.checkoutUrl) {
-      definirErroConfirmacao('Pedido registrado; a página de pagamento ainda está sendo preparada. Tente novamente com os mesmos dados.')
+      definirErroConfirmacao('Seu pedido foi registrado, mas a página de pagamento ainda não está pronta. Aguarde alguns instantes e clique em "Confirmar compra" novamente.')
       return
     }
     const destino = linkDePagamentoConfiavel(resposta.dados.checkoutUrl)
     if (!destino) {
-      definirErroConfirmacao('A página de pagamento retornada é inválida. Tente novamente mais tarde.')
+      definirErroConfirmacao('Não foi possível abrir a página de pagamento. Tente novamente em alguns minutos.')
       return
     }
     await abrirPagamento({ destino: destino.href, slugs: slugsDoGrupo })
@@ -307,14 +327,14 @@ export default function CheckoutFormulario() {
       concluirCheckoutPendente()
       definirConcluido(true)
       avisar.sucesso('Pedido registrado', restamOutrosAtelies
-        ? 'Abrindo o checkout de teste do Mercado Pago. As peças dos outros ateliês continuam na sacola.'
-        : 'Abrindo o checkout de teste do Mercado Pago.')
+        ? 'Você será direcionado ao pagamento no Mercado Pago. As peças dos outros ateliês continuam na sacola.'
+        : 'Você será direcionado ao pagamento no Mercado Pago.')
       window.location.assign(url)
     })
     definirSalvando(false)
     if (!limpeza.ok) {
       definirPagamentoPendente(pendente)
-      definirErroConfirmacao(`Pedido registrado, mas as peças pagas ainda não saíram da sacola. ${limpeza.mensagem ?? 'Tente novamente.'}`)
+      definirErroConfirmacao(`Seu pedido foi registrado, mas não foi possível retirar as peças da sacola. ${limpeza.mensagem ?? 'Clique em "Abrir pagamento" para tentar novamente.'}`)
       return
     }
     definirPagamentoPendente(null)
@@ -324,7 +344,7 @@ export default function CheckoutFormulario() {
     return (
       <>
         <Migalhas
-          trilha={[{ texto: 'Início', href: '/' }, { texto: 'Sacola', href: '/cart' }, { texto: 'Revisão da compra' }]}
+          trilha={[{ texto: 'Início', href: '/' }, { texto: 'Sacola', href: '/cart' }, { texto: 'Finalizar compra' }]}
         />
         <h1 className="titulo-pagina">Finalizar compra</h1>
         <EstadoCarregando rotulo="Carregando sua sacola…" cartoes={2} />
@@ -332,14 +352,14 @@ export default function CheckoutFormulario() {
     )
   }
 
-  if (concluido) return <EstadoCarregando rotulo="Abrindo o pagamento de teste…" cartoes={1} />
+  if (concluido) return <EstadoCarregando rotulo="Abrindo a página de pagamento…" cartoes={1} />
 
   if (erroSacola && !conflito) return <EstadoErro mensagem={erroSacola} aoTentarNovamente={recarregar} />
   if (conflito) return <EstadoVazio
     icone={<IconeSacola tamanho={34} />}
     titulo="Revise sua sacola"
-    descricao="Há um item que impede a mesclagem da sacola. Retire o item na sacola para continuar."
-    acao={<Link href="/cart" className="botao botao-primario">Corrigir sacola</Link>}
+    descricao="Uma peça da sacola precisa da sua atenção antes de continuar. Volte para a sacola e remova a peça indicada."
+    acao={<Link href="/cart" className="botao botao-primario">Voltar para a sacola</Link>}
   />
   if (erro) return <EstadoErro mensagem={erro} />
 
@@ -347,16 +367,16 @@ export default function CheckoutFormulario() {
     return (
       <>
         <Migalhas
-          trilha={[{ texto: 'Início', href: '/' }, { texto: 'Sacola', href: '/cart' }, { texto: 'Revisão da compra' }]}
+          trilha={[{ texto: 'Início', href: '/' }, { texto: 'Sacola', href: '/cart' }, { texto: 'Finalizar compra' }]}
         />
         <h1 className="titulo-pagina">Finalizar compra</h1>
         <EstadoVazio
           icone={<IconeSacola tamanho={34} />}
           titulo={itens.length ? 'As peças da sacola estão indisponíveis' : 'Sua sacola está vazia'}
-          descricao={itens.length ? 'Volte à sacola para remover as peças indisponíveis e continuar explorando.' : 'Adicione uma peça à sacola para revisar sua compra.'}
+          descricao={itens.length ? 'Remova as peças indisponíveis da sacola e escolha outras peças para continuar.' : 'Adicione peças à sacola para finalizar uma compra.'}
           acao={
             <Link href={itens.length ? '/cart' : '/'} className="botao botao-primario">
-              {itens.length ? 'Rever sacola' : 'Explorar o catálogo'}
+              {itens.length ? 'Voltar para a sacola' : 'Explorar peças'}
             </Link>
           }
         />
@@ -367,22 +387,22 @@ export default function CheckoutFormulario() {
   return (
     <>
       <Migalhas
-        trilha={[{ texto: 'Início', href: '/' }, { texto: 'Sacola', href: '/cart' }, { texto: 'Revisão da compra' }]}
+        trilha={[{ texto: 'Início', href: '/' }, { texto: 'Sacola', href: '/cart' }, { texto: 'Finalizar compra' }]}
       />
 
       <h1 className="titulo-pagina">Finalizar compra</h1>
       {aviso && <p className="aviso abaixo-4" role="alert">{aviso}</p>}
       <div className="aviso abaixo-4" role={cotacao.erro ? 'alert' : 'status'}>
-        <p>{cotacao.consultando ? 'Conferindo preço e disponibilidade atuais…'
-          : cotacao.erro ? `Não foi possível revalidar a sacola: ${cotacao.erro} Os preços abaixo são apenas referência.`
-            : cotacao.dados?.podeProsseguir ? 'Preços conferidos agora. A disponibilidade será confirmada pela reserva no checkout.'
-              : 'Há peça indisponível. Revise a sacola antes de continuar.'}</p>
+        <p>{cotacao.consultando ? 'Conferindo o preço e a disponibilidade das peças…'
+          : cotacao.erro ? `Não foi possível atualizar os preços. ${cotacao.erro} Os valores abaixo servem apenas como referência.`
+            : cotacao.dados?.podeProsseguir ? 'Preços atualizados. A disponibilidade é confirmada quando o pedido é registrado.'
+              : 'Uma ou mais peças estão indisponíveis. Revise a sacola antes de continuar.'}</p>
         {!cotacao.consultando && <button type="button" className="botao-texto" onClick={() => void cotacao.revalidar()}>
-          Conferir novamente
+          Atualizar preços
         </button>}
       </div>
       <p className="subtitulo-pagina">
-        O pagamento de teste acontece no site seguro do Mercado Pago. Os dados do cartão não passam pelo Balaio.
+        O pagamento é feito no ambiente seguro do Mercado Pago. Os dados do seu cartão não passam pelo Balaio.
       </p>
 
       <ol className="etapas-compra">
@@ -416,7 +436,7 @@ export default function CheckoutFormulario() {
         <div>
           {grupos.length > 1 && (
             <section className="cartao abaixo-5">
-              <h2 className="secao-titulo" id="titulo-atelie-checkout">Qual ateliê finalizar agora</h2>
+              <h2 className="secao-titulo" id="titulo-atelie-checkout">Escolha o ateliê deste pagamento</h2>
               <p className="campo-ajuda abaixo-3">
                 Cada ateliê é pago separadamente. As peças dos outros ateliês continuam na sacola para o próximo pagamento.
               </p>
@@ -477,18 +497,18 @@ export default function CheckoutFormulario() {
           </section>
 
           <section className="cartao abaixo-5">
-            <h2 className="secao-titulo">Como você quer receber</h2>
+            <h2 className="secao-titulo">Frete e prazo de entrega</h2>
             {!cotacaoFrete.cepValido ? (
-              <p className="texto-suave" role="status">Informe o CEP de entrega para ver as opções de frete.</p>
+              <p className="texto-suave" role="status">Informe o CEP de entrega para ver as opções de frete, com valor e prazo.</p>
             ) : cotacaoFrete.consultando ? (
-              <p className="texto-suave" role="status">Cotando o frete para o CEP informado…</p>
+              <p className="texto-suave" role="status">Calculando o frete para o CEP informado…</p>
             ) : cotacaoFrete.erro ? (
               <div className="aviso" role="alert">
-                <p>Não foi possível cotar o frete: {cotacaoFrete.erro}</p>
-                <button type="button" className="botao-texto" onClick={cotacaoFrete.tentarNovamente}>Cotar novamente</button>
+                <p>Não foi possível calcular o frete. {cotacaoFrete.erro}</p>
+                <button type="button" className="botao-texto" onClick={cotacaoFrete.tentarNovamente}>Calcular novamente</button>
               </div>
             ) : opcoesFrete.length === 0 ? (
-              <p className="aviso" role="status">Nenhuma transportadora atende este CEP com as peças da sacola.</p>
+              <p className="aviso" role="status">Não há opções de frete para este CEP com as peças selecionadas. Confira o CEP ou use outro endereço.</p>
             ) : (
               <p className="campo-ajuda abaixo-3" role="status">{origemDaCotacao(opcoesFrete)}</p>
             )}
@@ -510,17 +530,20 @@ export default function CheckoutFormulario() {
               ))}
             </div>
           </section>
+
+          <DetalhesCompraCheckout detalhes={detalhesCompra} erros={erros} bloqueado={salvando || Boolean(pagamentoPendente)}
+            nomeDoAtelie={grupos.length > 1 ? grupo?.nome : undefined} aoAlterar={alterarDetalhesCompra} />
         </div>
 
         <aside className="cartao coluna-compra">
-          <h2 className="secao-titulo">Seu pedido</h2>
+          <h2 className="secao-titulo">Resumo do pedido</h2>
           {grupos.length > 1 && grupo && <p className="campo-ajuda abaixo-3">Peças de {grupo.nome}</p>}
 
           {indisponiveis.length > 0 && (
             <div className="aviso abaixo-4" role="status">
-              <p>Estas peças não estão disponíveis no catálogo:</p>
+              <p>Estas peças não estão mais disponíveis:</p>
               <ul>{indisponiveis.map((item) => <li key={item.slug}>{item.slug.replace(/-/g, ' ')} · Quantidade: {item.quantidade}</li>)}</ul>
-              <Link href="/cart" className="botao-texto">Rever sacola e remover peças indisponíveis</Link>
+              <Link href="/cart" className="botao-texto">Voltar para a sacola e remover as peças indisponíveis</Link>
             </div>
           )}
 
@@ -557,11 +580,11 @@ export default function CheckoutFormulario() {
                 onKeyDown={(evento) => { if (evento.key === 'Enter') { evento.preventDefault(); void aplicarCupom() } }} />
             </Campo>
             {cupomAplicado ? (
-              <button type="button" className="botao botao-fantasma" onClick={removerCupom} disabled={salvando}>Remover</button>
+              <button type="button" className="botao botao-fantasma" onClick={removerCupom} disabled={salvando}>Remover cupom</button>
             ) : (
               <button type="button" className="botao botao-secundario" onClick={() => void aplicarCupom()}
                 disabled={aplicandoCupom || salvando || !codigoCupom.trim()}>
-                {aplicandoCupom ? 'Validando…' : 'Aplicar'}
+                {aplicandoCupom ? 'Aplicando…' : 'Aplicar cupom'}
               </button>
             )}
           </div>
@@ -570,7 +593,7 @@ export default function CheckoutFormulario() {
               <IconeOferta tamanho={16} />
               <span>
                 {previa.automatico ? 'Promoção aplicada automaticamente: ' : `Cupom ${previa.codigo} aplicado: `}
-                {previa.descricao}. O desconto é por conta do Balaio.
+                {previa.descricao}. O desconto é concedido pelo Balaio.
               </span>
             </p>
           )}
@@ -594,7 +617,7 @@ export default function CheckoutFormulario() {
           <p className="resumo">
             <span>Frete</span>
             <strong>
-              {!frete ? 'A cotar' : totais.descontoFrete > 0 ? (
+              {!frete ? 'A calcular' : totais.descontoFrete > 0 ? (
                 <>
                   <span className="preco-riscado">{emReais(frete.valor)}</span>{' '}
                   {totais.freteCobrado === 0 ? 'Grátis' : emReais(totais.freteCobrado)}
@@ -604,7 +627,7 @@ export default function CheckoutFormulario() {
           </p>
           {totais.descontoFrete > 0 && (
             <p className="resumo resumo-desconto">
-              <span>Frete grátis do cupom</span>
+              <span>Desconto no frete (cupom)</span>
               <strong>− {emReais(totais.descontoFrete)}</strong>
             </p>
           )}
@@ -623,7 +646,7 @@ export default function CheckoutFormulario() {
               <Preco valor={total} className="barra-fixa-valor" />
             </p>
             <button disabled={salvando || concluido || (!pagamentoPendente && (!frete || !cotacao.valido || !cotacao.dados?.podeProsseguir))} type="submit" className="botao botao-sucesso botao-largo">
-              {salvando ? 'Aguarde…' : pagamentoPendente ? 'Tentar abrir pagamento' : 'Confirmar compra'} <span className="esconde-mobile">{emReais(total)}</span>
+              {salvando ? 'Processando…' : pagamentoPendente ? 'Abrir pagamento' : 'Confirmar compra'} <span className="esconde-mobile">{emReais(total)}</span>
               <IconeSetaDireita />
             </button>
           </div>
@@ -631,8 +654,12 @@ export default function CheckoutFormulario() {
           <p className="nota-fiscal acima-4" style={{ display: 'flex', gap: 10 }}>
             <IconeCadeado />
             <span>
-              Esta etapa registra o pedido e abre um pagamento em ambiente de teste. <strong>A confirmação depende do provedor.</strong>
+              Ao confirmar, o pedido é registrado e o pagamento é aberto no Mercado Pago, em ambiente de teste. <strong>O pedido é confirmado após a aprovação do pagamento.</strong>
             </span>
+          </p>
+          <p className="campo-ajuda acima-3">
+            Você pode desistir da compra em até 7 dias corridos após o recebimento da peça. Consulte a{' '}
+            <Link href="/about/returns">política de trocas, devoluções e arrependimento</Link>.
           </p>
         </aside>
       </form>

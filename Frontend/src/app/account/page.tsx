@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import Pagina from '@/components/layout/Pagina'
 import { Migalhas, Retrato } from '@/components/ui/Basicos'
 import BotaoSair from '@/components/conta/BotaoSair'
@@ -16,6 +17,8 @@ import { listarPedidos } from '@/services/api/pedidos.servico'
 import { obterMeuAtelie } from '@/services/api/artesaos.servico'
 import { exigirSessao } from '@/services/autenticacao'
 import { podeComprar, rotuloDasCompras } from '@/services/sessao/papeis'
+
+export const metadata: Metadata = { title: 'Minha conta' }
 
 export default async function Conta() {
   const { usuario: usuarioAtual, token } = await exigirSessao()
@@ -55,7 +58,7 @@ export default async function Conta() {
           </Link>}
           <Link href="/favorites" className="menu-item">
             <IconeCoracao />
-            Peças salvas
+            Favoritos
             <span className="menu-item-seta">
               <IconeSetaDireita />
             </span>
@@ -102,7 +105,7 @@ export default async function Conta() {
           {usuarioAtual.papel === 'artesao' && (
             <Link href="/dashboard" className="menu-item">
               <IconePincel />
-              Painel do artesão
+              Painel do ateliê
               <span className="menu-item-seta">
                 <IconeSetaDireita />
               </span>

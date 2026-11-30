@@ -6,6 +6,8 @@ import FormCriarEvento from '@/components/eventos/FormCriarEvento'
 import { lerSessao } from '@/services/sessao/servidor'
 import { destinoInicial, podeOrganizarEventos, rotaDeLogin } from '@/services/sessao/cookie'
 
+export const metadata = { title: 'Cadastrar evento' }
+
 export default async function NovoEvento() {
   const sessao = await lerSessao()
   if (!sessao) redirect(rotaDeLogin('/events/new'))
@@ -16,15 +18,15 @@ export default async function NovoEvento() {
         <Migalhas
           trilha={[
             { texto: 'Início', href: '/' },
-            { texto: 'Eventos', href: '/events' },
-            { texto: 'Organizar um evento' },
+            { texto: 'Feiras e eventos', href: '/events' },
+            { texto: 'Cadastrar evento' },
           ]}
         />
         <section className="cartao">
-          <h1 className="titulo-pagina">Acesso negado</h1>
+          <h1 className="titulo-pagina">Acesso restrito a organizadores</h1>
           <p className="texto-suave abaixo-4">
-            Somente contas de organizador de eventos podem enviar eventos. Se você deveria ter esse acesso, fale com a
-            equipe do Balaio.
+            Apenas contas de organizador podem cadastrar eventos. Se você organiza feiras ou eventos de artesanato, entre
+            em contato com a equipe do Balaio pela Central de ajuda.
           </p>
           <div className="acoes-linha acoes-empilhaveis">
             <Link href={destinoInicial(sessao)} className="botao botao-secundario">
@@ -41,15 +43,15 @@ export default async function NovoEvento() {
       <Migalhas
         trilha={[
           { texto: 'Início', href: '/' },
-          { texto: 'Eventos', href: '/events' },
-          { texto: 'Organizar um evento' },
+          { texto: 'Feiras e eventos', href: '/events' },
+          { texto: 'Cadastrar evento' },
         ]}
       />
 
-      <h1 className="titulo-pagina">Organize um evento</h1>
+      <h1 className="titulo-pagina">Cadastrar evento</h1>
       <p className="subtitulo-pagina">
-        Envie sua feira, festival ou oficina. A equipe analisa antes da publicação: o evento aparece na agenda e no
-        mapa somente depois da aprovação.
+        Envie sua feira, festival ou oficina para análise. O evento aparece em Feiras e eventos e no mapa somente depois
+        da aprovação da equipe do Balaio.
       </p>
 
       <div className="duas-colunas">
@@ -59,20 +61,20 @@ export default async function NovoEvento() {
           <h2 className="secao-titulo">Como funciona</h2>
           <ol className="lista-passos-evento">
             <li>
-              <strong>Conte o essencial.</strong> Nome, datas, município e local. O público decide se vai com essas
-              quatro informações.
+              <strong>Informe o essencial.</strong> Nome, datas, município e local. São as informações que o público usa
+              para decidir se vai ao evento.
             </li>
             <li>
-              <strong>Marque o ponto no mapa.</strong> Ao escolher o município, o pino aparece no centro da cidade.
+              <strong>Marque o ponto no mapa.</strong> Ao escolher o município, o marcador aparece no centro da cidade.
               Clique no mapa para levá-lo até a entrada do evento.
             </li>
             <li>
               <strong>Aguarde a análise.</strong> Depois da aprovação, os artesãos e coletivos marcados aparecem na página
-              do evento com link para as lojas deles.
+              do evento, com link para as lojas.
             </li>
           </ol>
           <p className="texto-suave acima-4">
-            O evento aparece na vitrine para quem está perto: a distância é calculada a partir da localização de cada
+            O evento também aparece para quem está por perto. A distância é calculada a partir da localização de cada
             visitante.
           </p>
         </aside>

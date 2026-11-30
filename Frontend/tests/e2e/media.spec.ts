@@ -67,7 +67,7 @@ test('substitui, preserva foto em falha e campos nao salvos, remove e salva text
   expect((await request.get(anterior)).status()).toBe(404)
   expect((await request.head(anterior)).status()).toBe(404)
   const salvou = page.waitForResponse((r) => r.request().method() === 'PATCH' && r.url().includes('/api/v1/artesaos/'))
-  await page.getByRole('button', { name: 'Salvar identidade' }).click()
+  await page.getByRole('button', { name: 'Salvar perfil' }).click()
   expect((await salvou).status()).toBe(200)
   await page.reload()
   await expect(page.locator('#cfg-historia')).toHaveValue('Historia que ainda nao foi salva')

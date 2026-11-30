@@ -72,8 +72,8 @@ export default function FormAvaliacao({ pedidoId, pecaNome, pecaImagem, artesaoN
     evento.preventDefault()
     if (salvando) return
     if (nota === 0) {
-      definirErroNota('Escolha uma nota geral de 1 a 5 estrelas')
-      avisar.erro('Escolha uma nota geral de 1 a 5 estrelas')
+      definirErroNota('Selecione uma nota de 1 a 5 estrelas')
+      avisar.erro('Selecione uma nota de 1 a 5 estrelas')
       document.querySelector<HTMLButtonElement>('#nota-geral button')?.focus()
       return
     }
@@ -88,11 +88,11 @@ export default function FormAvaliacao({ pedidoId, pecaNome, pecaImagem, artesaoN
     definirSalvando(false)
     if (resposta.erro) {
       definirErroEnvio(resposta.erro.mensagem)
-      avisar.erro('Não foi possível avaliar', resposta.erro.mensagem)
+      avisar.erro('Não foi possível enviar a avaliação', resposta.erro.mensagem)
       return
     }
     roteador.refresh()
-    avisar.sucesso('Avaliação enviada', 'Obrigado por fortalecer o trabalho do artesão.')
+    avisar.sucesso('Avaliação enviada.', 'Obrigado. Sua opinião ajuda outros compradores e valoriza o trabalho do artesão.')
     roteador.push(`/orders/${pedidoId}`)
   }
 
@@ -111,7 +111,7 @@ export default function FormAvaliacao({ pedidoId, pecaNome, pecaImagem, artesaoN
       )}
 
       <fieldset className="nota-geral" style={{ border: 0, padding: 0, margin: '20px 0' }}>
-        <legend className="campo-rotulo abaixo-3">Qual sua nota para esta compra?</legend>
+        <legend className="campo-rotulo abaixo-3">Qual é a sua nota para esta compra?</legend>
         <div className="nota-geral-linha">
           <SeletorEstrelas
             id="nota-geral"
@@ -154,14 +154,14 @@ export default function FormAvaliacao({ pedidoId, pecaNome, pecaImagem, artesaoN
       )}
 
       <Campo
-        rotulo="Quer contar mais alguma coisa?"
+        rotulo="Comentário (opcional)"
         ajuda={`${comentario.length} de ${TAMANHO_MAXIMO_COMENTARIO} caracteres.`}
         id="comentario"
       >
         <textarea
           id="comentario"
           maxLength={TAMANHO_MAXIMO_COMENTARIO}
-          placeholder="Conte como foi receber a peça, o contato com o artesão, o que te surpreendeu."
+          placeholder="Conte como foi receber a peça, o atendimento do artesão e o que mais chamou sua atenção."
           value={comentario}
           onChange={(evento) => definirComentario(evento.target.value)}
         />

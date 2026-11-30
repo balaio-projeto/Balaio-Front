@@ -5,6 +5,8 @@ import EstadoErro from '@/components/feedback/EstadoErro'
 import { listarMediacoes } from '@/services/api/mediacoes.servico'
 import { exigirSessao } from '@/services/autenticacao'
 
+export const metadata = { title: 'Mediações' }
+
 export default async function Mediacoes() {
   const { token } = await exigirSessao()
   const { dados: mediacoes, erro } = await listarMediacoes(token)
@@ -14,6 +16,7 @@ export default async function Mediacoes() {
       <Migalhas trilha={[{ texto: 'Administração', href: '/admin' }, { texto: 'Mediações' }]} />
 
       <h1 className="titulo-pagina">Mediações</h1>
+      <p className="subtitulo-pagina">Analise as mediações abertas pelos compradores e registre uma decisão.</p>
 
       {erro || !mediacoes ? <EstadoErro mensagem={erro?.mensagem} /> : <ListaMediacoes iniciais={mediacoes} />}
     </LayoutAdmin>

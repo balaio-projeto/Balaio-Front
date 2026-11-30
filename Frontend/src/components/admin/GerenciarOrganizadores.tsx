@@ -26,16 +26,16 @@ const SELO_PAPEL: Record<PapelConta, { classe: string; texto: string }> = {
 }
 
 const MOTIVO_PAPEL_FIXO: Partial<Record<PapelConta, string>> = {
-  artesao: 'Contas de artesão não podem virar organizador por aqui: o papel de artesão guarda ateliê, peças e vendas.',
-  admin: 'Contas de administrador não podem ser alteradas por esta tela.',
+  artesao: 'Não é possível tornar organizadora uma conta de artesão, porque ela está ligada a um ateliê, peças e vendas.',
+  admin: 'Não é possível alterar contas de administrador nesta tela.',
 }
 
 function mensagemDaListagem(erro: ErroApi): string {
   switch (erro.status) {
     case 400:
-      return 'Busca inválida. Use até 100 caracteres.'
+      return 'Busca inválida. Use no máximo 100 caracteres.'
     case 401:
-      return 'Sua sessão expirou. Entre de novo para continuar.'
+      return 'Sua sessão expirou. Entre novamente para continuar.'
     case 403:
       return erro.codigo === CODIGO_TROCA_SENHA_OBRIGATORIA
         ? 'Troque a senha inicial de administrador em Minha conta > Meus dados para liberar esta tela.'
@@ -48,13 +48,13 @@ function mensagemDaListagem(erro: ErroApi): string {
 function mensagemDaAlteracao(erro: ErroApi): string {
   switch (erro.status) {
     case 404:
-      return 'A conta não existe mais. Recarregue a lista.'
+      return 'Esta conta não foi encontrada. Recarregue a página.'
     case 409:
-      return 'O papel desta conta mudou ou não pode ser alterado. Recarregue a lista para ver o papel atual.'
+      return 'O papel desta conta mudou ou não pode ser alterado. Recarregue a página para ver o papel atual.'
     case 400:
-      return 'Papel solicitado inválido.'
+      return 'Não é possível aplicar esse papel a esta conta.'
     case 401:
-      return 'Sua sessão expirou. Entre de novo para continuar.'
+      return 'Sua sessão expirou. Entre novamente para continuar.'
     case 403:
       return erro.codigo === CODIGO_TROCA_SENHA_OBRIGATORIA
         ? 'Troque a senha inicial de administrador em Minha conta > Meus dados para liberar esta tela.'
@@ -103,8 +103,8 @@ export default function GerenciarOrganizadores({
       definirContas((atuais) => atuais.map((conta) => (conta.id === alvo.id ? { ...conta, papel: novoPapel } : conta)))
       definirAlteradas((atuais) => [...atuais, alvo.id])
       avisar.sucesso(
-        novoPapel === 'organizador' ? 'Conta agora é organizadora' : 'Conta voltou a ser compradora',
-        'A pessoa precisa sair e entrar de novo para o novo papel valer.',
+        novoPapel === 'organizador' ? 'Conta alterada para organizador' : 'Conta alterada para comprador',
+        'A pessoa precisa sair e entrar novamente na conta para usar o novo papel.',
       )
     } catch {
       definirErrosAlteracao((atuais) => ({ ...atuais, [alvo.id]: 'Não foi possível alterar o papel. Tente novamente.' }))
@@ -124,7 +124,8 @@ export default function GerenciarOrganizadores({
       {contas.length === 0 ? (
         <EstadoVazio
           icone={<IconeUsuario tamanho={34} />}
-          titulo={busca ? 'Nenhuma conta encontrada' : 'Nenhuma conta para mostrar'}
+          titulo={busca ? 'Nenhuma conta encontrada' : 'Nenhuma conta cadastrada'}
+          descricao={busca ? 'Confira o nome ou o e-mail digitado e tente novamente.' : undefined}
         />
       ) : (
         <ul className="lista-acordeao-admin">
@@ -178,7 +179,7 @@ export default function GerenciarOrganizadores({
                           disabled={ocupado}
                           onClick={() => alterarPapel(conta, 'comprador')}
                         >
-                          {emAlteracao ? 'Alterando…' : 'Voltar a comprador'}
+                          {emAlteracao ? 'Alterando…' : 'Tornar comprador'}
                         </button>
                       )}
                       {motivoFixo && <p className="texto-suave">{motivoFixo}</p>}
@@ -188,7 +189,7 @@ export default function GerenciarOrganizadores({
                     {alteradas.includes(conta.id) && (
                       <p className="aviso" role="status">
                         Papel alterado para {(ROTULOS_PAPEL[conta.papel] ?? conta.papel).toLowerCase()}. A pessoa precisa
-                        sair e entrar de novo na conta para o novo papel valer.
+                        sair e entrar novamente na conta para usar o novo papel.
                       </p>
                     )}
                   </div>

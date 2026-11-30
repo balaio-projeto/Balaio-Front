@@ -12,8 +12,8 @@ import { lerCamposVideo, type ErrosCamposVideo } from '@/utils/etiquetas'
 type Situacao = NonNullable<Video['situacao']>
 
 const AVISO_POR_SITUACAO: Record<Situacao, string> = {
-  publicada: 'Vídeo publicado',
-  rascunho: 'Rascunho salvo',
+  publicada: 'Vídeo publicado.',
+  rascunho: 'Rascunho salvo.',
 }
 
 export default function FormEditarVideo({ video, pecas }: { video: Video; pecas: PecaVinculavel[] }) {
@@ -31,7 +31,7 @@ export default function FormEditarVideo({ video, pecas }: { video: Video; pecas:
     definirErros(campos.erros)
     if (!campos.valido) {
       document.getElementById(campos.erros.legenda ? 'video-legenda' : 'video-etiquetas')?.focus()
-      avisar.erro('Confira os campos destacados')
+      avisar.erro('Revise os campos destacados')
       return
     }
 
@@ -44,11 +44,11 @@ export default function FormEditarVideo({ video, pecas }: { video: Video; pecas:
     })
     definirSalvando(false)
     if (resposta.erro) {
-      avisar.erro('Não foi possível salvar', resposta.erro.mensagem)
+      avisar.erro('Não foi possível salvar o vídeo', resposta.erro.mensagem)
       return
     }
-    if (video.suspensao) avisar.sucesso('Alterações salvas', 'O vídeo continua suspenso até a reativação pela administração.')
-    else avisar.sucesso(situacao === situacaoAtual && !rascunho ? 'Alterações salvas' : AVISO_POR_SITUACAO[situacao])
+    if (video.suspensao) avisar.sucesso('Alterações salvas.', 'O vídeo continua suspenso até ser reativado pela equipe do Balaio.')
+    else avisar.sucesso(situacao === situacaoAtual && !rascunho ? 'Alterações salvas.' : AVISO_POR_SITUACAO[situacao])
     roteador.push('/dashboard/videos')
     roteador.refresh()
   }

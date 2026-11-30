@@ -15,8 +15,10 @@ import Preco from '@/components/ui/Preco'
 import CompradorDoPedido from '@/components/pedido/CompradorDoPedido'
 import type { CompradorDoPedido as Comprador } from '@/types/dominio'
 import { codigoDoPedido, rotaPedidoDoArtesao } from '@/utils/pedido'
+import DetalhesDaCompra from '@/components/pedido/DetalhesDaCompra'
+import type { DetalhesCompraDoPedido } from '@/components/pedido/detalhesCompra'
 
-export type PedidoPendente = {
+export type PedidoPendente = DetalhesCompraDoPedido & {
   id: string
   comprador: Comprador
   quando: string
@@ -76,25 +78,25 @@ export default function PedidosPendentes({
     {
       rotulo: 'Pedidos pendentes',
       valor: erroCarregamento ? textoDaMetrica(null) : String(pendentes.length),
-      nota: erroCarregamento ? 'Não foi possível carregar agora' : 'Aguardando aceitação',
+      nota: erroCarregamento ? 'Não foi possível carregar' : 'Aguardando sua resposta',
       classe: 'metrica-amarela',
     },
     {
       rotulo: 'Em produção',
       valor: textoDaMetrica(emProducao),
-      nota: emProducao === null ? 'Não foi possível contar agora' : 'Nas bancadas e fornos',
+      nota: emProducao === null ? 'Não foi possível calcular' : 'Pedidos em produção no ateliê',
       classe: 'metrica-azul',
     },
     {
       rotulo: 'Peças ativas',
       valor: textoDaMetrica(pecasAtivas),
-      nota: pecasAtivas !== null ? 'Publicadas na vitrine' : erroResumo ? 'Resumo do painel indisponível' : 'Catálogo fora do ar agora',
+      nota: pecasAtivas !== null ? 'Publicadas na vitrine' : erroResumo ? 'Resumo do painel indisponível' : 'Catálogo indisponível no momento',
       classe: 'metrica-verde',
     },
     {
       rotulo: 'Faturamento do mês',
       valor: textoDaMetrica(faturamentoMes, emReais),
-      nota: faturamentoMes === null ? 'Não foi possível calcular agora' : 'Pagamentos confirmados neste mês',
+      nota: faturamentoMes === null ? 'Não foi possível calcular' : 'Pagamentos confirmados neste mês',
       classe: 'metrica-branca',
     },
   ]
@@ -104,11 +106,11 @@ export default function PedidosPendentes({
     try {
       const resposta = await atualizarEstadoPedido(pedido.id, 'producao')
       if (resposta.erro || resposta.dados?.estado !== 'producao')
-        return avisar.erro('Não foi possível aceitar', resposta.erro?.mensagem)
+        return avisar.erro('Não foi possível aceitar o pedido', resposta.erro?.mensagem ?? 'Tente novamente em instantes.')
       definirResolvidos((atuais) => [...new Set([...atuais, pedido.id])])
       avisarPainelAtualizado()
       roteador.refresh()
-      avisar.sucesso('Pedido aceito', 'Combine o prazo com o comprador pela conversa.')
+      avisar.sucesso('Pedido aceito.', 'Combine o prazo com o comprador pela conversa do pedido.')
     } finally {
       finalizarAtualizacao(pedido.id)
     }
@@ -127,7 +129,7 @@ export default function PedidosPendentes({
     if (!pedidoRecusado || salvando) return
     const texto = motivo.trim()
     if (texto.length < 5) {
-      definirErroMotivo('Explique brevemente por que você não consegue atender este pedido')
+      definirErroMotivo('Informe o motivo da recusa. Ex.: material em falta no ateliê')
       return
     }
     const pedido = pedidoRecusado
@@ -135,19 +137,19 @@ export default function PedidosPendentes({
     definirSalvando(true)
     try {
       const resposta = await recusarPedido(pedido.id, texto)
-      if (!resposta.dados) return avisar.erro('Não foi possível recusar', resposta.erro?.mensagem)
+      if (!resposta.dados) return avisar.erro('Não foi possível recusar o pedido', resposta.erro?.mensagem ?? 'Tente novamente em instantes.')
       if (['reembolso_pendente', 'cancelamento_pendente', 'encerramento_pendente'].includes(resposta.dados.estado)) {
         dialogoRecusa.current?.close()
         roteador.refresh()
         return avisar.info('Recusa em processamento', resposta.dados.estado === 'reembolso_pendente'
-          ? 'Aguardamos a confirmação do reembolso antes de liberar a peça única no catálogo.'
-          : 'A peça única ficará indisponível até a liberação confirmada pelo catálogo.')
+          ? 'O reembolso aguarda a confirmação do Mercado Pago. Se a peça for única, ela voltará à vitrine depois disso.'
+          : 'Se a peça for única, ela voltará à vitrine quando a recusa for concluída.')
       }
       definirResolvidos((atuais) => [...new Set([...atuais, pedido.id])])
       dialogoRecusa.current?.close()
       avisarPainelAtualizado()
       roteador.refresh()
-      avisar.info('Pedido recusado', 'O comprador verá o motivo e a peça única, se houver, voltou à vitrine.')
+      avisar.info('Pedido recusado.', 'O comprador será informado do motivo. Se a peça for única, ela voltou à vitrine.')
     } finally {
       definirSalvando(false)
       finalizarAtualizacao(pedido.id)
@@ -159,8 +161,8 @@ export default function PedidosPendentes({
       {avisosPecas === null && (
         <p className="aviso abaixo-4" role="status">
           {erroResumo
-            ? 'Não foi possível carregar o resumo do painel agora. Os avisos de peças voltam quando ele responder.'
-            : 'Não foi possível verificar suas peças no catálogo agora. Os avisos de peças voltam quando o catálogo responder.'}
+            ? 'Não foi possível carregar o resumo do painel. Os alertas sobre suas peças voltarão a aparecer quando o resumo for carregado.'
+            : 'Não foi possível verificar suas peças no catálogo. Os alertas sobre suas peças voltarão a aparecer em instantes.'}
         </p>
       )}
       {avisosPecas && avisosPecas.length > 0 && (
@@ -193,11 +195,12 @@ export default function PedidosPendentes({
       <section className="secao">
         <h2 className="secao-titulo">Novos pedidos recebidos</h2>
 
-        {erroCarregamento && <p role="alert">Não foi possível carregar os pedidos: {erroCarregamento}</p>}
+        {erroCarregamento && <p role="alert">Não foi possível carregar os pedidos. {erroCarregamento} Atualize a página para tentar novamente.</p>}
         {!erroCarregamento && pendentes.length === 0 && (
           <EstadoVazio
             icone={<IconePacote tamanho={34} />}
-            titulo="Nenhum pedido aguardando"
+            titulo="Nenhum pedido novo"
+            descricao="Quando um comprador fizer um pedido, ele aparecerá aqui para você aceitar ou recusar."
           />
         )}
 
@@ -242,9 +245,10 @@ export default function PedidosPendentes({
                 Aceitar pedido
               </button>
               <button type="button" className="botao botao-fantasma" disabled={processando.includes(pedido.id)} onClick={() => abrirRecusa(pedido)}>
-                Recusar
+                Recusar pedido
               </button>
             </div>
+            <DetalhesDaCompra pedido={pedido} publico="artesao" compacto />
           </article>
         ))}
       </section>
@@ -258,7 +262,7 @@ export default function PedidosPendentes({
         </div>
         <form onSubmit={confirmarRecusa}>
           <p className="texto-suave abaixo-4">
-            {pedidoRecusado && nomeDaPeca(pedidoRecusado)}. O comprador verá a justificativa e será avisado sobre o cancelamento.
+            {pedidoRecusado && nomeDaPeca(pedidoRecusado)}. O comprador será informado do cancelamento e verá o motivo informado.
           </p>
           <Campo rotulo="Motivo da recusa" erro={erroMotivo ?? undefined} id="motivo-recusa">
             <textarea id="motivo-recusa" value={motivo} maxLength={500} disabled={salvando} onChange={(evento) => definirMotivo(evento.target.value)} />

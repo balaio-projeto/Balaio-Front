@@ -69,7 +69,7 @@ export default function CampoEtiquetas({ id, nome, rotulo, iniciais = [], erro }
     <div className="campo">
       <label className="campo-rotulo" htmlFor={id}>{rotulo}</label>
       <span className="campo-ajuda" id={idAjuda}>
-        Digite e confirme com Enter, vírgula ou espaço. Backspace apaga a última.
+        Digite e confirme com Enter, vírgula ou espaço. Para apagar a última etiqueta, use a tecla Backspace.
       </span>
       <div
         className={`campo-etiquetas${erro ? ' campo-etiquetas-invalido' : ''}`}
@@ -102,7 +102,7 @@ export default function CampoEtiquetas({ id, nome, rotulo, iniciais = [], erro }
           autoCapitalize="none"
           spellCheck={false}
           enterKeyHint="enter"
-          placeholder={cheio ? 'Limite de etiquetas atingido' : etiquetas.length === 0 ? 'ceramica, tracunhaem, passo-a-passo' : 'Mais uma etiqueta'}
+          placeholder={cheio ? 'Limite de etiquetas atingido' : etiquetas.length === 0 ? 'ceramica, tracunhaem, passo-a-passo' : 'Adicionar etiqueta'}
           aria-describedby={descricao}
           aria-invalid={erro ? true : undefined}
           onChange={(evento) => aoDigitar(evento.target.value)}

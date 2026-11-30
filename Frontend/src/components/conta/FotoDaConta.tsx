@@ -21,7 +21,7 @@ export default function FotoDaConta({ usuario }: { usuario: Usuario }) {
 
   async function aplicar(operacao: Promise<RespostaApi<Usuario>>, sucesso: string): Promise<string | null> {
     const { dados: atualizado, erro } = await operacao
-    if (!atualizado) return erro?.mensagem ?? 'Não foi possível atualizar a foto.'
+    if (!atualizado) return erro?.mensagem ?? 'Não foi possível atualizar a foto. Tente novamente.'
     definirImagem(atualizado.imagem)
     const sessaoAtualizada = sessaoDoUsuario(atualizado) ?? (sessao && { ...sessao, imagem: atualizado.imagem })
     if (sessaoAtualizada) iniciarSessao(sessaoAtualizada)
@@ -37,7 +37,7 @@ export default function FotoDaConta({ usuario }: { usuario: Usuario }) {
   async function enviarFoto(arquivo: File): Promise<string | null> {
     definirPrevia(await lerComoDataUrl(arquivo).catch(() => undefined))
     try {
-      return await aplicar(enviarImagemUsuario(arquivo), 'Foto atualizada')
+      return await aplicar(enviarImagemUsuario(arquivo), 'Foto atualizada.')
     } finally {
       definirPrevia(undefined)
     }
@@ -49,7 +49,7 @@ export default function FotoDaConta({ usuario }: { usuario: Usuario }) {
         imagemInicial={previa ?? imagem}
         rotulo={usuario.papel === 'artesao' ? 'Foto do perfil e do ateliê' : 'Foto do perfil'}
         aoEnviar={enviarFoto}
-        aoRemover={() => aplicar(removerImagemUsuario(), 'Foto removida')}
+        aoRemover={() => aplicar(removerImagemUsuario(), 'Foto removida.')}
       />
     </section>
   )

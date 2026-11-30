@@ -9,6 +9,10 @@ import { emMilhares } from '@/utils/formato'
 
 const DURACAO_DESCONHECIDA = '0:00'
 
+function contagem(total: number, singular: string, plural: string): string {
+  return `${emMilhares(total)} ${total === 1 ? singular : plural}`
+}
+
 function resumoDosVideos(videos: Video[]): string {
   const contar = (estado: ReturnType<typeof estadoDoVideo>) => videos.filter((video) => estadoDoVideo(video) === estado).length
   const publicados = contar('publicada')
@@ -32,8 +36,8 @@ export default function ListaVideosPainel({
     return (
       <EstadoVazio
         icone={<IconePlay tamanho={34} />}
-        titulo="Você ainda não tem vídeos"
-        descricao="Os vídeos publicados aparecem aqui e no Ateliê ao vivo."
+        titulo="Você ainda não publicou vídeos"
+        descricao="Publique um vídeo do seu processo de produção. Os vídeos publicados aparecem aqui e na página de Vídeos."
       />
     )
   }
@@ -64,19 +68,19 @@ export default function ListaVideosPainel({
                 </div>
                 {suspenso && video.suspensao && (
                   <div className="video-suspensao" role="note">
-                    <strong>Retirado do ar pela administração</strong>
+                    <strong>Suspenso pela equipe do Balaio</strong>
                     <p>Motivo: {video.suspensao.motivo}</p>
-                    <p className="autoria">Você pode editar o vídeo; ele volta a aparecer quando a administração reativar.</p>
+                    <p className="autoria">Você pode editar a legenda e as etiquetas. O vídeo volta a aparecer depois que a equipe do Balaio o reativar.</p>
                   </div>
                 )}
                 <p className="video-painel-legenda">{video.legenda}</p>
                 {peca && <p className="autoria">Peça: {peca}</p>}
                 <p className="autoria">
                   {rascunho
-                    ? 'Ainda não aparece no Ateliê ao vivo.'
+                    ? 'Ainda não aparece na página de Vídeos.'
                     : suspenso
-                      ? 'Não aparece no Ateliê ao vivo enquanto estiver suspenso.'
-                      : `${emMilhares(video.visualizacoes)} visualizações · ${emMilhares(video.curtidas)} curtidas · ${emMilhares(video.comentarios)} comentários`}
+                      ? 'Não aparece na página de Vídeos enquanto estiver suspenso.'
+                      : [contagem(video.visualizacoes, 'visualização', 'visualizações'), contagem(video.curtidas, 'curtida', 'curtidas'), contagem(video.comentarios, 'comentário', 'comentários')].join(' · ')}
                 </p>
                 <AcoesVideo id={video.id} publicado={estado === 'publicada'} />
               </div>

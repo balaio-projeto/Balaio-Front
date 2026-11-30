@@ -57,8 +57,8 @@ function FormSuspensao({ video, ocupado, aoConfirmar, aoCancelar }: {
     <form className="moderacao-video-form" onSubmit={enviar} noValidate aria-labelledby={`${id}-titulo`}>
       <strong id={`${id}-titulo`}>Suspender “{video.legenda}”?</strong>
       <p className="campo-ajuda">
-        O vídeo sai do Ateliê ao vivo e da página do ateliê na hora. O artesão recebe uma notificação com o motivo
-        abaixo e continua vendo o vídeo no painel.
+        O vídeo deixa de aparecer em Vídeos e na página do ateliê imediatamente. O artesão recebe uma notificação
+        com o motivo informado e continua vendo o vídeo no painel.
       </p>
       <label className="campo-rotulo" htmlFor={`${id}-motivo`}>Motivo da suspensão</label>
       <textarea
@@ -73,7 +73,7 @@ function FormSuspensao({ video, ocupado, aoConfirmar, aoCancelar }: {
         disabled={ocupado}
       />
       <span className="campo-ajuda" id={`${id}-contador`}>
-        {motivo.trim().length} de {TAMANHO_MAXIMO_MOTIVO_SUSPENSAO} caracteres (mínimo 10).
+        {motivo.trim().length} de {TAMANHO_MAXIMO_MOTIVO_SUSPENSAO} caracteres (mínimo de 10).
       </span>
       {erro && <span className="campo-erro" id={`${id}-erro`} role="status">{erro}</span>}
       <div className="acoes-linha">
@@ -107,7 +107,7 @@ function ConfirmacaoReativacao({ ocupado, aoConfirmar, aoCancelar }: {
       </span>
       <div>
         <h3 id={id}>Reativar este vídeo?</h3>
-        <p>Se estiver publicado, ele volta ao Ateliê ao vivo. O artesão recebe uma notificação.</p>
+        <p>Se o vídeo estiver publicado, ele volta a aparecer em Vídeos. O artesão recebe uma notificação.</p>
         <div className="cancelamento-acoes">
           <button type="button" className="botao botao-fantasma botao-compacto" disabled={ocupado} onClick={aoCancelar}>
             Voltar
@@ -149,9 +149,9 @@ export default function ListaModeracaoVideos({ iniciais, filtro, nomesDosArtesao
       }
       substituir(resposta.dados)
       definirAcao(null)
-      avisar.sucesso('Vídeo suspenso', 'O artesão foi avisado e o vídeo saiu do Ateliê ao vivo.')
+      avisar.sucesso('Vídeo suspenso', 'O artesão foi avisado e o vídeo deixou de aparecer em Vídeos.')
     } catch {
-      avisar.erro('Não foi possível suspender o vídeo', 'Tente novamente.')
+      avisar.erro('Não foi possível suspender o vídeo', 'Verifique sua conexão e tente novamente.')
     } finally {
       definirProcessando(null)
     }
@@ -170,7 +170,7 @@ export default function ListaModeracaoVideos({ iniciais, filtro, nomesDosArtesao
       definirAcao(null)
       avisar.sucesso('Vídeo reativado', 'O artesão foi avisado.')
     } catch {
-      avisar.erro('Não foi possível reativar o vídeo', 'Tente novamente.')
+      avisar.erro('Não foi possível reativar o vídeo', 'Verifique sua conexão e tente novamente.')
     } finally {
       definirProcessando(null)
     }
@@ -180,7 +180,7 @@ export default function ListaModeracaoVideos({ iniciais, filtro, nomesDosArtesao
     return (
       <EstadoVazio
         icone={<IconePlay tamanho={34} />}
-        titulo={filtro === 'suspensa' ? 'Nenhum vídeo suspenso' : 'Nenhum vídeo por aqui'}
+        titulo={filtro === 'suspensa' ? 'Nenhum vídeo suspenso' : 'Nenhum vídeo encontrado'}
         descricao={filtro === 'suspensa' ? 'Os vídeos suspensos aparecem aqui até serem reativados.' : undefined}
       />
     )
@@ -214,7 +214,7 @@ export default function ListaModeracaoVideos({ iniciais, filtro, nomesDosArtesao
               <p className="moderacao-video-legenda">{video.legenda}</p>
               <p className="autoria">
                 <Link href={`/artisans/${encodeURIComponent(video.artesao)}`}>{nomeArtesao}</Link>
-                {` · ${emMilhares(video.visualizacoes)} visualizações`}
+                {` · ${emMilhares(video.visualizacoes)} ${video.visualizacoes === 1 ? 'visualização' : 'visualizações'}`}
                 {video.etiquetas.length > 0 && ` · ${video.etiquetas.map((etiqueta) => `#${etiqueta}`).join(' ')}`}
               </p>
               {video.suspensao && (
@@ -244,19 +244,19 @@ export default function ListaModeracaoVideos({ iniciais, filtro, nomesDosArtesao
                   {video.url && (
                     <a href={video.url} className="botao botao-compacto botao-secundario" target="_blank" rel="noopener">
                       <IconeNovaAba tamanho={15} />
-                      Assistir
+                      Assistir ao vídeo
                       <span className="so-leitor"> (abre em nova aba)</span>
                     </a>
                   )}
                   {video.estado === 'suspensa' ? (
                     <button type="button" className="botao botao-compacto botao-primario" disabled={Boolean(processando)}
                       onClick={() => definirAcao({ id: video.id, tipo: 'reativar' })}>
-                      Reativar
+                      Reativar vídeo
                     </button>
                   ) : (
                     <button type="button" className="botao botao-compacto botao-perigo" disabled={Boolean(processando)}
                       onClick={() => definirAcao({ id: video.id, tipo: 'suspender' })}>
-                      Suspender
+                      Suspender vídeo
                     </button>
                   )}
                 </>

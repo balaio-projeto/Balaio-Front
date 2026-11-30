@@ -31,10 +31,10 @@ async function main() {
         await page.goto('/login/recover')
         await page.locator('#recuperar-email:visible').fill(account.email)
         const waiting = page.waitForResponse((res) => res.url().endsWith('/auth/recuperacao') && res.request().method() === 'POST')
-        await page.getByRole('button', { name: 'Solicitar recuperação', exact: true }).click()
+        await page.getByRole('button', { name: 'Enviar link de recuperação', exact: true }).click()
         const known = await waiting
         expect(known.status()).toBe(201)
-        await expect(page.locator('.cartao-auth-sucesso:visible')).toContainText('Solicitação recebida')
+        await expect(page.locator('.cartao-auth-sucesso:visible')).toContainText('Verifique seu e-mail')
         const unknown = await context.request.post('/api/v1/auth/recuperacao', {
           headers: { Origin: baseURL }, data: { email: `ausente-${account.mode}@example.test` },
         })
@@ -60,7 +60,7 @@ async function main() {
         await page.getByRole('button', { name: 'Salvar nova senha', exact: true }).click()
         expect((await reset).status(), `${account.mode}: redefinição da senha`).toBe(200)
         await expect(page.locator('.cartao-auth-sucesso:visible')).toContainText('Senha redefinida')
-        await page.getByRole('link', { name: 'Ir para o login', exact: true }).click()
+        await page.locator('.cartao-auth-sucesso:visible').getByRole('link', { name: 'Entrar', exact: true }).click()
         await page.locator('#email:visible').fill(account.email)
         await page.locator('#senha:visible').fill(process.env.PI170_OLD_PASSWORD)
         const oldLogin = page.waitForResponse((res) => res.url().endsWith('/auth/login') && res.request().method() === 'POST')
@@ -97,7 +97,7 @@ async function main() {
       expect((await response).status()).toBe(400)
       await expect(page.locator('form:visible [role=alert]')).toContainText('Link inválido ou expirado')
       await page.goto('/login/reset')
-      await expect(page.locator('.auth-painel:visible')).toContainText('Link inválido')
+      await expect(page.locator('.auth-painel:visible')).toContainText('link é inválido')
       await expect(page.getByRole('link', { name: 'Solicitar novo link', exact: true })).toBeVisible()
       console.log('PI-170 navegador: link expirado e link ausente recusados corretamente.')
     } finally { await context.close() }

@@ -4,6 +4,7 @@ import { Estrelas } from '@/components/ui/Basicos'
 import { rotuloDisponibilidade } from '@/constants/rotulos'
 import type { Peca } from '@/types/dominio'
 import { hrefListagem } from '@/utils/filtrosUrl'
+import { textoDasMedidas, textoDoPeso } from '@/utils/medidas'
 
 export default function DetalhesPeca({ peca }: { peca: Peca }) {
   const linhas: { rotulo: string; valor: ReactNode }[] = [
@@ -14,14 +15,20 @@ export default function DetalhesPeca({ peca }: { peca: Peca }) {
     { rotulo: 'Disponibilidade', valor: rotuloDisponibilidade[peca.disponibilidade] },
   ]
   if (peca.disponibilidade === 'encomenda' && peca.prazoProducaoDias) {
-    linhas.push({ rotulo: 'Prazo de produção', valor: `Cerca de ${peca.prazoProducaoDias} dias` })
+    linhas.push({ rotulo: 'Prazo de produção', valor: `Cerca de ${peca.prazoProducaoDias} ${peca.prazoProducaoDias === 1 ? 'dia' : 'dias'}` })
   }
+  const materiais = peca.materiais?.filter((material) => material.trim()) ?? []
+  if (materiais.length) linhas.push({ rotulo: 'Materiais', valor: materiais.join(', ') })
+  const medidas = textoDasMedidas(peca.medidas)
+  if (medidas) linhas.push({ rotulo: 'Medidas', valor: medidas })
+  const peso = textoDoPeso(peca.medidas?.pesoGramas)
+  if (peso) linhas.push({ rotulo: 'Peso', valor: peso })
   if (peca.avaliacao) {
     linhas.push({
       rotulo: 'Avaliação',
       valor: (
         <>
-          <Estrelas nota={peca.avaliacao} /> <span className="autoria">({peca.totalAvaliacoes ?? 0} avaliações)</span>
+          <Estrelas nota={peca.avaliacao} /> <span className="autoria">({peca.totalAvaliacoes ?? 0} {peca.totalAvaliacoes === 1 ? 'avaliação' : 'avaliações'})</span>
         </>
       ),
     })

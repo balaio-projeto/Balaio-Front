@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import Pagina from '@/components/layout/Pagina'
 import { Migalhas } from '@/components/ui/Basicos'
 import EnderecosEntrega from '@/components/forms/EnderecosEntrega'
@@ -11,6 +12,8 @@ import { exigirSessao } from '@/services/autenticacao'
 import { listarPedidos } from '@/services/api/pedidos.servico'
 import { listarEnderecos } from '@/services/api/conta.servico'
 import { podeComprar } from '@/services/sessao/papeis'
+
+export const metadata: Metadata = { title: 'Endereços de entrega' }
 
 export default async function EnderecosDaConta() {
   const { usuario, token } = await exigirSessao()
@@ -34,8 +37,8 @@ export default async function EnderecosDaConta() {
         {!compra ? (
           <EstadoVazio
             icone={<IconeMapa tamanho={34} />}
-            titulo="Endereços de entrega são de quem compra"
-            descricao="Esta conta não faz compras no Balaio, então não guarda endereços de entrega. Para comprar peças, entre com uma conta de comprador ou de artesão."
+            titulo="Esta conta não usa endereços de entrega"
+            descricao="Este tipo de conta não realiza compras no Balaio. Para comprar peças, entre com uma conta de comprador ou de artesão."
             acao={<Link href="/account" className="botao botao-primario">Voltar para minha conta</Link>}
           />
         ) : erroEnderecos || !enderecos ? (

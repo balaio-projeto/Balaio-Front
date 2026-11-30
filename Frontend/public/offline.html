@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7c2f0d">
+<title>Sem conexão | Balaio</title>
+<style>
+  :root { color-scheme: light dark; --fundo: #f7f5f1; --superficie: #ffffff; --tinta: #111625; --suave: #5b6475; --acao: #a23e12; --linha: #e7e2d9; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fundo: #10141d; --superficie: #1a2030; --tinta: #eef1f7; --suave: #a6b0c4; --acao: #b0512a; --linha: #2c3447; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: var(--fundo); color: var(--tinta); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { width: 100%; max-width: 420px; text-align: center; background: var(--superficie); border: 1px solid var(--linha); border-radius: 16px; padding: 32px 24px; }
+  img { width: 72px; height: 72px; border-radius: 16px; }
+  h1 { font-size: 1.35rem; margin: 16px 0 8px; }
+  p { margin: 0 0 24px; color: var(--suave); }
+  button { min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--acao); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/icone-192.png" alt="" width="72" height="72">
+  <h1>Sem conexão com a internet</h1>
+  <p>Não foi possível abrir esta página porque o aparelho está sem internet. Verifique o Wi-Fi ou os dados móveis e tente novamente.</p>
+  <button type="button" onclick="location.reload()">Tentar novamente</button>
+</main>
+</body>
+</html>

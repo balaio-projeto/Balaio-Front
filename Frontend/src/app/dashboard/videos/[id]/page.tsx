@@ -9,6 +9,8 @@ import { IconePlay } from '@/components/ui/Icones'
 import SeloVideo from '@/components/painel/SeloVideo'
 import { dataCurta } from '@/components/painel/estadoVideo'
 
+export const metadata = { title: 'Editar vídeo' }
+
 type Props = { params: Promise<{ id: string }> }
 
 export default async function EditarVideo({ params }: Props) {
@@ -27,7 +29,7 @@ export default async function EditarVideo({ params }: Props) {
     <>
       <Migalhas
         trilha={[
-          { texto: 'Painel do artesão', href: '/dashboard' },
+          { texto: 'Painel do ateliê', href: '/dashboard' },
           { texto: 'Vídeos', href: '/dashboard/videos' },
           { texto: 'Editar vídeo' },
         ]}
@@ -39,16 +41,16 @@ export default async function EditarVideo({ params }: Props) {
             <SeloVideo estado="suspensa" />
             <span className="dado-rotulo">desde {dataCurta(video.suspensao.suspensoEm)}</span>
           </span>
-          <strong>Este vídeo foi retirado do ar pela administração.</strong>
+          <strong>Este vídeo foi suspenso pela equipe do Balaio.</strong>
           <p>Motivo: {video.suspensao.motivo}</p>
-          <p className="autoria">Você pode corrigir a legenda e as etiquetas. Ele só volta ao Ateliê ao vivo quando a administração reativar.</p>
+          <p className="autoria">Você pode corrigir a legenda e as etiquetas. O vídeo volta a aparecer em Vídeos depois que a equipe do Balaio o reativar.</p>
         </div>
       )}
       <div className="editar-video-capa">
         <div className="video-painel-capa">
           <ImagemComFallback src={video.capa} alt="" loading="lazy" semImagem={<span className="capa-video-vazia" aria-hidden><IconePlay tamanho={28} /></span>} />
         </div>
-        <p className="autoria">O arquivo do vídeo não pode ser trocado aqui. Para usar outro, publique um novo vídeo.</p>
+        <p className="autoria">Não é possível trocar o arquivo deste vídeo. Para usar outro arquivo, publique um novo vídeo.</p>
       </div>
       <FormEditarVideo key={video.id} video={video} pecas={pecas} />
     </>

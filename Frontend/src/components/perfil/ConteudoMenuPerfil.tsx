@@ -6,7 +6,7 @@ import BotaoSair from '@/components/conta/BotaoSair'
 import { itensAdmin } from '@/components/admin/itensAdmin'
 import { itensPainel, type ChavePainel } from '@/components/painel/itensPainel'
 import { Retrato } from '@/components/ui/Basicos'
-import { IconeCalendario, IconeCasa, IconeCoracao, IconeEditar, IconeMapa, IconePacote, IconeSelo, IconeUsuario } from '@/components/ui/Icones'
+import { IconeCalendario, IconeCasa, IconeCoracao, IconeEditar, IconeInfo, IconeMapa, IconePacote, IconeSelo, IconeUsuario } from '@/components/ui/Icones'
 import type { ResumoPerfil } from '@/hooks/useResumoPerfil'
 import type { Sessao } from '@/services/sessao/cookie'
 import { useFavoritos } from '@/store/favoritos'
@@ -30,7 +30,7 @@ function seloDoArtesao(selo?: EstadoSelo): { texto: string; classe: string } | n
   if (!selo) return null
   if (selo.selo) return { texto: 'Artesão verificado', classe: 'selo-disponivel' }
   if (selo.solicitacao?.situacao === 'pendente') return { texto: 'Selo em análise', classe: 'selo-encomenda' }
-  if (selo.solicitacao?.situacao === 'ajuste') return { texto: 'Selo: ajuste pedido', classe: 'selo-encomenda' }
+  if (selo.solicitacao?.situacao === 'ajuste') return { texto: 'Selo: correção solicitada', classe: 'selo-encomenda' }
   return { texto: 'Sem selo', classe: 'selo-neutro' }
 }
 
@@ -85,7 +85,7 @@ function gruposDoPerfil(sessao: Sessao, resumo: ResumoPerfil, salvas: ItemMenu):
         rotulo: 'Eventos',
         itens: [
           { chave: 'novo-evento', texto: 'Cadastrar evento', href: '/events/new', icone: <IconeEditar /> },
-          { chave: 'agenda', texto: 'Agenda de eventos', href: '/events', icone: <IconeCalendario /> },
+          { chave: 'agenda', texto: 'Feiras e eventos', href: '/events', icone: <IconeCalendario /> },
         ],
       },
       { rotulo: 'Compras', itens: [salvas] },
@@ -113,7 +113,7 @@ export default function ConteudoMenuPerfil({ sessao, resumo, idTitulo }: Props) 
   const imagem = useImagemConta(sessao)
   const salvas: ItemMenu = {
     chave: 'salvas',
-    texto: 'Peças salvas',
+    texto: 'Favoritos',
     href: '/favorites',
     icone: <IconeCoracao />,
     marcador: pronto ? { texto: String(slugs.length) } : undefined,
@@ -125,12 +125,15 @@ export default function ConteudoMenuPerfil({ sessao, resumo, idTitulo }: Props) 
         <div className="menu-perfil-topo">
           <div className="encolhivel">
             <p className="menu-perfil-nome" id={idTitulo}>Boas-vindas ao Balaio</p>
-            <p className="menu-perfil-detalhe">Entre para acompanhar seus pedidos.</p>
+            <p className="menu-perfil-detalhe">Entre para acompanhar seus pedidos e favoritos.</p>
           </div>
         </div>
         <div className="menu-perfil-acoes">
           <Link href="/login" className="botao botao-primario">Entrar</Link>
           <Link href="/login/register" className="botao botao-secundario">Criar conta</Link>
+        </div>
+        <div className="menu-perfil-grupo">
+          <ItemDoMenu item={{ chave: 'ajuda', texto: 'Central de ajuda', href: '/help', icone: <IconeInfo /> }} />
         </div>
       </div>
     )
@@ -165,6 +168,12 @@ export default function ConteudoMenuPerfil({ sessao, resumo, idTitulo }: Props) 
       ))}
 
       <div className="menu-perfil-grupo">
+        <ItemDoMenu item={{
+          chave: 'ajuda',
+          texto: 'Central de ajuda',
+          href: sessao.papel === 'artesao' ? '/help?para=artesaos' : '/help',
+          icone: <IconeInfo />,
+        }} />
         <BotaoSair />
       </div>
     </div>

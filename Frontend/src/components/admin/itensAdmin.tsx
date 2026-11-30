@@ -28,16 +28,16 @@ export function itensAdmin({ curadoria, mediacoes, eventos = 0 }: ContagensAdmin
   return [
     {
       chave: 'curadoria',
-      texto: 'Fila de curadoria',
+      texto: 'Curadoria',
       textoCurto: 'Curadoria',
       href: '/admin',
       icone: <IconeSelo />,
       grupo: 'moderacao',
-      marcador: curadoria > 0 ? { texto: `${curadoria} na fila`, contagem: curadoria } : undefined,
+      marcador: curadoria > 0 ? { texto: curadoria === 1 ? '1 solicitação na fila' : `${curadoria} solicitações na fila`, contagem: curadoria } : undefined,
     },
     {
       chave: 'eventos',
-      texto: 'Moderação de eventos',
+      texto: 'Feiras e eventos',
       textoCurto: 'Eventos',
       href: '/admin/events',
       icone: <IconeCalendario />,
@@ -51,7 +51,7 @@ export function itensAdmin({ curadoria, mediacoes, eventos = 0 }: ContagensAdmin
       href: '/admin/mediations',
       icone: <IconeAviso />,
       grupo: 'moderacao',
-      marcador: mediacoes > 0 ? { texto: mediacoes === 1 ? '1 aberta' : `${mediacoes} abertas`, contagem: mediacoes, alerta: true } : undefined,
+      marcador: mediacoes > 0 ? { texto: mediacoes === 1 ? '1 mediação aberta' : `${mediacoes} mediações abertas`, contagem: mediacoes, alerta: true } : undefined,
     },
     {
       chave: 'videos',
@@ -71,15 +71,15 @@ export function itensAdmin({ curadoria, mediacoes, eventos = 0 }: ContagensAdmin
     },
     {
       chave: 'organizadores',
-      texto: 'Organizadores',
-      textoCurto: 'Organizadores',
+      texto: 'Contas',
+      textoCurto: 'Contas',
       href: '/admin/accounts',
       icone: <IconeCadeado />,
       grupo: 'cadastros',
     },
     {
       chave: 'descontos',
-      texto: 'Descontos da plataforma',
+      texto: 'Descontos',
       textoCurto: 'Descontos',
       href: '/admin/discounts',
       icone: <IconeOferta />,
@@ -87,7 +87,7 @@ export function itensAdmin({ curadoria, mediacoes, eventos = 0 }: ContagensAdmin
     },
     {
       chave: 'criterios',
-      texto: 'Critérios',
+      texto: 'Critérios de curadoria',
       textoCurto: 'Critérios',
       href: '/admin/criteria',
       icone: <IconeGrade />,

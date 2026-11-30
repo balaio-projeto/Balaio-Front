@@ -23,7 +23,7 @@ test('comprador vê snapshot, etapas reais, conversa persistida e 404 alheio', a
   await page.goto('/orders/pedido-qa')
   await expect(page.getByText('Produção iniciada')).toBeVisible()
   await expect(page.getByText('O artesão começou.')).toBeVisible()
-  await expect(page.getByText('R$ 50,00 por unidade na compra')).toBeVisible()
+  await expect(page.getByText('R$ 50,00 por unidade')).toBeVisible()
   await expect(page.getByText(/Rua da compra, Recife\/PE/)).toBeVisible()
   const chaves: string[] = []
   await page.route('**/api/v1/pedidos/pedido-qa/conversa', async (rota) => {
@@ -33,9 +33,9 @@ test('comprador vê snapshot, etapas reais, conversa persistida e 404 alheio', a
       json: { dados: null, erro: { codigo: 'ERRO_REDE', mensagem: 'Resposta perdida.' } } })
     return rota.continue()
   })
-  await page.getByPlaceholder('Escreva sua mensagem...').fill('Olá, como está o pedido?')
+  await page.getByPlaceholder('Escreva sua mensagem').fill('Olá, como está o pedido?')
   await page.getByRole('button', { name: 'Enviar mensagem' }).click()
-  await expect(page.getByText('Resposta perdida. Sua mensagem foi mantida.')).toBeVisible()
+  await expect(page.getByText('Resposta perdida. O texto foi mantido para você enviar novamente.')).toBeVisible()
   await page.getByRole('button', { name: 'Enviar mensagem' }).click()
   expect(chaves).toHaveLength(2)
   expect(chaves[0]).toBeTruthy()
@@ -44,5 +44,5 @@ test('comprador vê snapshot, etapas reais, conversa persistida e 404 alheio', a
   await page.reload()
   await expect(page.getByText('Olá, como está o pedido?')).toBeVisible()
   await page.goto('/orders/outro-pedido')
-  await expect(page.getByRole('heading', { name: 'Esta peça não está mais aqui' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Página não encontrada' })).toBeVisible()
 })

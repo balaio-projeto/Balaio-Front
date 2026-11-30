@@ -40,8 +40,8 @@ function resumoDaFila(
 ): string {
   const { total } = paginacao
   const contagem = {
-    pendente: total === 0 ? 'Nenhuma solicitação aguardando' : `${total} aguardando`,
-    ajuste: total === 0 ? 'Nenhum pedido de ajuste' : plural(total, 'pedido de ajuste', 'pedidos de ajuste'),
+    pendente: total === 0 ? 'Nenhuma solicitação aguardando análise' : plural(total, 'solicitação aguardando análise', 'solicitações aguardando análise'),
+    ajuste: total === 0 ? 'Nenhuma correção solicitada' : plural(total, 'correção solicitada', 'correções solicitadas'),
     aprovada: total === 0 ? 'Nenhum selo concedido' : plural(total, 'selo concedido', 'selos concedidos'),
     todas: total === 0 ? 'Nenhuma solicitação' : plural(total, 'solicitação', 'solicitações'),
   }[situacao]
@@ -61,7 +61,7 @@ function seloDaSituacao(item: SolicitacaoComEvidencias): { classe: string; texto
     return { classe: 'selo-disponivel', texto: 'Selo concedido', titulo: `Concedido em ${quando(item.decididoEm)}` }
   }
   if (item.situacao === 'ajuste') {
-    return { classe: 'selo-neutro', texto: 'Ajuste pedido', titulo: `Ajuste pedido em ${quando(item.decididoEm)}` }
+    return { classe: 'selo-neutro', texto: 'Correção solicitada', titulo: `Correção solicitada em ${quando(item.decididoEm)}` }
   }
   return { classe: 'selo-encomenda', texto: tempoDeEspera(item.diasEsperando), titulo: `Solicitado em ${quando(item.solicitadoEm)}` }
 }
@@ -69,8 +69,8 @@ function seloDaSituacao(item: SolicitacaoComEvidencias): { classe: string; texto
 function estadoVazio(situacao: SituacaoFiltroCuradoria, busca: string): string {
   if (busca) return 'Nenhuma solicitação encontrada'
   return {
-    pendente: 'Fila de curadoria em dia',
-    ajuste: 'Nenhum pedido de ajuste',
+    pendente: 'Nenhuma solicitação aguardando análise',
+    ajuste: 'Nenhuma correção solicitada',
     aprovada: 'Nenhum selo concedido ainda',
     todas: 'Nenhuma solicitação de selo',
   }[situacao]
@@ -130,7 +130,7 @@ export default function FilaCuradoria({
       definirVerificados((n) => n + 1)
       avisar.sucesso('Selo de verificado concedido', `${item.atelie}, de ${item.artesao}.`)
     } catch {
-      avisar.erro('Não foi possível conceder o selo', 'Tente novamente.')
+      avisar.erro('Não foi possível conceder o selo', 'Verifique sua conexão e tente novamente.')
     } finally {
       finalizarAtualizacao(item.id)
     }
@@ -138,18 +138,18 @@ export default function FilaCuradoria({
 
   async function pedirAjuste(item: SolicitacaoComEvidencias) {
     if (!motivo.trim()) {
-      definirErroMotivo('Explique ao artesão o que precisa ser ajustado')
+      definirErroMotivo('Explique ao artesão o que precisa ser corrigido.')
       document.getElementById(`motivo-${item.id}`)?.focus()
       return
     }
     if (!iniciarAtualizacao(item.id)) return
     try {
       const resposta = await decidirSolicitacaoSelo(item.id, 'ajuste', motivo)
-      if (resposta.erro || !resposta.dados) { avisar.erro('Não foi possível registrar', resposta.erro?.mensagem); return }
+      if (resposta.erro || !resposta.dados) { avisar.erro('Não foi possível solicitar a correção', resposta.erro?.mensagem); return }
       registrarDecisao(item, resposta.dados)
-      avisar.info('Pedido de ajuste enviado', `${item.artesao} vê o motivo no painel e continua vendendo normalmente.`)
+      avisar.sucesso('Correção solicitada', `${item.artesao} verá o motivo no painel e pode continuar vendendo normalmente.`)
     } catch {
-      avisar.erro('Não foi possível registrar', 'Seu motivo foi mantido. Tente novamente.')
+      avisar.erro('Não foi possível solicitar a correção', 'O motivo digitado foi mantido. Tente novamente.')
     } finally {
       finalizarAtualizacao(item.id)
     }
@@ -216,7 +216,7 @@ export default function FilaCuradoria({
                       ) : (
                         <dl className="acordeao-admin-dados">
                           <div className="dado">
-                            <dt className="dado-rotulo">{item.situacao === 'aprovada' ? 'Selo concedido em' : 'Ajuste pedido em'}</dt>
+                            <dt className="dado-rotulo">{item.situacao === 'aprovada' ? 'Selo concedido em' : 'Correção solicitada em'}</dt>
                             <dd className="dado-valor">{quando(item.decididoEm) || '—'}</dd>
                           </div>
                           <div className="dado">
@@ -225,13 +225,13 @@ export default function FilaCuradoria({
                           </div>
                           {typeof item.pecasPublicadas === 'number' && (
                             <div className="dado">
-                              <dt className="dado-rotulo">Peças publicadas na decisão</dt>
+                              <dt className="dado-rotulo">Peças publicadas na data da decisão</dt>
                               <dd className="dado-valor">{item.pecasPublicadas}</dd>
                             </div>
                           )}
                           {item.situacao === 'ajuste' && item.motivo && (
                             <div className="dado acordeao-admin-dado-largo">
-                              <dt className="dado-rotulo">Motivo do ajuste</dt>
+                              <dt className="dado-rotulo">Motivo da correção</dt>
                               <dd className="dado-valor acordeao-admin-texto">{item.motivo}</dd>
                             </div>
                           )}
@@ -264,8 +264,8 @@ export default function FilaCuradoria({
                             })}
                           </div>
                           <Campo
-                            rotulo="O que precisa ser ajustado?"
-                            ajuda="O artesão vê este texto no painel. Ele pode continuar vendendo enquanto ajusta."
+                            rotulo="O que precisa ser corrigido?"
+                            ajuda="O artesão verá este texto no painel e pode continuar vendendo enquanto faz a correção."
                             erro={erroMotivo}
                             id={`motivo-${item.id}`}
                           >
@@ -288,7 +288,7 @@ export default function FilaCuradoria({
                           {ajusteAberto === item.id && (
                             <>
                               <button type="button" className="botao botao-primario" disabled={ocupado} onClick={() => pedirAjuste(item)}>
-                                Enviar pedido de ajuste
+                                Solicitar correção
                               </button>
                               <button type="button" className="botao botao-fantasma" disabled={ocupado} onClick={() => definirAjusteAberto(null)}>
                                 Cancelar
@@ -318,15 +318,15 @@ export default function FilaCuradoria({
                                 </button>
                               )}
                               <button type="button" className="botao botao-fantasma" disabled={ocupado} onClick={() => abrirAjuste(item)}>
-                                Pedir ajuste
+                                Solicitar correção
                               </button>
                               <Link href={`/artisans/${item.artesaoSlug}`} target="_blank" rel="noopener noreferrer" className="botao botao-fantasma">
-                                Ver perfil
+                                Ver loja do artesão
                                 <IconeNovaAba />
                                 <span className="so-leitor">(abre em nova aba)</span>
                               </Link>
                               {item.pecasIndisponiveis ? (
-                                <p className="campo-ajuda">Peças indisponíveis no momento. Recarregue a página para conferir as peças antes de conceder o selo.</p>
+                                <p className="campo-ajuda">Não foi possível carregar as peças. Recarregue a página para conferir as peças antes de conceder o selo.</p>
                               ) : (
                                 !temPecas && <p className="campo-ajuda">O selo exige ao menos uma peça publicada.</p>
                               )}

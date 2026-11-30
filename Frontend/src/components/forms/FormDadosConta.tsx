@@ -29,17 +29,17 @@ export default function FormDadosConta({ usuario }: { usuario: Usuario }) {
     definirEnviando(false)
     if (!resposta.dados) {
       if (resposta.erro?.codigo === 'EMAIL_EM_USO') {
-        definirErroEmail(resposta.erro.mensagem || 'Este e-mail já está cadastrado em outra conta.')
+        definirErroEmail(resposta.erro.mensagem || 'Este e-mail já está em uso em outra conta. Informe outro e-mail.')
         document.getElementById('conta-email')?.focus()
         return
       }
-      avisar.erro('Não foi possível salvar os dados', resposta.erro?.mensagem)
+      avisar.erro('Não foi possível salvar os dados', resposta.erro?.mensagem ?? 'Tente novamente em instantes.')
       return
     }
     const salvo = resposta.dados
     const sessaoAtualizada = sessaoDoUsuario(salvo) ?? (sessao && { ...sessao, nome: salvo.nome, email: salvo.email })
     if (sessaoAtualizada) iniciarSessao(sessaoAtualizada)
-    avisar.sucesso('Dados da conta salvos')
+    avisar.sucesso('Dados salvos.')
     roteador.refresh()
   }
 

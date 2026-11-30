@@ -44,7 +44,7 @@ export default function ItensSacola() {
   const economia = cotacao.valido ? 0 : subtotalCheio - subtotal
   const freteEstimado = fretes[0]?.valor
   const frete = freteEstimado ?? 0
-  const rotuloFrete = carregandoFretes ? 'Calculando…' : freteEstimado === undefined ? 'Calculado no pagamento' : emReais(freteEstimado)
+  const rotuloFrete = carregandoFretes ? 'Calculando…' : freteEstimado === undefined ? 'Calculado na próxima etapa' : emReais(freteEstimado)
 
   function removerItem(slug: string, nome: string) {
     if (conflito) { removerParaMesclar(slug); return }
@@ -65,9 +65,10 @@ export default function ItensSacola() {
       <EstadoVazio
         icone={<IconeSacola tamanho={34} />}
         titulo="Sua sacola está vazia"
+        descricao="Explore as peças dos ateliês de Pernambuco e adicione suas favoritas à sacola."
         acao={
           <Link href="/" className="botao botao-primario">
-            Explorar o catálogo
+            Explorar peças
           </Link>
         }
       />
@@ -79,7 +80,7 @@ export default function ItensSacola() {
     <>
       {aviso && <p className="aviso abaixo-4" role="alert">{aviso}</p>}
       {conflito && <div className="aviso abaixo-4" role="alert">
-        <p>Não foi possível mesclar a sacola: {erroSacola} Retire uma peça e tente novamente.</p>
+        <p>Não foi possível unir as peças desta sessão à sacola da sua conta. {erroSacola} Remova uma das peças indicadas e tente novamente.</p>
         <button type="button" className="botao-texto" onClick={recarregar}>Tentar novamente</button>
       </div>}
       <p className="subtitulo-pagina">
@@ -87,7 +88,7 @@ export default function ItensSacola() {
       </p>
       {variosAtelies && <div className="aviso abaixo-4" role="status">
         <p><strong>Cada ateliê é pago separadamente.</strong> Sua sacola tem peças de {grupos.length} ateliês;
-          no pagamento você escolhe qual finalizar primeiro e as demais peças continuam aqui.</p>
+          na próxima etapa, você escolhe qual finalizar primeiro, e as demais peças continuam aqui.</p>
       </div>}
 
       <div className="duas-colunas">
@@ -99,14 +100,14 @@ export default function ItensSacola() {
               </div>
               <div className="encolhivel">
                 <p className="texto-forte">{item.slug.replace(/-/g, ' ')}</p>
-                <p className="autoria">Esta peça não está disponível no catálogo.</p>
+                <p className="autoria">Esta peça não está mais disponível.</p>
                 <p className="campo-ajuda">Quantidade: {item.quantidade}</p>
                 <button
                   type="button"
                   className="botao-texto botao-texto-perigo acima-3"
                   onClick={() => removerItem(item.slug, item.slug.replace(/-/g, ' '))}
                 >
-                  {conflito ? 'Retirar e tentar mesclar' : 'Remover'}
+                  {conflito ? 'Remover e tentar novamente' : 'Remover'}
                 </button>
               </div>
             </article>
@@ -144,7 +145,7 @@ export default function ItensSacola() {
                       {pecaDoProprioAtelie(sessaoAtual, peca.artesao) ? (
                         <p className="aviso acima-3" role="status">{MENSAGEM_PECA_DO_PROPRIO_ATELIE}. Remova-a para continuar.</p>
                       ) : cotado?.situacao === 'indisponivel' &&
-                        <p className="aviso acima-3" role="status">Peça indisponível na revalidação.</p>}
+                        <p className="aviso acima-3" role="status">Esta peça não está mais disponível.</p>}
                       {cotado?.precoAtual !== null && cotado?.precoAtual !== undefined
                         && cotado.precoAtual !== precoComDesconto(peca) &&
                         <p className="campo-ajuda">Preço atualizado: {emReais(cotado.precoAtual)} por unidade.</p>}
@@ -176,7 +177,7 @@ export default function ItensSacola() {
                           className="botao-texto botao-texto-perigo"
                           onClick={() => removerItem(peca.slug, peca.nome)}
                         >
-                          {conflito ? 'Retirar e tentar mesclar' : 'Remover'}
+                          {conflito ? 'Remover e tentar novamente' : 'Remover'}
                         </button>
                       </div>
                     </div>
@@ -189,7 +190,7 @@ export default function ItensSacola() {
           <div className="sacola-continuar">
             <Link href="/search" className="botao botao-secundario">
               <IconeSetaEsquerda />
-              Continuar explorando o catálogo
+              Continuar comprando
             </Link>
           </div>
         </section>
@@ -197,13 +198,13 @@ export default function ItensSacola() {
         {detalhados.length > 0 ? <aside className="cartao coluna-compra">
           <h2 className="secao-titulo">Resumo do pedido</h2>
 
-          {indisponiveis.length > 0 && <p className="aviso abaixo-4" role="status">Há peças indisponíveis na sacola. Remova-as para revisar os itens disponíveis.</p>}
+          {indisponiveis.length > 0 && <p className="aviso abaixo-4" role="status">Há peças indisponíveis na sacola. Remova-as para continuar com as demais.</p>}
           {sessao && !conflito && !cotacao.consultando && cotacao.erro && <div className="aviso abaixo-4" role="alert">
-            <p>Não foi possível conferir os preços agora.</p>
+            <p>Não foi possível atualizar os preços. Verifique sua conexão e tente novamente.</p>
             <button type="button" className="botao-texto" onClick={() => void cotacao.revalidar()}>Tentar novamente</button>
           </div>}
           {sessao && !conflito && !cotacao.consultando && !cotacao.erro && cotacao.dados && !cotacao.dados.podeProsseguir
-            && <p className="aviso abaixo-4" role="status">Há peça indisponível na sacola. Remova-a para continuar.</p>}
+            && <p className="aviso abaixo-4" role="status">Uma ou mais peças estão indisponíveis. Remova-as para continuar.</p>}
 
           <p className="resumo">
             <span>Subtotal</span>
@@ -216,7 +217,7 @@ export default function ItensSacola() {
             </p>
           )}
           <p className="resumo">
-            <span>Frete de origem</span>
+            <span>Frete estimado</span>
             <strong>{rotuloFrete}</strong>
           </p>
           <p className="resumo resumo-total">
@@ -230,7 +231,7 @@ export default function ItensSacola() {
               <Preco valor={subtotal + frete} className="barra-fixa-valor" />
             </p>
             {!conflito && indisponiveis.length === 0 && !semPapelDeComprador && (!sessao || (cotacao.valido && cotacao.dados?.podeProsseguir)) && <Link href="/checkout" className="botao botao-primario botao-largo">
-              Ir para o pagamento
+              Finalizar compra
               <IconeSetaDireita />
             </Link>}
           </div>
@@ -240,8 +241,8 @@ export default function ItensSacola() {
 
         </aside> : <aside className="cartao">
           <h2 className="secao-titulo">Peças indisponíveis</h2>
-          <p className="texto-suave abaixo-4">As peças desta sacola não estão disponíveis no catálogo. Você pode removê-las e continuar explorando.</p>
-          <Link href="/" className="botao botao-primario">Explorar o catálogo</Link>
+          <p className="texto-suave abaixo-4">As peças desta sacola não estão mais disponíveis. Remova-as e escolha outras peças para continuar.</p>
+          <Link href="/" className="botao botao-primario">Explorar peças</Link>
         </aside>}
       </div>
     </>

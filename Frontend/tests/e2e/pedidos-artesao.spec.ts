@@ -21,9 +21,9 @@ test('falha mantém pedido; sucesso atualiza lista após refresh', async ({ page
   await request.post(`${controle}/__test/config`, { data: { falhaAceite: false } })
   await aceitar.evaluate((botao: HTMLButtonElement) => botao.click())
   await expect(aceitar).toHaveCount(0)
-  await expect(page.getByText('Nenhum pedido aguardando')).toBeVisible()
+  await expect(page.getByText('Nenhum pedido novo')).toBeVisible()
   await page.reload()
-  await expect(page.getByText('Nenhum pedido aguardando')).toBeVisible()
+  await expect(page.getByText('Nenhum pedido novo')).toBeVisible()
   const eventos = (await (await request.get(`${controle}/__test/eventos`)).json()).dados as
     { caminho: string; metodo: string; bearer: boolean }[]
   expect(eventos.filter((evento) => evento.caminho === '/api/v1/pedidos/pedido-qa/estado'))
@@ -50,8 +50,8 @@ test('recusa com estorno pendente não informa liberação da peça', async ({ p
   await page.getByRole('button', { name: 'Recusar', exact: true }).click()
   await page.locator('#motivo-recusa').fill('Não consigo produzir esta peça.')
   await page.getByRole('button', { name: 'Confirmar recusa' }).click()
-  await expect(page.getByText('Aguardamos a confirmação do reembolso antes de liberar a peça única no catálogo.'))
+  await expect(page.getByText('O reembolso aguarda a confirmação do Mercado Pago. Se a peça for única, ela voltará à vitrine depois disso.'))
     .toBeVisible()
-  await expect(page.getByText('O comprador verá o motivo e a peça única, se houver, voltou à vitrine.'))
+  await expect(page.getByText('O comprador será informado do motivo. Se a peça for única, ela voltou à vitrine.'))
     .toHaveCount(0)
 })

@@ -8,11 +8,13 @@ import { pecasPainelArtesao } from '@/services/api/pecas.servico'
 import { exigirArtesao } from '@/services/autenticacao'
 
 const dicas = [
-  'Filme na horizontal do celular apoiado, ou na vertical se for mostrar as mãos de perto.',
-  'Luz do dia perto da janela resolve mais que qualquer equipamento.',
-  'Comece pelo detalhe que só quem faz conhece. É isso que prende quem assiste.',
-  'Vídeos de até um minuto são assistidos até o fim com mais frequência.',
+  'Grave com o celular apoiado. Use a posição horizontal ou, para mostrar as mãos de perto, a vertical.',
+  'Prefira a luz natural, perto de uma janela. A imagem fica mais clara sem nenhum equipamento.',
+  'Comece mostrando um detalhe da sua técnica. Isso prende a atenção de quem assiste.',
+  'Vídeos de até um minuto costumam ser assistidos até o fim.',
 ]
+
+export const metadata = { title: 'Vídeos' }
 
 export default async function VideosDoAtelie() {
   const { artesao, token } = await exigirArtesao()
@@ -25,14 +27,14 @@ export default async function VideosDoAtelie() {
 
   return (
     <>
-      <Migalhas trilha={[{ texto: 'Painel do artesão', href: '/dashboard' }, { texto: 'Vídeos' }]} />
+      <Migalhas trilha={[{ texto: 'Painel do ateliê', href: '/dashboard' }, { texto: 'Vídeos' }]} />
       <h1 className="titulo-pagina">Vídeos do ateliê</h1>
 
       <div className="videos-painel">
         <section className="videos-painel-lista" aria-labelledby="seus-videos-titulo">
           <div className="videos-painel-cabeca">
             <h2 className="secao-titulo" id="seus-videos-titulo">Seus vídeos</h2>
-            <a href="#novo-video" className="prateleira-ver-todos videos-painel-novo">Publicar um vídeo</a>
+            <a href="#novo-video" className="prateleira-ver-todos videos-painel-novo">Publicar vídeo</a>
           </div>
           {erroVideos ? (
             <EstadoErro mensagem={erroVideos.mensagem} />
@@ -54,7 +56,7 @@ export default async function VideosDoAtelie() {
         </section>
 
         <section className="videos-painel-formulario" aria-labelledby="novo-video">
-          <h2 className="secao-titulo" id="novo-video">Publicar um vídeo</h2>
+          <h2 className="secao-titulo" id="novo-video">Publicar vídeo</h2>
           <FormPublicarVideo pecas={pecas} />
         </section>
 
@@ -74,8 +76,8 @@ export default async function VideosDoAtelie() {
           <p className="aviso">
             <IconeAviso />
             <span>
-              O vídeo precisa ser do <strong>seu trabalho</strong> e mostrar a sua produção. Conteúdo de terceiros é
-              retirado do ar.
+              O vídeo precisa mostrar o <strong>seu próprio trabalho</strong>. Vídeos com conteúdo de terceiros são
+              removidos.
             </span>
           </p>
         </aside>

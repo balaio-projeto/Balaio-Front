@@ -73,7 +73,7 @@ $env:AUTH_ALLOWED_ORIGINS = 'http://localhost:4321,http://127.0.0.1:4321'
 $env:SPRING_PROFILES_ACTIVE = 'local'
 $env:AUTH_COOKIE_SECURE = 'false'
 $env:ADMIN_EMAIL = 'admin-local@balaio.invalid'
-$senhaInicialLocal = Read-Host 'Senha inicial do administrador local (mínimo 12 caracteres)' -AsSecureString
+$senhaInicialLocal = Read-Host 'Senha inicial do administrador local (mínimo 6 caracteres)' -AsSecureString
 $env:ADMIN_SENHA_INICIAL = [System.Net.NetworkCredential]::new('', $senhaInicialLocal).Password
 .\mvnw.cmd -B -ntp spring-boot:run
 ```
@@ -97,7 +97,7 @@ Em outro terminal **na pasta `Balaio-Front/Frontend`**:
 npm run dev
 ```
 
-Abra **http://localhost:4321/login/register**. Crie comprador ou artesão com senha de pelo menos 12 caracteres Unicode, até 72 bytes UTF-8, sem caracteres de controle. Para build/execução de produção local: `npm run build` e `npm run start`, com o gateway no ar. Use Secure em qualquer ambiente HTTPS.
+Abra **http://localhost:4321/login/register**. Crie comprador ou artesão com senha de pelo menos 6 caracteres Unicode, até 72 bytes UTF-8, sem caracteres de controle. Para build/execução de produção local: `npm run build` e `npm run start`, com o gateway no ar. Use Secure em qualquer ambiente HTTPS.
 
 ## Regras do Route Handler
 
