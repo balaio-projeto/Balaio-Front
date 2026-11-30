@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Pagina from '@/components/layout/Pagina'
 import CartaoPeca from '@/components/produto/CartaoPeca'
+import BotaoCompartilhar from '@/components/produto/BotaoCompartilhar'
 import EstadoErro from '@/components/feedback/EstadoErro'
 import { Migalhas, Retrato } from '@/components/ui/Basicos'
 import ListaEscalonada from '@/components/ui/ListaEscalonada'
@@ -18,12 +19,12 @@ export const dynamic = 'force-dynamic'
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const { dados: artesao } = await obterArtesao(slug)
-  if (!artesao) return { title: 'Artesão não encontrado | Balaio' }
+  if (!artesao) return { title: 'Artesão não encontrado' }
   const descricao = artesao.historia.trim() || `Conheça ${artesao.nome}, seu trabalho em ${artesao.tecnica} e suas peças no Balaio.`
   return {
-    title: `${artesao.nome} | ${artesao.atelie} | Balaio`,
+    title: artesao.atelie ? `${artesao.nome}, ${artesao.atelie}` : artesao.nome,
     description: descricao,
-    openGraph: { title: `${artesao.nome} | ${artesao.atelie}`, description: descricao },
+    openGraph: { title: artesao.atelie ? `${artesao.nome}, ${artesao.atelie}` : artesao.nome, description: descricao },
   }
 }
 
@@ -70,6 +71,12 @@ export default async function PerfilArtesao({ params }: { params: Promise<{ slug
               Perguntar sobre uma peça
             </Link>
           )}
+          <BotaoCompartilhar
+            titulo={`${artesao.atelie} · ${artesao.nome}`}
+            detalhe="Artesanato de Pernambuco no Balaio"
+            caminho={`/artisans/${encodeURIComponent(artesao.slug)}`}
+            rotuloAcessivel={`Compartilhar o perfil de ${artesao.nome}`}
+          />
         </div>
       </header>
 
@@ -82,24 +89,26 @@ export default async function PerfilArtesao({ params }: { params: Promise<{ slug
           <strong>{media != null && media > 0 ? `★ ${media.toFixed(1)}` : '—'}</strong>
           {media != null && media > 0
             ? totalAvaliacoes ? `média de ${totalAvaliacoes} ${totalAvaliacoes === 1 ? 'avaliação' : 'avaliações'}` : 'avaliação média'
-            : 'sem avaliações'}
+            : 'ainda sem avaliações'}
         </li>
-        <li>
-          <strong>{artesao.obrasComercializadas ?? '—'}</strong>
-          {artesao.obrasComercializadas == null ? 'dados de vendas indisponíveis' : 'obras comercializadas'}
-        </li>
+        {artesao.obrasComercializadas != null && (
+          <li>
+            <strong>{artesao.obrasComercializadas}</strong>
+            {artesao.obrasComercializadas === 1 ? 'peça vendida' : 'peças vendidas'}
+          </li>
+        )}
       </ul>
 
       <div className="duas-colunas secao">
         <section>
           <h2 className="secao-titulo">Nossa história</h2>
-          <p className="texto-suave abaixo-4">{artesao.historia || 'Este ateliê ainda não contou sua história.'}</p>
+          <p className="texto-suave abaixo-4">{artesao.historia || 'O artesão ainda não publicou a história do ateliê.'}</p>
 
           {artesao.selo && (
             <p className="aviso">
               <IconeSelo />
               <span>
-                <strong>Artesão verificado.</strong> A curadoria do Balaio conferiu, com a associação do território, a
+                <strong>Artesão verificado.</strong> A curadoria do Balaio confirmou, com a associação do território, a
                 origem e a autoria do trabalho deste ateliê.
               </span>
             </p>
@@ -107,7 +116,7 @@ export default async function PerfilArtesao({ params }: { params: Promise<{ slug
         </section>
 
         <section>
-          <h2 className="secao-titulo">Dados da oficina</h2>
+          <h2 className="secao-titulo">Sobre o ateliê</h2>
           <div className="cartao">
             <p className="campo-rotulo linha-flex abaixo-3" style={{ gap: 8 }}>
               <IconeMapa tamanho={16} />
@@ -121,7 +130,7 @@ export default async function PerfilArtesao({ params }: { params: Promise<{ slug
       {reputacao && reputacao.total > 0 && <DistribuicaoNotas reputacao={reputacao} />}
 
       <section className="secao">
-        <h2 className="secao-titulo">Coleção viva do atelier</h2>
+        <h2 className="secao-titulo">Peças do ateliê</h2>
         {erroPecas ? <EstadoErro mensagem={erroPecas.mensagem} /> : pecas.length ? (
           <ListaEscalonada className="grade-pecas">
             {pecas.map((p) => <CartaoPeca key={p.slug} peca={p} />)}
@@ -129,9 +138,9 @@ export default async function PerfilArtesao({ params }: { params: Promise<{ slug
         ) : (
           <EstadoVazio
             icone={<IconePacote tamanho={34} />}
-            titulo="Este ateliê ainda não tem peças disponíveis"
-            descricao="Enquanto a coleção é preparada, explore outros trabalhos de artesãos pernambucanos."
-            acao={<Link href="/search" className="botao botao-primario">Explorar peças</Link>}
+            titulo="Nenhuma peça à venda no momento"
+            descricao="Este ateliê ainda não tem peças publicadas. Enquanto isso, conheça o trabalho de outros artesãos de Pernambuco."
+            acao={<Link href="/search" className="botao botao-primario">Ver catálogo de peças</Link>}
           />
         )}
       </section>

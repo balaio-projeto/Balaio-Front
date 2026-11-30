@@ -3,7 +3,7 @@ import type { Mediacao } from '@/types/dominio'
 const DECISOES_PARA_AS_PARTES: Record<NonNullable<Mediacao['decisao']>, string> = {
   cancelar_reembolsar: 'Pedido cancelado com reembolso ao comprador',
   negar: 'Solicitação negada pela plataforma',
-  manter_conversa: 'Seguir a conversa entre comprador e ateliê',
+  manter_conversa: 'Comprador e ateliê seguem em conversa',
 }
 
 export type TomMediacao = 'aguardando' | 'analise' | 'aplicando' | 'falha' | 'decidida' | 'cancelada'
@@ -24,12 +24,12 @@ export function situacaoDaMediacao(mediacao: Pick<Mediacao, 'estado' | 'emAnalis
     return { rotulo: 'Mediação cancelada', encerrada: true, decisao: null, tom: 'cancelada' }
   }
   const decisao = mediacao.decisao ? DECISOES_PARA_AS_PARTES[mediacao.decisao] ?? null : null
-  if (mediacao.estado === 'decidida') return { rotulo: 'Decidida', encerrada: true, decisao, tom: 'decidida' }
+  if (mediacao.estado === 'decidida') return { rotulo: 'Decisão concluída', encerrada: true, decisao, tom: 'decidida' }
   if (mediacao.estado === 'falha_entrega') {
     return { rotulo: 'Não foi possível aplicar a decisão ao pedido', encerrada: false, decisao, tom: 'falha' }
   }
   if (mediacao.estado === 'decisao_pendente' || decisao) {
-    return { rotulo: 'Decisão registrada, aplicando ao pedido', encerrada: false, decisao, tom: 'aplicando' }
+    return { rotulo: 'Decisão registrada. Atualizando o pedido', encerrada: false, decisao, tom: 'aplicando' }
   }
   if (mediacao.estado === 'emAnalise' || mediacao.emAnalise) {
     return { rotulo: 'Em análise pela plataforma', encerrada: false, decisao: null, tom: 'analise' }

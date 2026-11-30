@@ -15,6 +15,7 @@
 @import "./components/cartao.css";
 @import "./components/selo-chip.css";
 @import "./components/campo.css";
+@import "./components/campo-senha.css";
 @import "./components/seletor.css";
 @import "./components/foto-retrato.css";
 @import "./components/metrica.css";
@@ -29,6 +30,7 @@
 @import "./features/vitrine.css";
 @import "./features/catalogo.css";
 @import "./features/peca.css";
+@import "./features/avaliacoes.css";
 @import "./features/compra.css";
 @import "./features/conversas.css";
 @import "./features/painel.css";
@@ -39,4 +41,7 @@
 @import "./features/perfil.css";
 @import "./features/conta-auth.css";
 @import "./features/institucional.css";
+@import "./features/pagina-404.css";
+@import "./features/atendimento.css";
+@import "./features/recursos-artesao.css";
 @import "./utilities/ajudantes.css";

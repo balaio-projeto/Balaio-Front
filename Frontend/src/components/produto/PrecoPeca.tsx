@@ -20,7 +20,7 @@ export default function PrecoPeca({
         {temDesconto && (
           <>
             <s className="preco-riscado preco-peca-cheio">
-              <span className="so-leitor">Preço cheio: </span>
+              <span className="so-leitor">Preço original: </span>
               {emReais(peca.preco)}
             </s>
             <span className="selo-desconto-preco">

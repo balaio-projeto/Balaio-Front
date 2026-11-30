@@ -42,6 +42,6 @@ export function origemDaCotacao(opcoes: OpcaoFrete[]): string | null {
   const provedor = opcoes.find((opcao) => !entregaCombinada(opcao))?.provedor
   if (provedor === PROVEDOR_MELHOR_ENVIO_SANDBOX) return 'Valores cotados no Melhor Envio Sandbox (ambiente de teste) para o CEP informado.'
   if (provedor === PROVEDOR_MELHOR_ENVIO) return 'Valores cotados no Melhor Envio para o CEP informado.'
-  if (provedor === PROVEDOR_FRETE_FIXO) return 'Valor demonstrativo fixo: a cotação real não está configurada neste ambiente.'
+  if (provedor === PROVEDOR_FRETE_FIXO) return 'Frete com valor fixo nesta versão de demonstração.'
   return null
 }

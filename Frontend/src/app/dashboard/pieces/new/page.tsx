@@ -2,6 +2,8 @@ import FormPeca from '@/components/painel/FormPeca'
 import { obterPeca } from '@/services/api/pecas.servico'
 import { exigirArtesao } from '@/services/autenticacao'
 
+export const metadata = { title: 'Cadastrar peça' }
+
 type Props = { searchParams: Promise<{ base?: string | string[] }> }
 
 export default async function NovaPeca({ searchParams }: Props) {

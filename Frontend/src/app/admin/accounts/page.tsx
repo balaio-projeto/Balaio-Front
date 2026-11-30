@@ -10,6 +10,8 @@ import { hrefAdmin, lerFiltrosContas, parametrosContas, TAMANHO_PAGINA_ADMIN } f
 
 export const dynamic = 'force-dynamic'
 
+export const metadata = { title: 'Contas' }
+
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
 const PAPEIS: { papel: FiltroPapelConta; rotulo: string }[] = [
@@ -27,10 +29,10 @@ export default async function Organizadores({ searchParams }: Props) {
 
   return (
     <LayoutAdmin ativo="organizadores">
-      <Migalhas trilha={[{ texto: 'Administração', href: '/admin' }, { texto: 'Organizadores' }]} />
+      <Migalhas trilha={[{ texto: 'Administração', href: '/admin' }, { texto: 'Contas' }]} />
 
-      <h1 className="titulo-pagina">Organizadores</h1>
-      <p className="subtitulo-pagina">Organizadores enviam eventos para a agenda.</p>
+      <h1 className="titulo-pagina">Contas</h1>
+      <p className="subtitulo-pagina">Defina quais contas podem cadastrar feiras e eventos como organizadoras.</p>
 
       <FiltrosAdmin
         caminho="/admin/accounts"

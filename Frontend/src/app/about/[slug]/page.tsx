@@ -1,16 +1,25 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Pagina from '@/components/layout/Pagina'
+import Link from 'next/link'
 import { Migalhas } from '@/components/ui/Basicos'
 
-type Documento = { titulo: string; resumo: string; secoes: { titulo: string; paragrafos: string[] }[] }
+type Secao = {
+  titulo: string
+  paragrafos: string[]
+  itens?: string[]
+  links?: { texto: string; href: string }[]
+}
+
+type Documento = { titulo: string; resumo: string; secoes: Secao[] }
 
 const documentos: Record<string, Documento> = {
   terms: {
     titulo: 'Termos de uso',
-    resumo: 'As regras de convivência entre quem compra, quem faz e a plataforma.',
+    resumo: 'Regras que orientam a relação entre compradores, artesãos e o Balaio.',
     secoes: [
       {
-        titulo: 'O que a plataforma é',
+        titulo: 'O que é o Balaio',
         paragrafos: [
           'O Balaio aproxima artesãos de Pernambuco de pessoas que querem comprar direto de quem faz. Não somos a fabricante das peças nem a transportadora: intermediamos a venda, a comunicação e o pagamento.',
           'Cada peça é de responsabilidade do artesão que a publicou, incluindo a descrição, o prazo informado e a autoria declarada.',
@@ -31,17 +40,80 @@ const documentos: Record<string, Documento> = {
         ],
       },
       {
-        titulo: 'Cancelamento',
+        titulo: 'Cancelamento, trocas e devoluções',
         paragrafos: [
-          'Peças em estoque podem ser canceladas enquanto não tiverem sido despachadas.',
-          'Peças sob encomenda podem ser canceladas até o artesão iniciar a produção. Depois disso, o cancelamento depende de acordo entre as partes, porque o material já foi comprado e o tempo já foi investido.',
+          'Antes de o artesão iniciar a produção, o pedido pode ser cancelado diretamente pela página do pedido, com estorno do valor pago.',
+          'Depois que a produção começa, o cancelamento passa pela mediação da plataforma, que analisa o que foi combinado e o estágio da produção.',
+          'Depois do recebimento, valem o direito de arrependimento de 7 dias corridos (art. 49 do Código de Defesa do Consumidor) e a garantia contra defeitos. As regras, os prazos e o passo a passo estão na Política de trocas, devoluções e arrependimento, que faz parte destes termos.',
+        ],
+        links: [{ texto: 'Ver a política de trocas, devoluções e arrependimento', href: '/about/returns' }],
+      },
+    ],
+  },
+  returns: {
+    titulo: 'Trocas, devoluções e arrependimento',
+    resumo: 'Seus direitos ao comprar pelo Balaio e como pedir a desistência, a troca ou a devolução de uma peça.',
+    secoes: [
+      {
+        titulo: 'Direito de arrependimento: 7 dias após o recebimento',
+        paragrafos: [
+          'Toda compra feita pelo Balaio acontece fora de um estabelecimento comercial. Por isso, conforme o artigo 49 do Código de Defesa do Consumidor, você pode desistir da compra em até 7 dias corridos, contados a partir do dia em que recebeu a peça, sem precisar explicar o motivo.',
+          'Os 7 dias incluem fins de semana e feriados. O que garante o seu direito é o pedido registrado pelo Balaio dentro desse prazo, mesmo que a peça seja postada de volta depois.',
+          'Ao desistir, você recebe de volta todos os valores pagos, inclusive o frete de envio, e o custo de devolver a peça ao ateliê não é cobrado de você.',
+          'Você pode abrir a embalagem e conferir a peça, como faria em uma loja. Na devolução, envie a peça com o que veio junto, como embalagem, acessórios e certificado de autoria, quando houver.',
+        ],
+      },
+      {
+        titulo: 'Peça com defeito ou diferente do anúncio',
+        paragrafos: [
+          'Se a peça chegar quebrada, danificada, com defeito ou muito diferente da descrição e das fotos do anúncio, avise pelo pedido assim que perceber. Fotos da embalagem e da peça ajudam a resolver mais rápido.',
+          'Pelo Código de Defesa do Consumidor (artigos 18 e 26), você pode reclamar de defeitos aparentes em até 90 dias após o recebimento, no caso de produtos duráveis, como a maior parte do artesanato, e em até 30 dias no caso de produtos não duráveis. Defeitos que só aparecem com o uso contam a partir do momento em que são percebidos.',
+          'Com o defeito confirmado, o artesão pode consertar ou substituir a peça. Se isso não for possível ou não for resolvido em até 30 dias, você escolhe entre a troca por peça equivalente, o reembolso do valor pago ou um abatimento proporcional no preço.',
+          'Pequenas variações de cor, textura, medida e acabamento são próprias do trabalho manual. Quando estão informadas no anúncio, elas não são consideradas defeito.',
+        ],
+      },
+      {
+        titulo: 'Peças sob encomenda e personalizadas',
+        paragrafos: [
+          'Peças feitas sob encomenda ou personalizadas para você, com nome gravado, medidas ou cores escolhidas, também são compras feitas fora do estabelecimento. A lei não traz uma exceção expressa para esses casos, por isso o Balaio não recusa um pedido de arrependimento apenas porque a peça foi personalizada.',
+          'Como uma peça personalizada dificilmente pode ser vendida a outra pessoa, cada pedido de desistência é analisado pela mediação da plataforma, considerando o que foi combinado, o estágio da produção e a boa-fé das duas partes.',
+          'Antes de a produção começar, o cancelamento é direto e sem custo pela página do pedido. Para evitar mal-entendidos, combine os detalhes antes de comprar, pelas perguntas da peça, ou logo depois, pela conversa do pedido.',
+          'Defeitos e diferenças em relação ao que foi combinado continuam garantidos normalmente, como em qualquer outra peça.',
+        ],
+      },
+      {
+        titulo: 'Como pedir pelo Balaio',
+        paragrafos: ['Todo pedido de cancelamento, desistência, troca ou devolução é feito pela página do próprio pedido, para que fique registrado.'],
+        itens: [
+          'Antes de a produção começar: abra o pedido em Meus pedidos e use “Cancelar pedido”.',
+          'Depois que a produção começou ou depois do recebimento: abra o pedido em Meus pedidos e toque em “Solicitar ajuda”. Escolha o motivo e conte o que aconteceu. Para desistir da compra, escolha “Outro motivo” e escreva que deseja exercer o direito de arrependimento.',
+          'O artesão é avisado e as duas partes têm 48 horas para responder. Sem acordo, a equipe do Balaio decide com base no histórico e na conversa do pedido.',
+          'Se a devolução for aprovada, combine o envio da peça pela conversa do pedido e guarde o comprovante de postagem.',
+        ],
+        links: [
+          { texto: 'Ver meus pedidos', href: '/orders' },
+          { texto: 'Central de ajuda', href: '/help' },
+        ],
+      },
+      {
+        titulo: 'Reembolso',
+        paragrafos: [
+          'O pagamento fica retido pelo Balaio e só é repassado ao artesão depois da entrega. Por isso, quando um cancelamento ou uma devolução é aprovado, o estorno não depende de o artesão devolver o dinheiro: o Balaio solicita o estorno ao Mercado Pago, que processou o pagamento.',
+          'No cancelamento antes da produção, o estorno é solicitado assim que o cancelamento é confirmado. Na desistência ou no defeito, ele é solicitado quando a mediação aprova a devolução. Quando a peça precisa voltar ao ateliê, pode ser pedido o comprovante de postagem.',
+          'O prazo para o dinheiro aparecer depende do meio de pagamento. No Pix e no saldo do Mercado Pago, o valor costuma voltar em poucos dias úteis. No cartão de crédito, o estorno aparece na fatura atual ou na seguinte, conforme a data de fechamento e o banco emissor. A situação do reembolso fica visível na página do pedido.',
+        ],
+      },
+      {
+        titulo: 'Compromissos do artesão',
+        paragrafos: [
+          'Ao vender pelo Balaio, o artesão segue esta política. Ele informa no anúncio as variações naturais da peça e se ela é feita sob encomenda, responde à mediação dentro do prazo e combina a devolução de forma respeitosa pela conversa do pedido.',
         ],
       },
     ],
   },
   privacy: {
     titulo: 'Política de privacidade',
-    resumo: 'Que dados guardamos, por quê, e o que você pode pedir para apagar.',
+    resumo: 'Quais dados coletamos, como os usamos e como solicitar a correção ou a exclusão.',
     secoes: [
       {
         titulo: 'O que coletamos',
@@ -54,7 +126,7 @@ const documentos: Record<string, Documento> = {
         titulo: 'Para que usamos',
         paragrafos: [
           'Para completar a compra, calcular frete, permitir a conversa entre comprador e artesão e emitir nota quando for o caso.',
-          'Usamos dados agregados de venda para gerar os insights que aparecem no painel do artesão. Esses números descrevem o próprio ateliê, não pessoas identificáveis.',
+          'Usamos dados agregados de venda para gerar os indicadores que aparecem no painel do artesão. Esses números descrevem o próprio ateliê, não pessoas identificáveis.',
         ],
       },
       {
@@ -75,7 +147,7 @@ const documentos: Record<string, Documento> = {
   },
   'who-we-are': {
     titulo: 'Quem somos',
-    resumo: 'Um projeto que nasceu de uma pergunta simples: por que o artesão ganha tão pouco do que a peça vale?',
+    resumo: 'O Balaio nasceu de uma pergunta: por que o artesão recebe tão pouco do valor da peça que produz?',
     secoes: [
       {
         titulo: 'A origem',
@@ -95,7 +167,7 @@ const documentos: Record<string, Documento> = {
   },
   press: {
     titulo: 'Imprensa',
-    resumo: 'Material e contato para quem quer falar sobre o projeto.',
+    resumo: 'Informações sobre o projeto e contato para jornalistas e veículos de comunicação.',
     secoes: [
       {
         titulo: 'Sobre o projeto',
@@ -111,7 +183,7 @@ const documentos: Record<string, Documento> = {
   },
   cooperatives: {
     titulo: 'Para cooperativas',
-    resumo: 'Como associações e cooperativas de artesãos entram na plataforma.',
+    resumo: 'Como associações e cooperativas de artesãos podem participar do Balaio.',
     secoes: [
       {
         titulo: 'Perfil coletivo',
@@ -128,6 +200,13 @@ const documentos: Record<string, Documento> = {
       },
     ],
   },
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  if (!Object.hasOwn(documentos, slug)) return { title: 'Página não encontrada' }
+  const doc = documentos[slug]
+  return { title: doc.titulo, description: doc.resumo }
 }
 
 export function generateStaticParams() {
@@ -153,6 +232,16 @@ export default async function Institucional({ params }: { params: Promise<{ slug
             {secao.paragrafos.map((p) => (
               <p key={p}>{p}</p>
             ))}
+            {secao.itens && (
+              <ol className="lista-politica">
+                {secao.itens.map((item) => <li key={item}>{item}</li>)}
+              </ol>
+            )}
+            {secao.links && (
+              <p className="linha-flex">
+                {secao.links.map((link) => <Link key={link.href} href={link.href}>{link.texto}</Link>)}
+              </p>
+            )}
           </section>
         ))}
         <p className="campo-ajuda">

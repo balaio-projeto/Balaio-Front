@@ -22,7 +22,7 @@ export default async function LayoutAdmin({ ativo, children }: Props) {
   const contagens = { curadoria: totalDaFila(fila) ?? 0, mediacoes: contarMediacoesEmAberto(mediacoes ?? []), eventos: eventosPendentes?.length ?? 0 }
   return (
     <Pagina>
-      <MenuDrawer titulo="Curadoria" rotulo="Menu da curadoria">
+      <MenuDrawer titulo="Administração" rotulo="Menu da administração">
         <MenuAdminLateral ativo={ativo} contagens={contagens} />
       </MenuDrawer>
       <div className="painel-layout">

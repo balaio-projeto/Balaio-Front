@@ -20,15 +20,15 @@ const formatoData = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeS
 const VAZIO_POR_ESTADO: Record<EstadoModeracaoEvento, { titulo: string; descricao: string }> = {
   PENDENTE: {
     titulo: 'Nenhum evento aguardando análise',
-    descricao: 'Quando um organizador enviar uma feira, festival ou oficina, a proposta aparece aqui.',
+    descricao: 'Quando um organizador enviar uma feira, festival ou oficina, o evento aparecerá aqui.',
   },
   APROVADO: {
     titulo: 'Nenhum evento aprovado ainda',
-    descricao: 'Os eventos aprovados aparecem aqui e também na agenda pública.',
+    descricao: 'Os eventos aprovados aparecem aqui e em Feiras e eventos.',
   },
   REJEITADO: {
     titulo: 'Nenhum evento rejeitado',
-    descricao: 'As propostas rejeitadas ficam registradas aqui com o motivo informado ao organizador.',
+    descricao: 'Os eventos rejeitados ficam registrados aqui com o motivo informado ao organizador.',
   },
 }
 
@@ -80,7 +80,7 @@ export default function FilaEventos({ iniciais, estado }: { iniciais: EventoEmMo
   async function decidir(item: EventoEmModeracao, decisao: DecisaoEvento) {
     const { slug, nome } = item.evento
     if (decisao === 'rejeitar' && !motivo.trim()) {
-      definirErroMotivo('Explique ao organizador por que o evento não será publicado')
+      definirErroMotivo('Explique ao organizador por que o evento não será publicado.')
       document.getElementById(`motivo-evento-${slug}`)?.focus()
       return
     }
@@ -89,7 +89,7 @@ export default function FilaEventos({ iniciais, estado }: { iniciais: EventoEmMo
       const resposta = await decidirEvento(slug, decisao, motivo)
       if (resposta.erro || !resposta.dados) {
         if (resposta.erro?.codigo === 'EVENTO_JA_DECIDIDO') {
-          avisar.info('Este evento já foi decidido', 'Outra pessoa da equipe registrou a decisão antes. A fila foi atualizada.')
+          avisar.info('Este evento já recebeu uma decisão', 'Outra pessoa da equipe já registrou a decisão. A lista foi atualizada.')
           tirarDaLista(slug)
           return
         }
@@ -100,12 +100,12 @@ export default function FilaEventos({ iniciais, estado }: { iniciais: EventoEmMo
       }
       tirarDaLista(slug)
       if (resposta.dados.status === 'APROVADO') {
-        avisar.sucesso('Evento aprovado e publicado', `${nome} já aparece na agenda pública.`)
+        avisar.sucesso('Evento aprovado e publicado', `${nome} já aparece em Feiras e eventos.`)
       } else {
-        avisar.info('Evento rejeitado', `${nome} não será publicado. O motivo ficou registrado.`)
+        avisar.info('Evento rejeitado', `${nome} não será publicado. O organizador verá o motivo informado.`)
       }
     } catch {
-      avisar.erro('Não foi possível registrar a decisão', 'Tente novamente.')
+      avisar.erro('Não foi possível registrar a decisão', 'Verifique sua conexão e tente novamente.')
     } finally {
       terminar(slug)
     }
@@ -186,7 +186,7 @@ export default function FilaEventos({ iniciais, estado }: { iniciais: EventoEmMo
                     <dt>Ponto no mapa</dt>
                     <dd>
                       <a href={linkDoMapa(evento)} target="_blank" rel="noopener noreferrer" className="linha-flex" style={{ gap: 6 }}>
-                        Conferir no mapa <IconeNovaAba tamanho={14} />
+                        Ver no mapa <IconeNovaAba tamanho={14} />
                       </a>
                     </dd>
                   </dl>
@@ -199,7 +199,7 @@ export default function FilaEventos({ iniciais, estado }: { iniciais: EventoEmMo
                     <dt>Responsável</dt>
                     <dd>
                       {item.contato?.nome ?? 'Não informado'}
-                      {item.contato?.telefone && (<><br /><a href={`tel:${item.contato.telefone.replace(/D/g, '')}`}>{item.contato.telefone}</a></>)}
+                      {item.contato?.telefone && (<><br /><a href={`tel:${item.contato.telefone.replace(/\D/g, '')}`}>{item.contato.telefone}</a></>)}
                       {item.contato?.email && (<><br /><a href={`mailto:${item.contato.email}`}>{item.contato.email}</a></>)}
                     </dd>
                   </dl>
@@ -251,7 +251,7 @@ export default function FilaEventos({ iniciais, estado }: { iniciais: EventoEmMo
 
                 {pendente && confirmando === evento.slug && (
                   <>
-                    <p className="cartao-curadoria-pergunta">Aprovar e publicar {evento.nome} na agenda?</p>
+                    <p className="cartao-curadoria-pergunta">Aprovar {evento.nome}? O evento será publicado em Feiras e eventos.</p>
                     <button type="button" className="botao botao-sucesso" disabled={ocupado} autoFocus onClick={() => decidir(item, 'aprovar')}>
                       <IconeCheck />
                       Confirmar aprovação
@@ -266,17 +266,17 @@ export default function FilaEventos({ iniciais, estado }: { iniciais: EventoEmMo
                   <>
                     <button type="button" className="botao botao-sucesso" disabled={ocupado} onClick={() => abrirConfirmacao(evento.slug)}>
                       <IconeCheck />
-                      Aprovar
+                      Aprovar evento
                     </button>
                     <button type="button" className="botao botao-fantasma" disabled={ocupado} onClick={() => abrirRejeicao(evento.slug)}>
-                      Rejeitar
+                      Rejeitar evento
                     </button>
                   </>
                 )}
 
                 {item.publicado && (
                   <Link href={`/events/${evento.slug}`} target="_blank" rel="noopener noreferrer" className="botao botao-fantasma">
-                    Ver na agenda
+                    Ver em Feiras e eventos
                     <IconeNovaAba />
                     <span className="so-leitor">(abre em nova aba)</span>
                   </Link>

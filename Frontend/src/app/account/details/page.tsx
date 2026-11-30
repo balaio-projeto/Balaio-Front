@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Pagina from '@/components/layout/Pagina'
 import { Migalhas } from '@/components/ui/Basicos'
 import MenuDrawer from '@/components/navegacao/MenuDrawer'
@@ -8,6 +9,8 @@ import { podeComprar } from '@/services/sessao/papeis'
 import FormDadosConta from '@/components/forms/FormDadosConta'
 import FormAlterarSenha from '@/components/conta/FormAlterarSenha'
 import FotoDaConta from '@/components/conta/FotoDaConta'
+
+export const metadata: Metadata = { title: 'Meus dados' }
 
 export default async function DadosDaConta() {
   const { usuario, token } = await exigirSessao()

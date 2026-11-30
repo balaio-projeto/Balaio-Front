@@ -31,7 +31,7 @@ export default function DisponibilidadeRapida({ slug, inicial, prazoInicial, ven
   async function salvar(disponibilidade: Disponibilidade) {
     const prazoDias = Number(prazo)
     if (disponibilidade === 'encomenda' && (!Number.isInteger(prazoDias) || prazoDias < 1 || prazoDias > 120)) {
-      avisar.erro('Informe um prazo entre 1 e 120 dias')
+      avisar.erro('Prazo inválido', 'Informe um prazo de produção entre 1 e 120 dias.')
       return
     }
 
@@ -43,7 +43,7 @@ export default function DisponibilidadeRapida({ slug, inicial, prazoInicial, ven
     definirSalvando(false)
     if (!resposta.dados) {
       definirSelecionada(salva)
-      avisar.erro('Não foi possível mudar a disponibilidade', resposta.erro?.mensagem)
+      avisar.erro('Não foi possível alterar a disponibilidade', resposta.erro?.mensagem)
       return
     }
     definirSalva(disponibilidade)
@@ -56,7 +56,7 @@ export default function DisponibilidadeRapida({ slug, inicial, prazoInicial, ven
     return (
       <div className="disponibilidade-rapida">
         <SeloDisponibilidade tipo="unica" />
-        <span className="disponibilidade-aviso">Vendida · volta à vitrine se o pedido for cancelado.</span>
+        <span className="disponibilidade-aviso">Vendida. A peça volta à vitrine se o pedido for cancelado.</span>
       </div>
     )
   }
@@ -65,7 +65,7 @@ export default function DisponibilidadeRapida({ slug, inicial, prazoInicial, ven
     <div className="disponibilidade-rapida">
       <Seletor
         compacto
-        aria-label="Condição de venda"
+        aria-label="Disponibilidade da peça"
         opcoes={opcoes}
         value={selecionada}
         disabled={salvando}
@@ -97,7 +97,7 @@ export default function DisponibilidadeRapida({ slug, inicial, prazoInicial, ven
             <span className="disponibilidade-prazo-sufixo" aria-hidden>dias</span>
           </label>
           <button type="button" className="botao botao-secundario botao-compacto" disabled={salvando} onClick={() => void salvar('encomenda')}>
-            {salvando ? 'Salvando…' : salva === 'encomenda' && String(prazoInicial ?? 15) === prazo ? 'Confirmar' : 'Salvar prazo'}
+            {salvando ? 'Salvando…' : salva === 'encomenda' && String(prazoInicial ?? 15) === prazo ? 'Confirmar prazo' : 'Salvar prazo'}
           </button>
         </div>
       )}

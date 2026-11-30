@@ -11,6 +11,7 @@ export type ErroApi = {
   status?: number
   campos?: Record<string, string>
   campo?: string
+  segundosParaNovaTentativa?: number
 }
 
 export type RespostaApi<T> = {

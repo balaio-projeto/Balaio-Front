@@ -12,6 +12,8 @@ import { codigoDoPedido, rotaPedidoDoArtesao } from '@/utils/pedido'
 
 export const dynamic = 'force-dynamic'
 
+export const metadata = { title: 'Mediações' }
+
 export default async function Disputas() {
   const { usuario, artesao, token } = await exigirArtesao()
   const [{ dados: todasAsMediacoes, erro }, { dados: vendas }, { dados: pecas }] = await Promise.all([
@@ -25,21 +27,22 @@ export default async function Disputas() {
 
   return (
     <>
-      <Migalhas trilha={[{ texto: 'Painel do artesão', href: '/dashboard' }, { texto: 'Disputas' }]} />
-      <h1 className="titulo-pagina">Disputas dos seus pedidos</h1>
+      <Migalhas trilha={[{ texto: 'Painel do ateliê', href: '/dashboard' }, { texto: 'Mediações' }]} />
+      <h1 className="titulo-pagina">Mediações</h1>
       <p className="subtitulo-pagina">
-        Responda às mediações pela conversa do pedido.
+        Acompanhe as mediações abertas pelos compradores e responda pela conversa do pedido.
       </p>
 
       {erro || !mediacoes ? (
-        <EstadoErro mensagem={erro?.mensagem ?? 'Não foi possível carregar as disputas.'} />
+        <EstadoErro mensagem={erro?.mensagem ?? 'Não foi possível carregar as mediações. Recarregue a página para tentar novamente.'} />
       ) : mediacoes.length === 0 ? (
         <EstadoVazio
           icone={<IconeAviso tamanho={34} />}
-          titulo="Nenhuma disputa nos seus pedidos"
+          titulo="Nenhum pedido em mediação"
+          descricao="Quando um comprador abrir uma mediação, ela aparecerá aqui."
         />
       ) : (
-        <ul className="lista-curadoria" aria-label="Disputas dos seus pedidos">
+        <ul className="lista-curadoria" aria-label="Mediações dos seus pedidos">
           {mediacoes.map((mediacao) => {
             const situacao = situacaoDaMediacao(mediacao)
             const nomeDaPeca = pecaDoPedido.get(mediacao.pedido)
@@ -69,11 +72,16 @@ export default async function Disputas() {
                   {mediacao.relato && <p className="cartao-disputa-relato">{mediacao.relato}</p>}
                   <div className="cartao-disputa-dado cartao-disputa-decisao" data-tom={situacao.tom}>
                     <span className="dado-rotulo">Decisão da plataforma</span>
-                    <span className="dado-valor">{situacao.decisao ?? 'Ainda não há decisão.'}</span>
+                    <span className="dado-valor">{situacao.decisao ?? 'Em análise pela equipe do Balaio.'}</span>
+                    {situacao.decisao && mediacao.motivoDecisao && (
+                      <span className="texto-suave" style={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
+                        Motivo: {mediacao.motivoDecisao}
+                      </span>
+                    )}
                   </div>
                 </div>
                 <footer className="cartao-curadoria-acoes">
-                  <Link href={rotaPedidoDoArtesao(mediacao.pedido, true)} className="botao-texto">Responder pela conversa do pedido</Link>
+                  <Link href={rotaPedidoDoArtesao(mediacao.pedido, true)} className="botao-texto">Responder na conversa do pedido</Link>
                 </footer>
               </li>
             )

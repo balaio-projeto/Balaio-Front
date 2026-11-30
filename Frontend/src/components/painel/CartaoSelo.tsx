@@ -30,7 +30,7 @@ export default function CartaoSelo({ estadoInicial }: { estadoInicial: EstadoSel
     }
     definirEstado(resposta.dados)
     definirMensagem('')
-    avisar.sucesso('Solicitação enviada à curadoria', 'Você continua vendendo normalmente enquanto analisamos.')
+    avisar.sucesso('Solicitação enviada para a curadoria', 'Você continua vendendo normalmente durante a análise.')
     roteador.refresh()
   }
 
@@ -44,8 +44,8 @@ export default function CartaoSelo({ estadoInicial }: { estadoInicial: EstadoSel
       {estado.selo ? (
         <>
           <p className="autoria abaixo-3">
-            Seu ateliê tem o selo ativo. Ele aparece no seu perfil e nas suas peças, mostrando que a curadoria
-            conferiu a origem e a autoria do seu trabalho.
+            Seu ateliê tem o selo ativo. Ele aparece no seu perfil e nas suas peças e mostra que a curadoria
+            confirmou a origem e a autoria do seu trabalho.
           </p>
           <span className="selo selo-disponivel">
             <span className="selo-ponto" />
@@ -55,7 +55,7 @@ export default function CartaoSelo({ estadoInicial }: { estadoInicial: EstadoSel
       ) : pendente ? (
         <>
           <p className="autoria abaixo-3">
-            Sua solicitação está com a curadoria. Enquanto isso, suas peças já estão à venda normalmente.
+            Sua solicitação está em análise pela curadoria. Enquanto isso, suas peças continuam à venda normalmente.
           </p>
           <span className="selo selo-encomenda">
             <span className="selo-ponto" />
@@ -67,18 +67,18 @@ export default function CartaoSelo({ estadoInicial }: { estadoInicial: EstadoSel
           {pediuAjuste ? (
             <div className="aviso abaixo-3">
               <span>
-                <strong>A curadoria pediu um ajuste:</strong> {solicitacao?.motivo}
+                <strong>A curadoria pediu uma correção:</strong> {solicitacao?.motivo}
               </span>
             </div>
           ) : (
             <p className="autoria abaixo-3">
-              O selo não é obrigatório para vender. Ele mostra ao comprador que a curadoria conferiu a origem e a
+              O selo não é obrigatório para vender. Ele mostra ao comprador que a curadoria confirmou a origem e a
               autoria do seu trabalho.
             </p>
           )}
           <Campo
             rotulo="Mensagem para a curadoria (opcional)"
-            ajuda="Conte a qual associação você pertence ou como podemos confirmar a origem do seu trabalho."
+            ajuda="Informe a associação da qual você participa ou como podemos confirmar a origem do seu trabalho."
             id="mensagem-selo"
           >
             <textarea
@@ -89,7 +89,7 @@ export default function CartaoSelo({ estadoInicial }: { estadoInicial: EstadoSel
             />
           </Campo>
           <button type="submit" className="botao botao-secundario" disabled={enviando}>
-            {pediuAjuste ? 'Enviar novamente' : 'Solicitar selo'}
+            {pediuAjuste ? 'Reenviar solicitação' : 'Solicitar selo'}
           </button>
         </form>
       )}

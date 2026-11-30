@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import EstadoErro from '@/components/feedback/EstadoErro'
 import Pagina from '@/components/layout/Pagina'
 import { Foto, Migalhas } from '@/components/ui/Basicos'
@@ -13,6 +14,8 @@ import { exigirSessao } from '@/services/autenticacao'
 import { pedidoAceitaMediacao, pedidoEncerrado, situacaoNaLista, type SituacaoListaPedidos } from '@/components/pedido/acaoCancelamentoPedido'
 import Preco from '@/components/ui/Preco'
 import { codigoDoPedido, rotaPedidoDoComprador } from '@/utils/pedido'
+
+export const metadata: Metadata = { title: 'Meus pedidos' }
 
 type FiltroPedidos = 'todos' | SituacaoListaPedidos
 
@@ -79,16 +82,17 @@ export default async function MeusPedidos({ searchParams }: { searchParams: Prom
         <EstadoVazio
           icone={<IconePacote tamanho={34} />}
           titulo={VAZIO_POR_FILTRO[filtro]}
-          descricao="Escolha outra situação acima para ver os demais pedidos."
+          descricao="Selecione outra situação para ver os demais pedidos."
           acao={<Link href="/orders" className="botao botao-secundario">Ver todos os pedidos</Link>}
         />
       ) : listaPedidos.length === 0 ? (
         <EstadoVazio
           icone={<IconePacote tamanho={34} />}
           titulo="Você ainda não fez nenhum pedido"
+          descricao="Quando você comprar uma peça, o pedido aparecerá aqui para você acompanhar cada etapa."
           acao={
             <Link href="/" className="botao botao-primario">
-              Explorar o catálogo
+              Explorar peças
             </Link>
           }
         />
@@ -117,15 +121,15 @@ export default async function MeusPedidos({ searchParams }: { searchParams: Prom
                     {peca && <Foto nome={peca.nome} imagem={peca.imagem} decorativa />}
                   </div>
                   <div className="encolhivel">
-                    <p className="texto-forte">{peca?.nome}{(pedido.itens?.length ?? 0) > 1 ? ` e mais ${pedido.itens!.length - 1} peça(s)` : ''}</p>
+                    <p className="texto-forte">{peca?.nome}{(pedido.itens?.length ?? 0) > 1 ? ` e mais ${pedido.itens!.length - 1} ${pedido.itens!.length - 1 === 1 ? 'peça' : 'peças'}` : ''}</p>
                     <p className="autoria">
-                      por {artesao?.nome} · Pedido {codigoDoPedido(pedido.id)}
+                      {artesao?.nome ? `por ${artesao.nome} · ` : ''}Pedido {codigoDoPedido(pedido.id)}
                     </p>
                     <p className={`cartao-pedido-status${entregue ? ' status-bom' : ''}`}>
                       {encerrado
                         ? pedido.motivoEncerramento ?? 'Este pedido foi encerrado.'
                         : entregue
-                          ? 'Entregue no seu endereço'
+                          ? 'Pedido entregue'
                           : (pedido.previsaoEntrega ? `Previsão de entrega: ${pedido.previsaoEntrega}` : 'Aguardando previsão de entrega')}
                     </p>
                     <p className="preco-destaque"><Preco valor={pedido.total} /></p>
@@ -145,7 +149,7 @@ export default async function MeusPedidos({ searchParams }: { searchParams: Prom
                   )}
                   {entregue && (
                     <Link href={`/orders/${pedido.id}/review`} className="botao botao-sucesso">
-                      Avaliar
+                      Avaliar compra
                     </Link>
                   )}
                   {entregue && peca && !peca.inativadoEm && (
@@ -163,7 +167,7 @@ export default async function MeusPedidos({ searchParams }: { searchParams: Prom
                     </Link>
                   )}
                   {podePedirAjuda ? (
-                    <Link href={`/orders/${pedido.id}/mediation`} className="botao botao-fantasma">Preciso de ajuda</Link>
+                    <Link href={`/orders/${pedido.id}/mediation`} className="botao botao-fantasma">Solicitar ajuda</Link>
                   ) : encerrado && (
                     <Link href={`/orders/${pedido.id}`} className="botao botao-fantasma">Ver detalhes</Link>
                   )}

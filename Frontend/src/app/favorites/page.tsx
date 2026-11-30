@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import Pagina from '@/components/layout/Pagina'
 import { Migalhas } from '@/components/ui/Basicos'
 import ListaFavoritos from '@/components/produto/ListaFavoritos'
@@ -6,17 +7,19 @@ import ListaVideosSalvos from '@/components/produto/ListaVideosSalvos'
 
 const ABAS: Record<'pecas' | 'videos', { titulo: string; subtitulo?: string; href: string }> = {
   pecas: {
-    titulo: 'Peças salvas',
-    subtitulo: 'Peças únicas podem sair do catálogo se outra pessoa comprar antes.',
+    titulo: 'Peças',
+    subtitulo: 'Peças únicas saem do catálogo assim que são vendidas.',
     href: '/favorites',
   },
   videos: {
-    titulo: 'Vídeos salvos',
+    titulo: 'Vídeos',
     href: '/favorites?aba=videos',
   },
 }
 
 type Aba = keyof typeof ABAS
+
+export const metadata: Metadata = { title: 'Favoritos' }
 
 export default async function Favoritos({ searchParams }: { searchParams: Promise<{ aba?: string | string[] }> }) {
   const { aba: abaPedida } = await searchParams
@@ -25,12 +28,12 @@ export default async function Favoritos({ searchParams }: { searchParams: Promis
 
   return (
     <Pagina>
-      <Migalhas trilha={[{ texto: 'Início', href: '/' }, { texto: atual.titulo }]} />
+      <Migalhas trilha={[{ texto: 'Início', href: '/' }, { texto: 'Favoritos' }]} />
 
-      <h1 className="titulo-pagina">{atual.titulo}</h1>
+      <h1 className="titulo-pagina">Favoritos</h1>
       {atual.subtitulo && <p className="subtitulo-pagina">{atual.subtitulo}</p>}
 
-      <nav className="painel-abas" aria-label="O que você salvou">
+      <nav className="painel-abas" aria-label="Tipo de favorito">
         {(Object.keys(ABAS) as Aba[]).map((chave) => (
           <Link
             key={chave}

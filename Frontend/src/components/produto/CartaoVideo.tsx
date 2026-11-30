@@ -37,7 +37,7 @@ export default function CartaoVideo({ video, artesao, peca }: Props) {
   const caminho = usePathname()
   const roteador = useRouter()
   const curtida = useItemDaColecao('videosCurtidos', video.id, 'Não foi possível registrar a curtida')
-  const salvo = useItemDaColecao('videosSalvos', video.id, 'Não foi possível atualizar os vídeos salvos')
+  const salvo = useItemDaColecao('videosSalvos', video.id, 'Não foi possível atualizar seus favoritos')
   const [salvando, definirSalvando] = useState(false)
   const [aberto, definirAberto] = useState(false)
   const visivel = useVideoEmFoco(video.id)
@@ -151,7 +151,7 @@ export default function CartaoVideo({ video, artesao, peca }: Props) {
   }
 
   async function alternarSalvo() {
-    if (await salvo.alternar()) avisar.comAcao('Vídeo salvo para ver depois', 'Ver salvos', () => roteador.push('/favorites?aba=videos'))
+    if (await salvo.alternar()) avisar.comAcao('Vídeo salvo nos favoritos.', 'Ver favoritos', () => roteador.push('/favorites?aba=videos'))
   }
 
   function responder(autor: string) {
@@ -166,7 +166,7 @@ export default function CartaoVideo({ video, artesao, peca }: Props) {
     const texto = rascunho.trim()
     if (!montado.current || !texto || envioEmAndamento.current || leituraAtual.current !== 'pronto') return
     if (texto.length > TAMANHO_MAXIMO_COMENTARIO) {
-      avisar.erro('Comentário longo demais', `O comentário pode ter até ${TAMANHO_MAXIMO_COMENTARIO} caracteres.`)
+      avisar.erro('Comentário muito longo', `O comentário pode ter até ${TAMANHO_MAXIMO_COMENTARIO} caracteres.`)
       return
     }
     envioEmAndamento.current = true
@@ -174,12 +174,12 @@ export default function CartaoVideo({ video, artesao, peca }: Props) {
     try {
       const resposta = await comentarVideo(video.id, texto)
       if (!montado.current) return
-      if (resposta.erro || !resposta.dados) { avisar.erro('Não foi possível comentar', resposta.erro?.mensagem); return }
+      if (resposta.erro || !resposta.dados) { avisar.erro('Não foi possível publicar o comentário', resposta.erro?.mensagem); return }
       definirLista((atuais) => [...atuais, resposta.dados!])
       definirTotalLocal((atual) => Math.max(atual ?? video.comentarios, video.comentarios) + 1)
       definirRascunho((atual) => atual.trim() === texto ? '' : atual)
     } catch {
-      if (montado.current) avisar.erro('Não foi possível comentar', 'Seu texto foi mantido. Tente novamente.')
+      if (montado.current) avisar.erro('Não foi possível publicar o comentário', 'Seu texto foi mantido. Tente novamente.')
     } finally {
       envioEmAndamento.current = false
       if (montado.current) definirSalvando(false)
@@ -284,13 +284,14 @@ export default function CartaoVideo({ video, artesao, peca }: Props) {
                 <IconeMarcador tamanho={22} preenchido={salvo.ativo} />
               </span>
               <span className="acao-video-numero">{salvo.ativo ? 'Salvo' : 'Salvar'}</span>
+              <span className="so-leitor"> nos favoritos</span>
             </button>
           </div>
       </div>
 
       {pronto && !estado && (
         <div className="acima-3">
-          <p className="campo-erro" role="alert">{erro ?? 'Não foi possível carregar suas interações.'}</p>
+          <p className="campo-erro" role="alert">{erro ?? 'Não foi possível carregar suas curtidas e favoritos.'}</p>
           <button type="button" className="botao botao-secundario acima-2" onClick={recarregar}>
             Tentar novamente
           </button>
@@ -309,10 +310,10 @@ export default function CartaoVideo({ video, artesao, peca }: Props) {
         <div className="comentarios-topo">
             <div className="encolhivel">
               <h3 className="secao-titulo" style={{ fontFamily: 'var(--fonte)', fontSize: 17, fontWeight: 700, margin: 0 }}>
-                {emMilhares(totalComentarios)} comentários
+                {emMilhares(totalComentarios)} {totalComentarios === 1 ? 'comentário' : 'comentários'}
               </h3>
               <p className="video-metricas">
-                {emMilhares(video.visualizacoes)} visualizações · {video.duracao} · {video.publicadoEm}
+                {emMilhares(video.visualizacoes)} {video.visualizacoes === 1 ? 'visualização' : 'visualizações'} · {video.duracao} · {video.publicadoEm}
               </p>
             </div>
             <button type="button" className="botao-texto" onClick={fecharComentarios}>
@@ -330,7 +331,7 @@ export default function CartaoVideo({ video, artesao, peca }: Props) {
             </div>
           )}
           {leituraComentarios === 'pronto' && lista.length === 0 && (
-            <p className="campo-ajuda acima-3">Nenhum comentário ainda. Comece a conversa.</p>
+            <p className="campo-ajuda acima-3">Nenhum comentário ainda. Seja o primeiro a comentar.</p>
           )}
           <ul className="lista-comentarios" aria-busy={leituraComentarios === 'carregando'}>
             {lista.map((c) => (
@@ -342,14 +343,14 @@ export default function CartaoVideo({ video, artesao, peca }: Props) {
                     {c.artesao && (
                       <span className="selo selo-neutro">
                         <IconeSelo tamanho={11} />
-                        artesão
+                        Artesão
                       </span>
                     )}
                     <span className="dado-rotulo">{c.quando}</span>
                   </p>
                   <p className="comentario-texto">{c.texto}</p>
                   <p className="comentario-acoes">
-                    <span>{c.curtidas} curtidas</span>
+                    <span>{c.curtidas} {c.curtidas === 1 ? 'curtida' : 'curtidas'}</span>
                     <button type="button" onClick={() => responder(c.autor)}>
                       Responder
                     </button>
@@ -361,7 +362,7 @@ export default function CartaoVideo({ video, artesao, peca }: Props) {
                       <div className="encolhivel">
                         <p className="comentario-cabeca">
                           <span className="comentario-autor">{artesao.nome}</span>
-                          <span className="selo selo-encomenda">autor do vídeo</span>
+                          <span className="selo selo-encomenda">Autor do vídeo</span>
                           <span className="dado-rotulo">{c.resposta.quando}</span>
                         </p>
                         <p className="comentario-texto">{c.resposta.texto}</p>
@@ -381,14 +382,14 @@ export default function CartaoVideo({ video, artesao, peca }: Props) {
               <input
                 id={`escrever-${video.id}`}
                 ref={campoComentario}
-                placeholder="Comente algo gentil ou faça uma pergunta..."
+                placeholder="Escreva um comentário ou faça uma pergunta"
                 value={rascunho}
                 maxLength={TAMANHO_MAXIMO_COMENTARIO}
                 aria-describedby={pertoDoLimite ? `contador-${video.id}` : undefined}
                 onChange={(evento) => definirRascunho(evento.target.value)}
               />
               <button disabled={salvando || leituraComentarios !== 'pronto'} type="submit" className="botao botao-primario" style={{ padding: '0 18px' }}>
-                Enviar
+                Comentar
               </button>
               {pertoDoLimite && (
                 <span
@@ -405,7 +406,7 @@ export default function CartaoVideo({ video, artesao, peca }: Props) {
           ) : (
             <p className="novo-comentario">
               <Link href={rotaDeLogin(`${caminho}#${video.id}`)} className="botao botao-primario">
-                Entre para comentar
+                Entrar para comentar
               </Link>
             </p>
           )}

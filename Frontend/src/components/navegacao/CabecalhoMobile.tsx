@@ -14,7 +14,7 @@ export default function CabecalhoMobile() {
         </Link>
 
         <div className="cabecalho-acoes">
-          <Link href="/search" className="cabecalho-link" aria-label="Buscar peças" title="Buscar peças">
+          <Link href="/search?buscar=1" className="cabecalho-link" aria-label="Buscar peças" title="Buscar peças">
             <IconeBusca />
           </Link>
           <SinoNotificacoes />

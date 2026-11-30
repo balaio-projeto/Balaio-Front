@@ -3,6 +3,8 @@ import FormPeca from '@/components/painel/FormPeca'
 import { obterPeca } from '@/services/api/pecas.servico'
 import { exigirArtesao } from '@/services/autenticacao'
 
+export const metadata = { title: 'Editar peça' }
+
 type Props = { params: Promise<{ slug: string }> }
 
 export default async function EditarPeca({ params }: Props) {

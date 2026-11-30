@@ -11,8 +11,8 @@ export type ItemNavegacao = {
 
 export const itensNavegacao: ItemNavegacao[] = [
   { chave: 'inicio', texto: 'Início', href: '/', icone: <IconeCasa tamanho={22} /> },
-  { chave: 'busca', texto: 'Buscar', href: '/search', icone: <IconeBusca tamanho={22} /> },
-  { chave: 'atelie', texto: 'Ateliê', href: '/videos', icone: <IconePlay tamanho={22} /> },
+  { chave: 'busca', texto: 'Buscar', href: '/search?buscar=1', icone: <IconeBusca tamanho={22} /> },
+  { chave: 'atelie', texto: 'Vídeos', href: '/videos', icone: <IconePlay tamanho={22} /> },
   {
     chave: 'sacola',
     texto: 'Sacola',

@@ -11,8 +11,8 @@ export default function MenuAdminLateral({ ativo, contagens }: { ativo: ChaveAdm
           <IconeSelo tamanho={20} />
         </span>
         <div className="encolhivel">
-          <p className="menu-oficina-nome">Curadoria</p>
-          <p className="menu-oficina-local">Administração da plataforma</p>
+          <p className="menu-oficina-nome">Administração</p>
+          <p className="menu-oficina-local">Equipe do Balaio</p>
         </div>
       </div>
 
@@ -41,7 +41,7 @@ export default function MenuAdminLateral({ ativo, contagens }: { ativo: ChaveAdm
 
       <Link href="/" className="menu-ver-loja">
         <IconeEtiqueta tamanho={16} />
-        Ver o catálogo
+        Ir para a loja
         <IconeSetaDireita tamanho={14} />
       </Link>
 

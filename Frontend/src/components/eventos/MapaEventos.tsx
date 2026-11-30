@@ -163,7 +163,7 @@ export default function MapaEventos({
         if (comLinks) {
           const link = document.createElement('a')
           link.href = `/events/${evento.slug}`
-          link.textContent = 'Ver o evento'
+          link.textContent = 'Ver evento'
           caixa.append(link)
         }
         marcador.bindPopup(caixa)

@@ -26,13 +26,13 @@ const ORDEM_CAMPOS: (keyof FormularioCupom)[] = [
 ]
 
 function mensagemDoErro(erro: ErroApi, padrao: string): string {
-  if (erro.status === 401) return 'Sua sessão expirou. Entre de novo para continuar.'
+  if (erro.status === 401) return 'Sua sessão expirou. Entre novamente para continuar.'
   if (erro.status === 403) {
     return erro.codigo === CODIGO_TROCA_SENHA_OBRIGATORIA
       ? 'Troque a senha inicial de administrador em Minha conta > Meus dados para liberar esta tela.'
       : 'Sua conta não tem permissão para gerenciar descontos.'
   }
-  if (erro.status === 404) return 'O cupom não existe mais. Recarregue a página.'
+  if (erro.status === 404) return 'Este desconto não foi encontrado. Recarregue a página.'
   return erro.mensagem || padrao
 }
 
@@ -113,7 +113,7 @@ export default function GerenciarDescontos({ cuponsIniciais, erro }: { cuponsIni
     const resposta = await definirCupomAtivo(cupom.id, !cupom.ativo)
     definirAlternando(null)
     if (resposta.erro || !resposta.dados) {
-      avisar.erro('Não foi possível mudar a situação', resposta.erro ? mensagemDoErro(resposta.erro, 'Tente novamente.') : 'Tente novamente.')
+      avisar.erro('Não foi possível alterar o desconto', resposta.erro ? mensagemDoErro(resposta.erro, 'Tente novamente.') : 'Tente novamente.')
       return
     }
     const atualizado = resposta.dados
@@ -130,8 +130,8 @@ export default function GerenciarDescontos({ cuponsIniciais, erro }: { cuponsIni
       <div className="aviso-custeio-desconto abaixo-4" role="note">
         <IconeOferta tamanho={18} />
         <p>
-          Os descontos desta tela são <strong>custeados pela plataforma</strong>. O repasse do artesão continua calculado
-          sobre o valor cheio das peças e do frete; o comprador paga ao Mercado Pago o total já com desconto.
+          Os descontos desta tela são <strong>pagos pelo Balaio</strong>. O artesão recebe o valor integral das peças e
+          do frete, e o comprador paga o total já com o desconto.
         </p>
       </div>
 
@@ -152,21 +152,21 @@ export default function GerenciarDescontos({ cuponsIniciais, erro }: { cuponsIni
               </Campo>
             </div>
             <div className="cupom-metade">
-              <Campo rotulo="Código (opcional)" ajuda="Em branco, vira promoção automática aplicada a quem atender às regras."
+              <Campo rotulo="Código (opcional)" ajuda="Se ficar em branco, o desconto vira uma promoção automática para quem atender às regras."
                 erro={erros.codigo} id={idDoCampo('codigo')}>
                 <input id={idDoCampo('codigo')} value={formulario.codigo} maxLength={40} autoComplete="off" spellCheck={false}
                   placeholder="NATAL10" onChange={(e) => alterar('codigo', e.target.value.toUpperCase())} />
               </Campo>
             </div>
             <div className="cupom-inteiro">
-              <Campo rotulo="Descrição" ajuda="Aparece para o comprador no checkout." erro={erros.descricao} id={idDoCampo('descricao')}>
+              <Campo rotulo="Descrição" ajuda="Aparece para o comprador na finalização da compra." erro={erros.descricao} id={idDoCampo('descricao')}>
                 <input id={idDoCampo('descricao')} value={formulario.descricao} maxLength={200}
                   placeholder="10% em peças para celebrar o Natal" onChange={(e) => alterar('descricao', e.target.value)} />
               </Campo>
             </div>
             {!freteGratis && (
               <div className="cupom-terco">
-                <Campo rotulo={formulario.tipo === 'percentual' ? 'Porcentagem (%)' : 'Valor do desconto (R$)'}
+                <Campo rotulo={formulario.tipo === 'percentual' ? 'Percentual de desconto (%)' : 'Valor do desconto (R$)'}
                   erro={erros.valor} id={idDoCampo('valor')}>
                   <input id={idDoCampo('valor')} value={formulario.valor} inputMode="decimal"
                     placeholder={formulario.tipo === 'percentual' ? '10' : '20,00'} onChange={(e) => alterar('valor', e.target.value)} />
@@ -175,7 +175,7 @@ export default function GerenciarDescontos({ cuponsIniciais, erro }: { cuponsIni
             )}
             {formulario.tipo !== 'valor_fixo' && (
               <div className="cupom-terco">
-                <Campo rotulo={freteGratis ? 'Teto do frete grátis (R$)' : 'Desconto máximo (R$)'} ajuda="Opcional."
+                <Campo rotulo={freteGratis ? 'Valor máximo do frete grátis (R$)' : 'Desconto máximo (R$)'} ajuda="Opcional."
                   erro={erros.descontoMaximo} id={idDoCampo('descontoMaximo')}>
                   <input id={idDoCampo('descontoMaximo')} value={formulario.descontoMaximo} inputMode="decimal" placeholder="30,00"
                     onChange={(e) => alterar('descontoMaximo', e.target.value)} />
@@ -201,13 +201,13 @@ export default function GerenciarDescontos({ cuponsIniciais, erro }: { cuponsIni
               </Campo>
             </div>
             <div className="cupom-metade">
-              <Campo rotulo="Limite total de usos" ajuda="Em branco, sem limite." erro={erros.limiteUsos} id={idDoCampo('limiteUsos')}>
+              <Campo rotulo="Limite total de usos" ajuda="Deixe em branco para não limitar." erro={erros.limiteUsos} id={idDoCampo('limiteUsos')}>
                 <input id={idDoCampo('limiteUsos')} value={formulario.limiteUsos} inputMode="numeric" placeholder="100"
                   onChange={(e) => alterar('limiteUsos', e.target.value)} />
               </Campo>
             </div>
             <div className="cupom-metade">
-              <Campo rotulo="Usos por comprador" ajuda="Em branco, sem limite." erro={erros.limitePorComprador}
+              <Campo rotulo="Usos por comprador" ajuda="Deixe em branco para não limitar." erro={erros.limitePorComprador}
                 id={idDoCampo('limitePorComprador')}>
                 <input id={idDoCampo('limitePorComprador')} value={formulario.limitePorComprador} inputMode="numeric" placeholder="1"
                   onChange={(e) => alterar('limitePorComprador', e.target.value)} />
@@ -228,7 +228,7 @@ export default function GerenciarDescontos({ cuponsIniciais, erro }: { cuponsIni
         </form>
       ) : (
         <div className="acoes-linha abaixo-4">
-          <button type="button" className="botao botao-primario" onClick={() => abrir()}>Novo desconto</button>
+          <button type="button" className="botao botao-primario" onClick={() => abrir()}>Cadastrar desconto</button>
         </div>
       )}
 
@@ -250,7 +250,7 @@ export default function GerenciarDescontos({ cuponsIniciais, erro }: { cuponsIni
                       <span className="acordeao-admin-titulo">{cupom.codigo ?? 'Promoção automática'}</span>
                       <span className="acordeao-admin-subtitulo">{cupom.descricao}</span>
                     </span>
-                    <span className="cupom-usos-resumo">{cupom.limiteUsos ? `${cupom.usos}/${cupom.limiteUsos}` : cupom.usos} usos</span>
+                    <span className="cupom-usos-resumo">{cupom.limiteUsos ? `${cupom.usos}/${cupom.limiteUsos} usos` : `${cupom.usos} ${cupom.usos === 1 ? 'uso' : 'usos'}`}</span>
                     <span className={`selo ${SELO_SITUACAO[cupom.situacao]}`}>{ROTULO_SITUACAO_CUPOM[cupom.situacao]}</span>
                     <span className="seta-grupo" aria-hidden><IconeSetaBaixo /></span>
                   </summary>
@@ -269,17 +269,17 @@ export default function GerenciarDescontos({ cuponsIniciais, erro }: { cuponsIni
                         <dd className="dado-valor">{usosDoCupom(cupom)}</dd>
                       </div>
                       <div className="dado">
-                        <dt className="dado-rotulo">Quem paga</dt>
-                        <dd className="dado-valor">Plataforma (repasse do artesão sem desconto)</dd>
+                        <dt className="dado-rotulo">Quem paga o desconto</dt>
+                        <dd className="dado-valor">Balaio (o artesão recebe o valor integral)</dd>
                       </div>
                     </dl>
                     <div className="acoes-linha">
                       <button type="button" className="botao botao-secundario" onClick={() => abrir(cupom)} disabled={salvando}>
-                        Editar
+                        Editar desconto
                       </button>
                       <button type="button" className={cupom.ativo ? 'botao botao-fantasma' : 'botao botao-primario'}
                         onClick={() => void alternar(cupom)} disabled={alternando !== null}>
-                        {alternando === cupom.id ? 'Alterando…' : cupom.ativo ? 'Desativar' : 'Ativar'}
+                        {alternando === cupom.id ? 'Alterando…' : cupom.ativo ? 'Desativar desconto' : 'Ativar desconto'}
                       </button>
                     </div>
                   </div>

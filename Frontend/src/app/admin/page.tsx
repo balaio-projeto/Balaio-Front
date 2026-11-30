@@ -15,11 +15,13 @@ import { pecasPorArtesao } from '@/services/api/pecas.servico'
 import { tokenDaSessao } from '@/services/autenticacao'
 import { hrefAdmin, lerFiltrosCuradoria, parametrosCuradoria, TAMANHO_PAGINA_ADMIN } from '@/utils/filtrosAdmin'
 
+export const metadata = { title: 'Curadoria' }
+
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
 const SITUACOES: { situacao: SituacaoFiltroCuradoria; rotulo: string }[] = [
   { situacao: 'pendente', rotulo: 'Pendentes' },
-  { situacao: 'ajuste', rotulo: 'Pedidos de ajuste' },
+  { situacao: 'ajuste', rotulo: 'Correção solicitada' },
   { situacao: 'aprovada', rotulo: 'Aprovados' },
   { situacao: 'todas', rotulo: 'Todos' },
 ]
@@ -51,20 +53,19 @@ export default async function Admin({ searchParams }: Props) {
       <div className="admin-topo">
         <h1 className="titulo-pagina">Fila de curadoria</h1>
         <Link href="/admin/criteria" className="prateleira-ver-todos">
-          Ver critérios
+          Ver critérios de curadoria
           <IconeSetaDireita tamanho={14} />
         </Link>
       </div>
 
       {(coletivos.erro || !coletivos.dados) && (
-        <p className="aviso" role="status">Não foi possível consultar os coletivos. Confira o vínculo com a associação durante a análise.</p>
+        <p className="aviso" role="status">Não foi possível carregar os coletivos. Confirme o vínculo com a associação durante a análise.</p>
       )}
 
       {!falha && ateliesSemPecas.length > 0 && (
         <p className="aviso" role="status">
-          Peças indisponíveis no momento para {ateliesSemPecas.join(', ')}. O catálogo não respondeu para{' '}
-          {ateliesSemPecas.length === 1 ? 'esta solicitação' : 'estas solicitações'}; recarregue a página antes de decidir
-          por falta de peças.
+          Não foi possível carregar as peças de {ateliesSemPecas.join(', ')}. Recarregue a página antes de recusar{' '}
+          {ateliesSemPecas.length === 1 ? 'esta solicitação' : 'estas solicitações'} por falta de peças.
         </p>
       )}
 

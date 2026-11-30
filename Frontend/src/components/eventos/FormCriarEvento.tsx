@@ -55,9 +55,9 @@ const mensagemDoMapa: Record<SituacaoMapa, string> = {
   ocioso: 'Preencha o endereço e localize no mapa. Depois, clique no mapa para ajustar o ponto, se precisar.',
   buscando: 'Localizando o endereço…',
   exato: 'Endereço localizado. Confira o pino e clique no mapa para ajustar, se precisar.',
-  aproximado: 'Encontramos só a rua ou a cidade. Clique no mapa para marcar a entrada do evento.',
+  aproximado: 'Encontramos apenas a rua ou a cidade. Clique no mapa para marcar a entrada do evento.',
   'nao-encontrado': 'Não encontramos esse endereço. Confira os dados ou clique no mapa para marcar o ponto.',
-  erro: 'Não foi possível consultar o mapa agora. Clique no mapa para marcar o ponto.',
+  erro: 'Não foi possível consultar o mapa. Clique no mapa para marcar o ponto.',
   manual: 'Ponto marcado no mapa.',
 }
 
@@ -173,7 +173,7 @@ export default function FormCriarEvento() {
   async function localizarNoMapa(dados?: { rua: string; numero: string; bairro: string; cidade: string }) {
     const alvo = dados ?? { rua, numero, bairro, cidade }
     if (!alvo.cidade.trim()) {
-      definirErros((atuais) => ({ ...atuais, cidade: 'Informe a cidade para localizar o endereço' }))
+      definirErros((atuais) => ({ ...atuais, cidade: 'Informe a cidade para localizar o endereço.' }))
       return
     }
     const consulta = ++consultaMapa.current
@@ -192,7 +192,7 @@ export default function FormCriarEvento() {
   function preencherPeloCep(encontrado: EnderecoPorCep) {
     limparErro('cep', 'cidade', 'rua', 'bairro')
     if (encontrado.uf !== 'PE') {
-      definirErros((atuais) => ({ ...atuais, cep: 'Informe um CEP de Pernambuco' }))
+      definirErros((atuais) => ({ ...atuais, cep: 'Informe um CEP de Pernambuco.' }))
       return
     }
     const proximaRua = encontrado.rua || rua
@@ -254,22 +254,22 @@ export default function FormCriarEvento() {
     const problemas: Record<string, string> = {}
     const digitosTelefone = contatoTelefone.replace(/\D/g, '')
     const conferencias: [string, string | null][] = [
-      ['nome', validarObrigatorio(nome, 'Dê um nome ao evento')],
-      ['organizador', validarObrigatorio(organizador, 'Informe quem organiza o evento')],
-      ['descricao', validarObrigatorio(descricao, 'Descreva o que vai acontecer no evento')],
-      ['site', siteValido(siteNormalizado(site)) ? null : 'Informe um link válido, como https://instagram.com/feira'],
-      ['entrada', entrada.trim().length > TAMANHO_MAXIMO_ENTRADA ? `Use até ${TAMANHO_MAXIMO_ENTRADA} caracteres` : null],
-      ['local', validarObrigatorio(local, 'Informe o nome do local')],
+      ['nome', validarObrigatorio(nome, 'Informe o nome do evento.')],
+      ['organizador', validarObrigatorio(organizador, 'Informe quem organiza o evento.')],
+      ['descricao', validarObrigatorio(descricao, 'Descreva o que vai acontecer no evento.')],
+      ['site', siteValido(siteNormalizado(site)) ? null : 'Informe um link válido, como https://instagram.com/feira.'],
+      ['entrada', entrada.trim().length > TAMANHO_MAXIMO_ENTRADA ? `Use no máximo ${TAMANHO_MAXIMO_ENTRADA} caracteres.` : null],
+      ['local', validarObrigatorio(local, 'Informe o nome do local.')],
       ['cep', cep.trim() ? validarCEP(cep) : null],
-      ['cidade', validarObrigatorio(cidade, 'Informe a cidade')],
-      ['rua', validarObrigatorio(rua, 'Informe a rua')],
-      ['numero', validarObrigatorio(numero, 'Informe o número ou S/N')],
-      ['bairro', validarObrigatorio(bairro, 'Informe o bairro')],
-      ['mapa', coordenadasValidas(pino ?? undefined) ? null : 'Localize o endereço ou clique no mapa para marcar o ponto'],
-      ['participantes', totalParticipantes === 0 ? 'Marque pelo menos um artesão ou coletivo' : null],
-      ['contatoNome', validarObrigatorio(contatoNome, 'Informe o nome do responsável')],
-      ['contatoTelefone', digitosTelefone.length < 10 ? 'Informe um telefone com DDD' : null],
-      ['contatoEmail', contatoEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contatoEmail.trim()) ? 'Informe um e-mail válido' : null],
+      ['cidade', validarObrigatorio(cidade, 'Informe a cidade.')],
+      ['rua', validarObrigatorio(rua, 'Informe a rua.')],
+      ['numero', validarObrigatorio(numero, 'Informe o número ou S/N.')],
+      ['bairro', validarObrigatorio(bairro, 'Informe o bairro.')],
+      ['mapa', coordenadasValidas(pino ?? undefined) ? null : 'Localize o endereço ou clique no mapa para marcar o ponto.'],
+      ['participantes', totalParticipantes === 0 ? 'Marque pelo menos um artesão ou coletivo.' : null],
+      ['contatoNome', validarObrigatorio(contatoNome, 'Informe o nome do responsável.')],
+      ['contatoTelefone', digitosTelefone.length < 10 ? 'Informe um telefone com DDD.' : null],
+      ['contatoEmail', contatoEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contatoEmail.trim()) ? 'Informe um e-mail válido.' : null],
     ]
     for (const [chave, problema] of conferencias) if (problema) problemas[chave] = problema
     Object.assign(problemas, problemasDasDatas({ dataInicio, dataFim, horarioInicio, horarioFim }, hoje))
@@ -284,7 +284,7 @@ export default function FormCriarEvento() {
     if (Object.keys(problemas).length > 0) {
       definirErros(problemas)
       focarPrimeiroErro(problemas)
-      avisar.erro('Confira os campos destacados')
+      avisar.erro('Revise os campos destacados')
       return
     }
 
@@ -347,18 +347,18 @@ export default function FormCriarEvento() {
       <section className="cartao">
         <span className="selo abaixo-3">
           <span className="selo-ponto" />
-          Pendente de análise
+          Aguardando análise
         </span>
-        <h2 className="secao-titulo">Evento enviado!</h2>
+        <h2 className="secao-titulo">Evento enviado para análise</h2>
         <p className="texto-suave abaixo-4">
-          “{enviado}” foi recebido. {TEXTO_PENDENCIA}
+          Recebemos o evento “{enviado}”. {TEXTO_PENDENCIA}
         </p>
         <div className="acoes-linha acoes-empilhaveis">
           <Link href="/events" className="botao botao-secundario">
-            Ver a agenda pública
+            Ver Feiras e eventos
           </Link>
           <button type="button" className="botao botao-fantasma" onClick={limparFormulario}>
-            Enviar outro evento
+            Cadastrar outro evento
           </button>
         </div>
       </section>
@@ -434,7 +434,7 @@ export default function FormCriarEvento() {
         </div>
         {previaPeriodo && (
           <p className="evento-inteiro form-evento-previa">
-            Na agenda: <strong>{previaPeriodo}{previaHorario ? ` · ${previaHorario}` : ''}</strong>
+            Prévia: <strong>{previaPeriodo}{previaHorario ? ` · ${previaHorario}` : ''}</strong>
           </p>
         )}
       </Secao>
@@ -558,7 +558,7 @@ export default function FormCriarEvento() {
         </fieldset>
       </Secao>
 
-      <Secao numero={5} titulo="Contato do responsável" descricao="Visível só para a equipe do Balaio, para confirmar os dados do evento.">
+      <Secao numero={5} titulo="Contato do responsável" descricao="Visível apenas para a equipe do Balaio, que pode entrar em contato para confirmar os dados.">
         <div className="evento-metade">
           <Campo rotulo="Nome" id="evento-contato-nome" erro={erros.contatoNome}>
             <input id="evento-contato-nome" type="text" maxLength={120} autoComplete="name" value={contatoNome}

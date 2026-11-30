@@ -1,0 +1,98 @@
+.complete-loja-progresso {
+  @apply flex items-center flex-wrap gap-x-4 gap-y-2;
+}
+
+.complete-loja-progresso progress {
+  @apply flex-1 min-w-[160px] h-2.5 rounded-pilula overflow-hidden border-0 appearance-none;
+  background: var(--linha);
+  accent-color: var(--verde-tinta);
+}
+
+.complete-loja-progresso progress::-webkit-progress-bar {
+  background: var(--linha);
+  border-radius: var(--raio-pilula);
+}
+
+.complete-loja-progresso progress::-webkit-progress-value {
+  background: var(--verde-tinta);
+  border-radius: var(--raio-pilula);
+}
+
+.complete-loja-progresso progress::-moz-progress-bar {
+  background: var(--verde-tinta);
+  border-radius: var(--raio-pilula);
+}
+
+.complete-loja-lista {
+  @apply list-none m-0 p-0 grid gap-2;
+}
+
+.complete-loja-item {
+  @apply flex items-center flex-wrap gap-x-3 gap-y-2 py-3 border-t border-linha;
+}
+
+.complete-loja-item:first-child {
+  @apply border-t-0 pt-1;
+}
+
+.complete-loja-marca {
+  @apply inline-flex items-center justify-center shrink-0 size-8 rounded-pilula border-2 border-linha text-tinta-suave;
+}
+
+.complete-loja-feito .complete-loja-marca {
+  @apply border-transparent bg-verde-tinta text-superficie;
+}
+
+.complete-loja-texto {
+  @apply flex-1 basis-[220px];
+}
+
+.complete-loja-feito .complete-loja-texto .texto-forte {
+  @apply font-semibold text-tinta-suave;
+}
+
+.complete-loja-opcional {
+  @apply font-normal;
+}
+
+.complete-loja-item .botao {
+  @apply ms-11 md:ms-0;
+}
+
+.ancora-configuracao {
+  scroll-margin-top: 16px;
+}
+
+@media (min-width: 700px) {
+  .ancora-configuracao {
+    scroll-margin-top: calc(var(--cabecalho-espaco) + 12px);
+  }
+}
+
+.respostas-rapidas {
+  @apply flex flex-col items-start gap-2 pt-3 pb-3 border-t border-linha;
+}
+
+.respostas-rapidas-lista {
+  @apply flex flex-wrap gap-2 list-none m-0 p-0;
+}
+
+.respostas-rapidas-lista .chip-filtro {
+  @apply min-h-11;
+}
+
+.resposta-propria {
+  @apply inline-flex items-center;
+}
+
+.resposta-propria .chip-filtro {
+  @apply rounded-e-none border-e-0;
+}
+
+.resposta-propria-apagar {
+  @apply inline-flex items-center justify-center min-h-11 min-w-11 border border-barro rounded-e-pilula bg-barro-fundo text-barro-tinta cursor-pointer;
+}
+
+.resposta-propria-apagar:hover {
+  @apply bg-destaque-suave text-vermelho-tinta;
+}

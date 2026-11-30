@@ -18,9 +18,9 @@ export function textoDoDesconto(desconto?: number | null): string {
 export function validarDesconto(valor: string): string | null {
   const texto = textoNormalizado(valor)
   if (!texto) return null
-  if (!DESCONTO_DIGITADO.test(texto)) return `Digite um desconto entre 0 e ${DESCONTO_MAXIMO}%, como 15 ou 12,5`
-  if (Number(texto) > DESCONTO_MAXIMO) return `O desconto máximo é de ${DESCONTO_MAXIMO}%`
-  if ((texto.split('.')[1] ?? '').replace(/0+$/, '').length > 2) return 'Use no máximo 2 casas decimais, como 12,5'
+  if (!DESCONTO_DIGITADO.test(texto)) return `Informe um desconto entre 0 e ${DESCONTO_MAXIMO}%. Ex.: 15 ou 12,5.`
+  if (Number(texto) > DESCONTO_MAXIMO) return `O desconto máximo é de ${DESCONTO_MAXIMO}%.`
+  if ((texto.split('.')[1] ?? '').replace(/0+$/, '').length > 2) return 'Use no máximo 2 casas decimais. Ex.: 12,5.'
   return null
 }
 
@@ -34,6 +34,6 @@ export function numeroDoDesconto(valor: string): number {
 export function validarPrecoFinal(preco: number, desconto: number): string | null {
   if (!Number.isFinite(preco) || preco <= 0 || !Number.isFinite(desconto)) return null
   return precoFinalComDesconto(preco, desconto) < MENOR_PRECO_FINAL
-    ? 'Com esse desconto o preço final fica abaixo de R$ 0,01'
+    ? 'Com esse desconto, o preço final fica abaixo de R$ 0,01. Reduza o desconto.'
     : null
 }

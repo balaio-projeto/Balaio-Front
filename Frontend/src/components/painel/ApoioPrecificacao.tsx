@@ -25,9 +25,9 @@ export default function ApoioPrecificacao({ aoUsarPreco, desabilitado = false }:
 
   return (
     <div className="cartao abaixo-4">
-      <h2 className="secao-titulo">Apoio à precificação</h2>
+      <h2 className="secao-titulo">Calculadora de preço</h2>
 
-      <Campo rotulo="Materiais (R$)" id="preco-materiais">
+      <Campo rotulo="Custo dos materiais (R$)" id="preco-materiais">
         <input
           id="preco-materiais"
           inputMode="decimal"
@@ -58,12 +58,12 @@ export default function ApoioPrecificacao({ aoUsarPreco, desabilitado = false }:
       </div>
 
       <p className="resumo">
-        <span>Materiais</span>
+        <span>Custo dos materiais</span>
         <strong>{emReais(custoMateriais)}</strong>
       </p>
       <p className="resumo">
         <span>
-          {horasTrabalho}h de trabalho × {emReais(custoHora)}
+          {horasTrabalho.toLocaleString('pt-BR')} h de trabalho × {emReais(custoHora)}
         </span>
         <strong>{emReais(custoTrabalho)}</strong>
       </p>
@@ -80,7 +80,7 @@ export default function ApoioPrecificacao({ aoUsarPreco, desabilitado = false }:
       >
         Usar este preço
       </button>
-      <p className="campo-ajuda acima-3">Sugestão, não regra. Você decide o preço final.</p>
+      <p className="campo-ajuda acima-3">O valor calculado é apenas uma sugestão. Você decide o preço final.</p>
     </div>
   )
 }

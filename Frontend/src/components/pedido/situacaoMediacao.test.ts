@@ -16,7 +16,7 @@ test('mediação aberta e em análise ainda não têm decisão para as partes', 
 test('decisão pendente aparece às partes como aplicando, com selo informativo', () => {
   const situacao = situacaoDaMediacao({ estado: 'decisao_pendente', decisao: 'negar' })
   assert.deepEqual(situacao, {
-    rotulo: 'Decisão registrada, aplicando ao pedido', encerrada: false, decisao: 'Solicitação negada pela plataforma', tom: 'aplicando',
+    rotulo: 'Decisão registrada. Atualizando o pedido', encerrada: false, decisao: 'Solicitação negada pela plataforma', tom: 'aplicando',
   })
   assert.equal(CLASSE_DO_SELO_DA_MEDIACAO[situacao.tom], 'selo-encomenda')
 })
@@ -31,7 +31,7 @@ test('falha ao aplicar a decisão aparece clara às partes sem expor o erro inte
 
 test('mediação decidida mostra a decisão em linguagem das partes', () => {
   assert.deepEqual(situacaoDaMediacao({ estado: 'decidida', decisao: 'cancelar_reembolsar' }), {
-    rotulo: 'Decidida', encerrada: true, decisao: 'Pedido cancelado com reembolso ao comprador', tom: 'decidida',
+    rotulo: 'Decisão concluída', encerrada: true, decisao: 'Pedido cancelado com reembolso ao comprador', tom: 'decidida',
   })
   assert.equal(CLASSE_DO_SELO_DA_MEDIACAO.decidida, 'selo-disponivel')
 })

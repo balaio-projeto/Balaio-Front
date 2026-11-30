@@ -33,9 +33,9 @@ export default function FormRecuperar() {
     definirEnviando(true)
     try {
       const resposta = await solicitarRecuperacao(email)
-      if (!resposta.dados) return avisar.erro('Não foi possível solicitar', resposta.erro?.mensagem)
+      if (!resposta.dados) return avisar.erro('Não foi possível enviar o link', resposta.erro?.mensagem ?? 'Verifique sua conexão e tente novamente.')
       definirEnviadoPara(email)
-      avisar.sucesso('Solicitação recebida', 'Se houver uma conta para este e-mail, confira sua caixa de entrada e o spam.')
+      avisar.sucesso('Solicitação recebida.', 'Se houver uma conta com este e-mail, verifique sua caixa de entrada e a pasta de spam.')
     } finally {
       envioEmAndamento.current = false
       definirEnviando(false)
@@ -48,12 +48,12 @@ export default function FormRecuperar() {
         <span className="cabeca-auth-icone cabeca-auth-icone-sucesso">
           <IconeCheck tamanho={26} />
         </span>
-        <p className="texto-forte">Solicitação recebida</p>
+        <p className="texto-forte">Verifique seu e-mail</p>
         <p className="autoria">
-          Se existir uma conta para <strong>{enviadoPara}</strong>, você receberá um link de recuperação válido por 1 hora.
+          Se houver uma conta associada a <strong>{enviadoPara}</strong>, você receberá um link para criar uma nova senha. O link é válido por 1 hora.
         </p>
         <Link href="/login" className="botao botao-secundario botao-largo acima-2">
-          Voltar para o login
+          Voltar para Entrar
         </Link>
       </div>
     )
@@ -61,20 +61,20 @@ export default function FormRecuperar() {
 
   return (
     <form className="cartao" onSubmit={enviar} noValidate>
-      <Campo rotulo="Seu e-mail" erro={erro ?? undefined} id="recuperar-email">
+      <Campo rotulo="E-mail cadastrado" erro={erro ?? undefined} id="recuperar-email">
         <input
           id="recuperar-email"
           name="email"
           type="email"
           autoComplete="email"
-          placeholder="voce@exemplo.com"
+          placeholder="nome@exemplo.com"
           enterKeyHint="send"
           disabled={enviando}
         />
       </Campo>
 
       <button type="submit" className="botao botao-primario botao-largo" disabled={enviando}>
-        {enviando ? 'Enviando…' : 'Solicitar recuperação'}
+        {enviando ? 'Enviando…' : 'Enviar link de recuperação'}
       </button>
     </form>
   )

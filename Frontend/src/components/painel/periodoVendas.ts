@@ -9,10 +9,10 @@ export function ehDataIsoValida(texto: string): boolean {
 }
 
 export function problemaDoPeriodoPersonalizado(de: string, ate: string): ProblemaPeriodo | null {
-  if (!de) return { campo: 'de', mensagem: 'Informe a data inicial' }
-  if (!ehDataIsoValida(de)) return { campo: 'de', mensagem: 'Use uma data válida' }
-  if (!ate) return { campo: 'ate', mensagem: 'Informe a data final' }
-  if (!ehDataIsoValida(ate)) return { campo: 'ate', mensagem: 'Use uma data válida' }
-  if (de > ate) return { campo: 'ate', mensagem: 'A data final precisa ser igual ou posterior à inicial' }
+  if (!de) return { campo: 'de', mensagem: 'Informe a data inicial.' }
+  if (!ehDataIsoValida(de)) return { campo: 'de', mensagem: 'Informe uma data inicial válida.' }
+  if (!ate) return { campo: 'ate', mensagem: 'Informe a data final.' }
+  if (!ehDataIsoValida(ate)) return { campo: 'ate', mensagem: 'Informe uma data final válida.' }
+  if (de > ate) return { campo: 'ate', mensagem: 'A data final deve ser igual ou posterior à data inicial.' }
   return null
 }

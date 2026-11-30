@@ -10,7 +10,8 @@ import { itensNavegacao } from '@/components/navegacao/itensNavegacao'
 const AREAS_DO_PERFIL = ['/account', '/orders', '/favorites', '/dashboard', '/admin', '/login']
 
 function estaAtivo(caminho: string, href: string) {
-  return href === '/' ? caminho === '/' : caminho === href || caminho.startsWith(`${href}/`)
+  const destino = href.split('?')[0]
+  return destino === '/' ? caminho === '/' : caminho === destino || caminho.startsWith(`${destino}/`)
 }
 
 export default function NavegacaoInferior() {

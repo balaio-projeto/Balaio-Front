@@ -1,51 +1,23 @@
 'use client'
 
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { IconeSino } from '@/components/ui/Icones'
 import { useSessao } from '@/store/sessao'
-import {
-  listarNotificacoes, marcarNotificacaoLida, marcarTodasLidas,
-  type CaixaNotificacoes, type Notificacao,
-} from '@/services/api/notificacoes.servico'
+import { marcarNotificacaoLida, marcarTodasLidas, type Notificacao } from '@/services/api/notificacoes.servico'
 import { tempoRelativo } from '@/utils/tempoRelativo'
-
-const INTERVALO_ATUALIZACAO_MS = 60_000
+import { useNotificacoes } from './ProvedorNotificacoes'
 
 export default function SinoNotificacoes() {
   const { sessao } = useSessao()
   const router = useRouter()
-  const [caixa, definirCaixa] = useState<CaixaNotificacoes | null>(null)
+  const { caixa, falhou, atualizar, definirCaixa } = useNotificacoes()
   const [aberto, definirAberto] = useState(false)
-  const [falhou, definirFalhou] = useState(false)
   const area = useRef<HTMLDivElement>(null)
   const gatilho = useRef<HTMLButtonElement>(null)
   const idPainel = useId()
   const idTitulo = useId()
   const logado = Boolean(sessao)
-
-  const atualizar = useCallback(async () => {
-    const { dados } = await listarNotificacoes()
-    definirFalhou(!dados)
-    if (dados) definirCaixa(dados)
-  }, [])
-
-  useEffect(() => {
-    if (!logado) {
-      definirCaixa(null)
-      return
-    }
-    void atualizar()
-    const intervalo = window.setInterval(() => {
-      if (document.visibilityState === 'visible') void atualizar()
-    }, INTERVALO_ATUALIZACAO_MS)
-    const aoFocar = () => void atualizar()
-    window.addEventListener('focus', aoFocar)
-    return () => {
-      window.clearInterval(intervalo)
-      window.removeEventListener('focus', aoFocar)
-    }
-  }, [logado, atualizar])
 
   useEffect(() => {
     if (!aberto) return
@@ -111,9 +83,9 @@ export default function SinoNotificacoes() {
               </button>
             )}
           </div>
-          {!caixa && falhou && <p className="notificacoes-vazio">Não foi possível carregar as notificações.</p>}
-          {!caixa && !falhou && <p className="notificacoes-vazio">Carregando…</p>}
-          {caixa && caixa.itens.length === 0 && <p className="notificacoes-vazio">Nenhuma notificação por enquanto.</p>}
+          {!caixa && falhou && <p className="notificacoes-vazio">Não foi possível carregar as notificações. Tente novamente em alguns instantes.</p>}
+          {!caixa && !falhou && <p className="notificacoes-vazio">Carregando notificações…</p>}
+          {caixa && caixa.itens.length === 0 && <p className="notificacoes-vazio">Você não tem notificações no momento.</p>}
           {caixa && caixa.itens.length > 0 && (
             <ul className="notificacoes-lista">
               {caixa.itens.map((notificacao) => (

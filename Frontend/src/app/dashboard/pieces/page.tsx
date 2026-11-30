@@ -29,6 +29,8 @@ function resumoDasPecas(pecas: Peca[]): string {
   ].filter(Boolean).join(' · ')
 }
 
+export const metadata = { title: 'Minhas peças' }
+
 export default async function MinhasPecas() {
   const { artesao, token } = await exigirArtesao()
   const [{ dados: pecas, erro }, { dados: pedidos }] = await Promise.all([
@@ -47,7 +49,7 @@ export default async function MinhasPecas() {
 
   return (
     <>
-      <Migalhas trilha={[{ texto: 'Painel do artesão', href: '/dashboard' }, { texto: 'Minhas peças' }]} />
+      <Migalhas trilha={[{ texto: 'Painel do ateliê', href: '/dashboard' }, { texto: 'Minhas peças' }]} />
 
       <div className="catalogo-topo" style={{ marginBottom: 8 }}>
         <h1 className="titulo-pagina" style={{ margin: 0 }}>
@@ -65,7 +67,7 @@ export default async function MinhasPecas() {
         <EstadoVazio
           icone={<IconePacote tamanho={34} />}
           titulo="Sua loja ainda não tem peças"
-          descricao="Cadastre a primeira peça com fotos, técnica e território para ela aparecer na vitrine."
+          descricao="Cadastre sua primeira peça com fotos, técnica e território. Depois de publicada, ela aparece na vitrine."
           acao={<Link href="/dashboard/pieces/new" className="botao botao-primario">Cadastrar peça</Link>}
         />
       )}
@@ -127,12 +129,12 @@ export default async function MinhasPecas() {
                     <div className="peca-painel-acoes">
                       {!inativada && (
                         <>
-                          <Link href={linkEdicao} className="botao botao-secundario">Editar</Link>
+                          <Link href={linkEdicao} className="botao botao-secundario">Editar peça</Link>
                           {chave === 'publicada' && (
                             <Link href={`/pieces/${peca.slug}`} className="botao botao-fantasma">Ver na loja</Link>
                           )}
                           <Link href={`/dashboard/pieces/new?base=${encodeURIComponent(peca.slug)}`} className="botao botao-fantasma">
-                            Cadastrar semelhante
+                            Cadastrar peça semelhante
                           </Link>
                         </>
                       )}

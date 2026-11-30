@@ -1,4 +1,4 @@
-import type { FotoPeca, Peca } from '@/types/dominio'
+import type { FotoPeca, MedidasPeca, Peca } from '@/types/dominio'
 import { buscar, comToken, enviar, montarQuery } from './cliente'
 import type { RespostaApi } from './tipos'
 
@@ -42,11 +42,13 @@ export type DadosPeca = Pick<Peca, 'nome' | 'tecnica' | 'territorio' | 'categori
   situacao: NonNullable<Peca['situacao']>
   prazoProducaoDias?: number | null
   fotos: FotoParaEnviar[]
+  materiais?: string[]
+  medidas?: MedidasPeca
 }
 export type AlteracoesPeca = Partial<DadosPeca>
 
 const PRAZO_ESCRITA_DE_PECA_MS = 60_000
-const AVISO_ESCRITA_INCERTA = 'O envio demorou demais e não sabemos se a peça foi salva. Confira a lista de peças antes de tentar de novo.'
+const AVISO_ESCRITA_INCERTA = 'O envio demorou mais que o esperado, e não foi possível confirmar se a peça foi salva. Confira a lista de peças antes de tentar novamente.'
 
 async function escreverPeca(caminho: string, corpo: unknown, metodo: 'POST' | 'PATCH'): Promise<RespostaApi<Peca>> {
   const resposta = await buscar<Peca>(caminho, {

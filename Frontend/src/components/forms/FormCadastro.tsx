@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
 import { Campo } from '@/components/ui/Basicos'
+import { CampoSenha } from '@/components/ui/CampoSenha'
 import { avisar } from '@/components/feedback/Avisos'
 import { IconeAviso } from '@/components/ui/Icones'
 import type { PapelCadastro } from '@/services/api/auth.servico'
@@ -15,7 +16,7 @@ import { atualizarMeuAtelie, type PerfilArtesao } from '@/services/api/artesaos.
 
 const perfis: { chave: PapelCadastro; rotulo: string }[] = [
   { chave: 'comprador', rotulo: 'Quero comprar peças' },
-  { chave: 'artesao', rotulo: 'Quero vender o que eu faço' },
+  { chave: 'artesao', rotulo: 'Quero vender minhas peças' },
 ]
 
 type Props = {
@@ -50,7 +51,7 @@ export default function FormCadastro({ tecnicas, territorios }: Props) {
     const dados = new FormData(evento.currentTarget)
     const proximosErros: Record<string, string> = {}
 
-    const problemaNome = validarObrigatorio(String(dados.get('nome') ?? ''), 'Digite seu nome completo')
+    const problemaNome = validarObrigatorio(String(dados.get('nome') ?? ''), 'Informe seu nome completo')
     if (problemaNome) proximosErros['cadastro-nome'] = problemaNome
 
     const problemaEmail = validarEmail(String(dados.get('email') ?? ''))
@@ -64,7 +65,7 @@ export default function FormCadastro({ tecnicas, territorios }: Props) {
     const primeiro = Object.keys(proximosErros)[0]
     if (primeiro) {
       document.getElementById(primeiro)?.focus()
-      avisar.erro('Confira os campos destacados')
+      avisar.erro('Revise os campos destacados')
       return
     }
 
@@ -77,15 +78,15 @@ export default function FormCadastro({ tecnicas, territorios }: Props) {
     })
     if (!usuario) {
       definirEnviando(false)
-      definirErroEnvio(erro?.mensagem ?? 'Não foi possível criar a conta.')
-      avisar.erro('Não foi possível criar a conta', erro?.mensagem)
+      definirErroEnvio(erro?.mensagem ?? 'Não foi possível criar a conta. Tente novamente em instantes.')
+      avisar.erro('Não foi possível criar a conta', erro?.mensagem ?? 'Tente novamente em instantes.')
       return
     }
 
     const sessao = sessaoDoUsuario(usuario)
     if (!sessao) {
       definirEnviando(false)
-      definirErroEnvio('A API não retornou uma conta válida.')
+      definirErroEnvio('Sua conta foi criada, mas não foi possível entrar automaticamente. Entre com seu e-mail e sua senha.')
       return
     }
     iniciarSessao(sessao)
@@ -93,13 +94,13 @@ export default function FormCadastro({ tecnicas, territorios }: Props) {
     const origem = vendedor ? origemPreenchida(dados) : {}
     if (Object.keys(origem).length > 0) {
       const { erro: erroOrigem } = await atualizarMeuAtelie(origem)
-      if (erroOrigem) avisar.info('Território e técnica não foram salvos', 'Complete essas informações nas configurações do ateliê.')
+      if (erroOrigem) avisar.info('Não foi possível salvar o território e a técnica', 'Você pode completar essas informações nas configurações do ateliê.')
     }
     definirEnviando(false)
     const destino = destinoInicial(sessao)
     avisar.sucesso(
-      'Conta criada!',
-      vendedor ? 'Seu ateliê já pode publicar a primeira peça.' : 'Boas compras: seu catálogo está liberado.',
+      'Conta criada.',
+      vendedor ? 'Seu ateliê já pode publicar a primeira peça.' : 'Você já pode comprar peças dos ateliês do Balaio.',
     )
     roteador.push(destino)
     roteador.refresh()
@@ -115,7 +116,7 @@ export default function FormCadastro({ tecnicas, territorios }: Props) {
       )}
 
       <fieldset className="campo">
-        <legend className="campo-rotulo">Você vem para</legend>
+        <legend className="campo-rotulo">Como você quer usar o Balaio?</legend>
         <div className="lista-radios">
           {perfis.map((item) => (
             <label key={item.chave} className="opcao-radio">
@@ -132,34 +133,34 @@ export default function FormCadastro({ tecnicas, territorios }: Props) {
         </div>
       </fieldset>
 
-      <Campo rotulo="Seu nome completo" erro={erros['cadastro-nome']} id="cadastro-nome">
-        <input id="cadastro-nome" name="nome" autoComplete="name" placeholder="Como você quer ser chamado" />
+      <Campo rotulo="Nome completo" erro={erros['cadastro-nome']} id="cadastro-nome">
+        <input id="cadastro-nome" name="nome" autoComplete="name" placeholder="Ex.: Maria da Silva" />
       </Campo>
 
-      <Campo rotulo="Seu e-mail" erro={erros['cadastro-email']} id="cadastro-email">
+      <Campo rotulo="E-mail" erro={erros['cadastro-email']} id="cadastro-email">
         <input
           id="cadastro-email"
           name="email"
           type="email"
           autoComplete="email"
-          placeholder="voce@exemplo.com"
+          placeholder="nome@exemplo.com"
         />
       </Campo>
 
       <Campo
-        rotulo="Crie uma senha"
-        ajuda="No mínimo 12 caracteres."
+        rotulo="Senha"
+        ajuda="Use pelo menos 6 caracteres. Evite sequências como 123456 e palavras fáceis de adivinhar."
         erro={erros['cadastro-senha']}
         id="cadastro-senha"
       >
-        <input id="cadastro-senha" name="senha" type="password" autoComplete="new-password" />
+        <CampoSenha id="cadastro-senha" name="senha" autoComplete="new-password" />
       </Campo>
 
       {vendedor && (
         <>
           <div className="grade-dois">
             <Campo
-              rotulo="Seu território"
+              rotulo="Território"
              
               id="cadastro-territorio"
             >
@@ -169,19 +170,19 @@ export default function FormCadastro({ tecnicas, territorios }: Props) {
                 opcoes={territorios}
                 rotuloOutro="Outro território…"
                 tituloModal="Qual é o seu território?"
-                ajudaModal="Nome da cidade ou região onde fica o seu ateliê"
+                ajudaModal="Informe a cidade ou a região onde fica o seu ateliê."
                 exemploModal="Ex.: Bezerros, Agreste"
               />
             </Campo>
 
-            <Campo rotulo="Sua técnica principal" id="cadastro-tecnica">
+            <Campo rotulo="Técnica principal" id="cadastro-tecnica">
               <SeletorComOutro
                 id="cadastro-tecnica"
                 name="tecnica"
                 opcoes={tecnicas}
                 rotuloOutro="Outra técnica…"
                 tituloModal="Qual é a sua técnica?"
-                ajudaModal="Como você chama o que faz"
+                ajudaModal="Informe o nome da técnica que você utiliza."
                 exemploModal="Ex.: Trançado de palha"
               />
             </Campo>
@@ -190,7 +191,7 @@ export default function FormCadastro({ tecnicas, territorios }: Props) {
       )}
 
       <button type="submit" className="botao botao-primario botao-largo" disabled={enviando}>
-        {enviando ? 'Criando conta…' : 'Criar minha conta'}
+        {enviando ? 'Criando conta…' : 'Criar conta'}
       </button>
     </form>
   )

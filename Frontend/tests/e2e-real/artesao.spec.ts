@@ -34,7 +34,7 @@ test.describe.serial('artesão', () => {
     await page.locator('#peca-historia').fill('Jarra cadastrada pelo roteiro E2E contra a pilha real.')
     await page.locator('input[type="file"]').setInputFiles(path.resolve(__dirname, 'dados/foto-peca.png'))
     await expect(page.getByText('1 de').first()).toBeVisible()
-    await page.getByText('Tenho pronta para enviar').click()
+    await page.getByText('Pronta para envio', { exact: true }).click()
     await page.locator('#peca-preco').fill(String(precoPeca))
     await page.getByRole('button', { name: 'Publicar peça' }).click()
     await expect(page).toHaveURL(/\/dashboard\/pieces$/)
@@ -83,7 +83,7 @@ test.describe.serial('artesão', () => {
 
   test('relatório de vendas e resumo do painel vêm do commerce', async ({ page }) => {
     await page.goto('/dashboard/sales?periodo=30d')
-    await expect(page.getByRole('heading', { name: 'Vendas e faturamento' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Vendas', exact: true })).toBeVisible()
     await expect(page.getByText('Receita no período')).toBeVisible()
     await expect(page.getByText(nomePeca).first()).toBeVisible()
     const relatorio = await exigir<{ quantidadePedidos: number; ranking: unknown[] }>(artesao.requisitar('GET', '/artesao/vendas/relatorio?periodo=30d'), [200], 'relatório de vendas')
@@ -91,6 +91,6 @@ test.describe.serial('artesão', () => {
     const resumo = await exigir<Record<string, unknown>>(artesao.requisitar('GET', '/artesao/painel/resumo'), [200], 'resumo do painel')
     expect(resumo).toHaveProperty('pecasAtivas')
     await page.goto('/dashboard')
-    await expect(page.getByRole('heading', { name: 'Gerenciamento de pedidos' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Pedidos', exact: true })).toBeVisible()
   })
 })

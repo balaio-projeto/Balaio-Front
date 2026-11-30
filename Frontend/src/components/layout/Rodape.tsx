@@ -4,15 +4,17 @@ const grupos = [
   {
     titulo: 'Plataforma',
     itens: [
-      { texto: 'Explorar o catálogo', href: '/search' },
-      { texto: 'Ateliê ao vivo', href: '/videos' },
-      { texto: 'Agenda de eventos', href: '/events' },
+      { texto: 'Catálogo de peças', href: '/search' },
+      { texto: 'Vídeos', href: '/videos' },
+      { texto: 'Feiras e eventos', href: '/events' },
       { texto: 'Para cooperativas', href: '/about/cooperatives' },
     ],
   },
   {
     titulo: 'Institucional',
     itens: [
+      { texto: 'Central de ajuda', href: '/help' },
+      { texto: 'Trocas e devoluções', href: '/about/returns' },
       { texto: 'Quem somos', href: '/about/who-we-are' },
       { texto: 'Imprensa', href: '/about/press' },
       { texto: 'Termos de uso', href: '/about/terms' },

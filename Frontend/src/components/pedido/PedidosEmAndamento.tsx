@@ -15,8 +15,10 @@ import CompradorDoPedido from '@/components/pedido/CompradorDoPedido'
 import type { CompradorDoPedido as Comprador } from '@/types/dominio'
 import { codigoDoPedido, rotaPedidoDoArtesao } from '@/utils/pedido'
 import { entregaCombinada } from '@/utils/frete'
+import DetalhesDaCompra from '@/components/pedido/DetalhesDaCompra'
+import type { DetalhesCompraDoPedido } from '@/components/pedido/detalhesCompra'
 
-export type PedidoEmAndamento = {
+export type PedidoEmAndamento = DetalhesCompraDoPedido & {
   id: string
   estado: 'producao' | 'enviado'
   pecaNome?: string
@@ -44,13 +46,13 @@ export default function PedidosEmAndamento({ pedidos, erroCarregamento }: { pedi
     try {
       const resposta = await atualizarEstadoPedido(pedido.id, destino, envio)
       if (resposta.erro || resposta.dados?.estado !== destino) {
-        avisar.erro('Não foi possível atualizar o pedido', resposta.erro?.mensagem)
+        avisar.erro('Não foi possível atualizar o pedido', resposta.erro?.mensagem ?? 'Tente novamente em instantes.')
         return false
       }
       avisarPainelAtualizado()
       roteador.refresh()
-      avisar.sucesso(destino === 'enviado' ? 'Pedido marcado como enviado' : 'Pedido marcado como entregue',
-        destino === 'enviado' ? 'O comprador já vê o código de rastreio.' : 'O comprador já pode avaliar a compra.')
+      avisar.sucesso(destino === 'enviado' ? 'Pedido marcado como enviado.' : 'Pedido marcado como entregue.',
+        destino === 'enviado' ? 'O código de rastreio já está disponível para o comprador.' : 'O comprador já pode avaliar a compra.')
       return true
     } finally {
       definirProcessando(null)
@@ -108,7 +110,7 @@ export default function PedidosEmAndamento({ pedidos, erroCarregamento }: { pedi
               {pedido.estado === 'enviado' ? `Enviado${pedido.rastreio ? ` · ${pedido.rastreio}` : ''}` : 'Em produção'}
             </span>
             {pedido.emDisputa && (
-              <Link href={`/dashboard/disputes#pedido-${pedido.id}`} className="botao botao-fantasma">Ver disputa</Link>
+              <Link href={`/dashboard/disputes#pedido-${pedido.id}`} className="botao botao-fantasma">Ver mediação</Link>
             )}
             {pedido.estado === 'producao' ? (
               <button type="button" className="botao botao-primario" disabled={processando !== null} onClick={() => abrirEnvio(pedido)}>
@@ -120,6 +122,7 @@ export default function PedidosEmAndamento({ pedidos, erroCarregamento }: { pedi
               </button>
             )}
           </div>
+          <DetalhesDaCompra pedido={pedido} publico="artesao" compacto />
         </article>
       ))}
 
@@ -133,8 +136,8 @@ export default function PedidosEmAndamento({ pedidos, erroCarregamento }: { pedi
         <form onSubmit={confirmarEnvio} noValidate>
           <p className="texto-suave abaixo-4">
             {combinada
-              ? `${pedidoEnvio?.pecaNome ?? 'Pedido'}. Retirada ou entrega local: combine o encontro pela conversa do pedido.`
-              : `${pedidoEnvio?.pecaNome ?? 'Pedido'}. O comprador recebe o código de rastreio e acompanha a entrega pelo pedido.`}
+              ? `${pedidoEnvio?.pecaNome ?? 'Pedido'}. Para retirada ou entrega local, combine os detalhes pela conversa do pedido.`
+              : `${pedidoEnvio?.pecaNome ?? 'Pedido'}. O comprador recebe o código de rastreio e acompanha a entrega na página do pedido.`}
           </p>
           <Campo rotulo={combinada ? 'Código de rastreio (opcional)' : 'Código de rastreio'} erro={erroRastreio ?? undefined} id="rastreio-envio">
             <input id="rastreio-envio" value={rastreio} maxLength={40} autoComplete="off" disabled={processando !== null}

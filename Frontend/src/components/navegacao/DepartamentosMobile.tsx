@@ -11,7 +11,7 @@ export default function DepartamentosMobile() {
       <ul className="departamentos-mobile-lista">
         <li>
           <Link href="/search" className="departamentos-mobile-chip departamentos-mobile-chip-todos">
-            Tudo
+            Todas as peças
           </Link>
         </li>
         {links.map((link) => (

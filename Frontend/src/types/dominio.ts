@@ -16,6 +16,13 @@ export type FotoPeca = {
   ordem: number
 }
 
+export type MedidasPeca = {
+  alturaCm: number | null
+  larguraCm: number | null
+  profundidadeCm: number | null
+  pesoGramas: number | null
+}
+
 export type Peca = {
   situacao?: 'publicada' | 'rascunho'
   criadaEm?: string
@@ -38,6 +45,8 @@ export type Peca = {
   ordemFotos?: string[]
   avaliacao?: number
   totalAvaliacoes?: number
+  materiais?: string[]
+  medidas?: MedidasPeca | null
 }
 
 export type Artesao = {
@@ -97,6 +106,10 @@ export type Pedido = {
   historicoInferido?: boolean
   desconto?: DescontoDoPedido
   enderecoEntrega?: { cep?: string; endereco?: string; cidade?: string; estado?: string } | null
+  observacao?: string | null
+  ehPresente?: boolean
+  mensagemPresente?: string | null
+  ocultarValores?: boolean
 }
 
 export type DescontoDoPedido = {
@@ -121,6 +134,10 @@ export type PedidoPendente = {
   comprador: CompradorDoPedido
   quando: string
   valor: number
+  observacao?: string | null
+  ehPresente?: boolean
+  mensagemPresente?: string | null
+  ocultarValores?: boolean
 }
 
 export type ConversaArtesao = {
@@ -173,6 +190,7 @@ export type Mediacao = {
   emAnalise?: boolean
   estado?: 'aberta' | 'emAnalise' | 'decisao_pendente' | 'decidida' | 'falha_entrega' | 'cancelada'
   decisao?: 'cancelar_reembolsar' | 'negar' | 'manter_conversa' | null
+  motivoDecisao?: string | null
   canceladaEm?: string | null
   id: string
   pedido: string
@@ -312,4 +330,5 @@ export type ModalidadeFrete = 'transportadora' | 'retirada' | 'entrega_local'
 export type OpcaoFrete = {
   id: string; nome: string; prazo: string; valor: number; provedor?: string; transportadora?: string | null
   modalidade?: ModalidadeFrete; detalhe?: string | null
+  prazoDiasMinimo?: number | null; prazoDiasMaximo?: number | null
 }

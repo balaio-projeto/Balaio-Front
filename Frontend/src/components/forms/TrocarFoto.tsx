@@ -35,13 +35,13 @@ export default function TrocarFoto({ imagemInicial, rotulo, nome, desabilitado, 
     definirErro(problema)
     if (entrada.current) entrada.current.value = ''
     if (problema) {
-      avisar.erro('Foto recusada', problema)
+      avisar.erro('Não foi possível usar esta foto', problema)
       return
     }
     await executar(async () => {
       if (aoEnviar) return aoEnviar(arquivo)
       definirPrevia(await lerComoDataUrl(arquivo))
-      avisar.info('Foto escolhida', nome ? 'Ela é salva junto com o formulário.' : undefined)
+      avisar.info('Foto selecionada.', nome ? 'Ela será salva junto com o formulário.' : undefined)
       return null
     })
   }
@@ -54,7 +54,7 @@ export default function TrocarFoto({ imagemInicial, rotulo, nome, desabilitado, 
     try {
       const problema = await operacao()
       definirErro(problema)
-      if (problema) avisar.erro('Foto não atualizada', problema)
+      if (problema) avisar.erro('Não foi possível atualizar a foto', problema)
     } catch {
       definirErro('Não foi possível atualizar a foto. Tente novamente.')
     } finally {

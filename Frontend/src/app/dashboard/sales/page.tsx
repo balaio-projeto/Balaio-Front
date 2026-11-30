@@ -15,6 +15,8 @@ import Preco from '@/components/ui/Preco'
 
 export const dynamic = 'force-dynamic'
 
+export const metadata = { title: 'Vendas' }
+
 const PERIODOS: { valor: PeriodoVendas; rotulo: string }[] = [
   { valor: '7d', rotulo: 'Últimos 7 dias' },
   { valor: '30d', rotulo: 'Últimos 30 dias' },
@@ -62,9 +64,9 @@ export default async function Vendas({ searchParams }: Props) {
 
   return (
     <>
-      <Migalhas trilha={[{ texto: 'Painel do artesão', href: '/dashboard' }, { texto: 'Vendas & faturamento' }]} />
-      <h1 className="titulo-pagina">Vendas e faturamento</h1>
-      <p className="subtitulo-pagina">Totais com base nos pedidos pagos das suas peças. Cancelados, recusados, reembolsados e pedidos aguardando pagamento ficam de fora.</p>
+      <Migalhas trilha={[{ texto: 'Painel do ateliê', href: '/dashboard' }, { texto: 'Vendas' }]} />
+      <h1 className="titulo-pagina">Vendas</h1>
+      <p className="subtitulo-pagina">Os valores consideram apenas pedidos pagos. Pedidos cancelados, recusados, reembolsados ou aguardando pagamento não entram no cálculo.</p>
 
       <nav className="linha-flex abaixo-4" aria-label="Período do relatório">
         {PERIODOS.map((opcao) => (
@@ -91,15 +93,15 @@ export default async function Vendas({ searchParams }: Props) {
           descricao="Ajuste as datas do período personalizado ou use um dos períodos prontos."
         />
       ) : erro || !relatorio ? (
-        <EstadoErro mensagem={erro?.mensagem ?? 'Não foi possível carregar o relatório de vendas.'} />
+        <EstadoErro mensagem={erro?.mensagem ?? 'Não foi possível carregar o relatório de vendas. Recarregue a página para tentar novamente.'} />
       ) : (
         <>
           <p className="texto-suave abaixo-4">
             De {dataCurta(relatorio.periodo.de)} a {dataCurta(relatorio.periodo.ate)} (horário de Recife).
           </p>
           <div className="metricas">
-            <div className="metrica metrica-azul"><p className="metrica-rotulo">Receita no período</p><p className="metrica-valor">{emReais(relatorio.receita)}</p><p className="metrica-nota">Sem frete ({emReais(relatorio.frete)} pagos à parte)</p></div>
-            <div className="metrica metrica-verde"><p className="metrica-rotulo">Ticket médio</p><p className="metrica-valor">{emReais(relatorio.ticketMedio)}</p><p className="metrica-nota">{relatorio.quantidadePedidos} {relatorio.quantidadePedidos === 1 ? 'pedido' : 'pedidos'}</p></div>
+            <div className="metrica metrica-azul"><p className="metrica-rotulo">Receita no período</p><p className="metrica-valor">{emReais(relatorio.receita)}</p><p className="metrica-nota">Não inclui o frete ({emReais(relatorio.frete)} no período)</p></div>
+            <div className="metrica metrica-verde"><p className="metrica-rotulo">Valor médio por pedido</p><p className="metrica-valor">{emReais(relatorio.ticketMedio)}</p><p className="metrica-nota">{relatorio.quantidadePedidos} {relatorio.quantidadePedidos === 1 ? 'pedido' : 'pedidos'}</p></div>
             <div className="metrica metrica-amarela"><p className="metrica-rotulo">Peças vendidas</p><p className="metrica-valor">{relatorio.unidadesVendidas}</p></div>
           </div>
           <section className="secao">
@@ -110,13 +112,13 @@ export default async function Vendas({ searchParams }: Props) {
               <EstadoVazio
                 icone={<IconeGrafico tamanho={34} />}
                 titulo="Nenhuma venda neste período"
-                descricao="Escolha um período maior ou aguarde novas vendas confirmadas."
+                descricao="As vendas pagas aparecem aqui. Escolha um período maior para ver vendas anteriores."
               />
             )}
           </section>
           {relatorio.ranking.length > 0 && (
             <section className="secao">
-              <h2 className="secao-titulo">Suas peças que mais vendem</h2>
+              <h2 className="secao-titulo">Peças mais vendidas</h2>
               {relatorio.ranking.map((item) => (
                 <article className="linha-pedido" key={item.slug}>
                   <div className="dado"><span className="dado-rotulo">Peça</span><span className="dado-valor">{nomes.get(item.slug) ?? item.slug.replace(/-/g, ' ')}</span></div>

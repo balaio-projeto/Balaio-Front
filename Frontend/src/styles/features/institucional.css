@@ -41,76 +41,15 @@
   @apply font-mono text-mini text-tinta-suave [overflow-wrap:anywhere];
 }
 
-.tela-404 {
-  @apply grid place-items-center min-h-[60dvh];
-}
-
-.bloco-404 {
-  @apply w-full max-w-[640px] grid gap-4 justify-items-center text-center bg-superficie border border-linha rounded-media shadow-(--sombra) py-8 px-6;
-}
-
-.bloco-404 .subtitulo-pagina {
-  @apply mx-auto;
-}
-
-.bloco-404-arte {
-  display: flex;
-  justify-content: center;
-}
-
-.bloco-404-acoes {
-  @apply justify-center;
-}
-
-.pedestal {
-  width: 100%;
-  max-width: 240px;
-  height: auto;
-}
-
-.numero-404 {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.numero-404 span {
-  font-size: 46px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
-
-.numero-404 span:nth-child(1) {
-  color: var(--destaque);
-}
-
-.numero-404 span:nth-child(2) {
-  color: var(--amarelo);
-}
-
-.numero-404 span:nth-child(3) {
-  color: var(--verde-tinta);
-}
-
 @media (min-width: 700px) {
   .grade-telas {
     grid-template-columns: repeat(2, 1fr);
-  }
-
-  .numero-404 span {
-    font-size: 60px;
   }
 }
 
 @media (min-width: 1000px) {
   .grade-telas {
     grid-template-columns: repeat(3, 1fr);
-  }
-
-  .bloco-404 {
-    padding: 48px;
   }
 }
 

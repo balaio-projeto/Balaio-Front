@@ -7,8 +7,7 @@ export type MesFaturamento = { mes: string; valor: number }
 
 function valorCompacto(valor: number) {
   if (valor < 1000) return String(Math.round(valor))
-  const milhares = valor / 1000
-  return `${Number.isInteger(milhares) ? milhares : milhares.toFixed(1)}k`
+  return `${(valor / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil`
 }
 
 function Dica({ active, payload, label }: { active?: boolean; payload?: { value: number }[]; label?: string }) {
@@ -40,7 +39,7 @@ export default function GraficoFaturamento({ meses }: { meses: MesFaturamento[] 
             tickFormatter={valorCompacto}
             tickLine={false}
             axisLine={false}
-            width={44}
+            width={56}
             tick={{ fill: 'var(--tinta-suave)', fontSize: 12 }}
           />
           <Tooltip content={<Dica />} cursor={{ fill: 'var(--barro)', fillOpacity: 0.12 }} />
@@ -62,7 +61,7 @@ export default function GraficoFaturamento({ meses }: { meses: MesFaturamento[] 
       </ResponsiveContainer>
 
       <table className="grafico-tabela so-leitor">
-        <caption>Faturamento por mês</caption>
+        <caption>Receita do período</caption>
         <tbody>
           {meses.map((m) => (
             <tr key={m.mes}>

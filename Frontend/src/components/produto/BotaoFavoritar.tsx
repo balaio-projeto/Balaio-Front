@@ -13,12 +13,12 @@ export default function BotaoFavoritar({ slug, nome, variante = 'flutuante' }: P
   const salvo = ehFavorito(slug)
 
   function clicar() {
-    if (erro) { avisar.erro('Não foi possível carregar os favoritos', erro); return }
+    if (erro) { avisar.erro('Não foi possível acessar seus favoritos', 'Atualize a página e tente novamente.'); return }
     const guardou = alternar(slug)
     if (guardou) {
-      avisar.comAcao('Peça guardada em Peças salvas', 'Ver salvas', () => roteador.push('/favorites'))
+      avisar.comAcao('Peça salva nos favoritos.', 'Ver favoritos', () => roteador.push('/favorites'))
     } else {
-      avisar.info('Peça removida das salvas')
+      avisar.info('Peça removida dos favoritos.')
     }
   }
 
@@ -29,10 +29,10 @@ export default function BotaoFavoritar({ slug, nome, variante = 'flutuante' }: P
       onClick={clicar}
       disabled={!pronto}
       aria-pressed={salvo}
-      aria-label={salvo ? `Remover ${nome} das peças salvas` : `Guardar ${nome} nas peças salvas`}
+      aria-label={salvo ? `Remover ${nome} dos favoritos` : `Salvar ${nome} nos favoritos`}
     >
       <IconeCoracao preenchido={salvo} tamanho={20} />
-      {variante === 'rotulado' && (salvo ? 'Salva' : 'Salvar')}
+      {variante === 'rotulado' && (salvo ? 'Remover dos favoritos' : 'Salvar nos favoritos')}
     </button>
   )
 }

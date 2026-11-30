@@ -10,7 +10,7 @@ export default async function ResumoItensPedido({ pedido }: { pedido: Pedido }) 
   return <>
     {detalhados.map(({ slug, quantidade, preco, peca }) => <div className="item-sacola" key={slug}>
       <div className="item-sacola-figura"><Foto nome={peca?.nome ?? slug} imagem={peca?.imagem} decorativa /></div>
-      <div>{peca?.inativadoEm ? <span className="texto-forte">{peca.nome}</span> : <Link className="texto-forte" href={`/pieces/${slug}`}>{peca?.nome ?? slug}</Link>}<p className="autoria">Quantidade: {quantidade}{preco !== undefined ? ` · ${emReais(preco)} por unidade na compra` : ''}</p></div>
+      <div>{peca?.inativadoEm ? <span className="texto-forte">{peca.nome}</span> : <Link className="texto-forte" href={`/pieces/${slug}`}>{peca?.nome ?? slug}</Link>}<p className="autoria">Quantidade: {quantidade}{preco !== undefined ? ` · ${emReais(preco)} por unidade` : ''}</p></div>
     </div>)}
     {pedido.desconto && pedido.desconto.total > 0 && <>
       <p className="resumo"><span>Valor sem desconto</span><span>{emReais(pedido.desconto.valorSemDesconto)}</span></p>
@@ -23,7 +23,7 @@ export default async function ResumoItensPedido({ pedido }: { pedido: Pedido }) 
         <strong>−{emReais(pedido.desconto.frete)}</strong>
       </p>}
     </>}
-    <p className="resumo resumo-total"><span>Total do pedido, com frete</span><strong>{emReais(pedido.total)}</strong></p>
+    <p className="resumo resumo-total"><span>Total do pedido (com frete)</span><strong>{emReais(pedido.total)}</strong></p>
     {pedido.simulado && <p className="campo-ajuda">Compra de demonstração. Nenhuma cobrança foi realizada.</p>}
   </>
 }

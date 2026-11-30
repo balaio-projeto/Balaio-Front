@@ -20,7 +20,7 @@ type ContextoSacola = {
 }
 
 export const LIMITE_PECAS_DISTINTAS = 20
-export const MENSAGEM_LIMITE_PECAS = 'A sacola aceita até 20 peças diferentes.'
+export const MENSAGEM_LIMITE_PECAS = 'A sacola aceita até 20 peças diferentes. Finalize uma compra ou remova uma peça para adicionar outra.'
 
 const Contexto = createContext<ContextoSacola | null>(null)
 const CHAVE_VISITANTE = 'balaio:sacola:visitante:v1'
@@ -81,7 +81,7 @@ export async function mesclar(remotos: ItemSacola[], locais: ItemSacola[]): Prom
   if (unidos.length > LIMITE_PECAS_DISTINTAS) throw new Error(MENSAGEM_LIMITE_PECAS)
   const disponibilidade = await Promise.all(unidos.map(async (item) => {
     const resposta = await obterPeca(item.slug)
-    if (resposta.erro || !resposta.dados) throw new Error(resposta.erro?.mensagem ?? 'Peça indisponível.')
+    if (resposta.erro || !resposta.dados) throw new Error(resposta.erro?.mensagem ?? 'Uma peça da sacola não está mais disponível.')
     return resposta.dados.disponibilidade
   }))
   return unidos.map((item, indice) => ({
@@ -126,7 +126,7 @@ export function SacolaProvider({ children, memoriaVisitanteRef }: {
       const resposta = await obterSacola()
       if (!ativo) return
       if (resposta.erro || !resposta.dados) {
-        definirErro(resposta.erro?.mensagem ?? 'Não foi possível carregar a sacola.')
+        definirErro(resposta.erro?.mensagem ?? 'Não foi possível carregar sua sacola. Verifique sua conexão e tente novamente.')
         definirConflito(false)
         definirPronto(true)
         return
@@ -144,7 +144,7 @@ export function SacolaProvider({ children, memoriaVisitanteRef }: {
           const unidos = await mesclar(remotos, locais)
           const salva = await salvarSacola(unidos)
           if (!ativo) return
-          if (salva.erro || !salva.dados) throw new Error(salva.erro?.mensagem ?? 'Não foi possível mesclar a sacola.')
+          if (salva.erro || !salva.dados) throw new Error(salva.erro?.mensagem ?? 'Não foi possível unir as peças desta sessão à sacola da sua conta.')
           if (leituraLocal.itens !== null && !gravarChaveLocal(CHAVE_VISITANTE, null))
             definirAviso(AVISO_ARMAZENAMENTO)
           memoriaVisitanteRef.current = []
@@ -155,7 +155,7 @@ export function SacolaProvider({ children, memoriaVisitanteRef }: {
         } catch (falha) {
           if (!ativo) return
           definirBase(validar([...remotos, ...locais]))
-          definirErro(falha instanceof Error ? falha.message : 'Não foi possível mesclar a sacola.')
+          definirErro(falha instanceof Error ? falha.message : 'Não foi possível unir as peças desta sessão à sacola da sua conta.')
           definirConflito(true)
           definirPronto(true)
           return
@@ -218,12 +218,12 @@ export function SacolaProvider({ children, memoriaVisitanteRef }: {
   }
   function limpar() { atualizar(() => []) }
   async function removerConfirmado(slugs: readonly string[]): Promise<ResultadoConfirmado> {
-    if (!pronto || erro) return { ok: false, mensagem: erro ?? 'A sacola ainda não está pronta.' }
+    if (!pronto || erro) return { ok: false, mensagem: erro ?? 'A sacola ainda está carregando. Aguarde um instante e tente novamente.' }
     if (!sessao) {
       const restantes = semItens(atual.current, slugs)
       if (!gravarChaveLocal(CHAVE_VISITANTE, JSON.stringify(restantes))) {
         definirAviso(AVISO_ARMAZENAMENTO)
-        return { ok: false, mensagem: 'Não foi possível confirmar a retirada das peças pagas neste dispositivo.' }
+        return { ok: false, mensagem: 'Não foi possível retirar as peças pagas da sacola neste aparelho.' }
       }
       atual.current = restantes
       memoriaVisitanteRef.current = restantes
@@ -239,7 +239,7 @@ export function SacolaProvider({ children, memoriaVisitanteRef }: {
       if (indisponiveis.length) resposta = await substituirConfirmado(semItens(remoto, [...slugs, ...indisponiveis]))
     }
     if (resposta.erro || resposta.dados === null)
-      return { ok: false, mensagem: resposta.erro?.mensagem ?? 'Não foi possível retirar as peças pagas da sacola da conta.' }
+      return { ok: false, mensagem: resposta.erro?.mensagem ?? 'Não foi possível retirar as peças pagas da sacola. Tente novamente.' }
     atual.current = resposta.dados
     definirBase(resposta.dados)
     return { ok: true }
@@ -288,7 +288,7 @@ export function useRevalidacaoSacola(itens: ItemSacola[], habilitada: boolean, r
         .sort((a, b) => a.slug.localeCompare(b.slug))) : ''
     if (resposta.erro || !resposta.dados || assinaturaRemota !== assinatura) {
       definirEstado((atual) => ({ ...atual, assinatura, consultando: false,
-        erro: resposta.erro?.mensagem ?? 'A sacola mudou durante a consulta. Tente novamente.' }))
+        erro: resposta.erro?.mensagem ?? 'A sacola foi alterada durante a verificação. Tente novamente.' }))
       return null
     }
     definirEstado({ assinatura, dados: resposta.dados, erro: null, consultando: false })

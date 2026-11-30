@@ -80,7 +80,7 @@ export default function FiltrosListagem({ filtros, total, referencias = referenc
           </h2>
           {ativos > 0 && (
             <Link href={hrefListagem({ q: filtros.q, ordenar: filtros.ordenar })} className="botao-texto" scroll={false}>
-              Limpar ({ativos})
+              Limpar filtros ({ativos})
             </Link>
           )}
         </div>
@@ -93,7 +93,7 @@ export default function FiltrosListagem({ filtros, total, referencias = referenc
             scroll={false}
           >
             {filtros.desconto && <IconeCheck tamanho={12} />}
-            Só peças com desconto
+            Somente peças com desconto
           </Link>
         </div>
 
@@ -137,11 +137,11 @@ export default function FiltrosListagem({ filtros, total, referencias = referenc
             </label>
             <div className="faixa-preco-acoes">
               <button type="submit" className="botao botao-secundario">
-                Aplicar faixa
+                Aplicar preço
               </button>
               {temFaixaDePreco && (
                 <Link href={hrefSem(filtros, 'preco')} className="botao-texto" scroll={false}>
-                  Remover
+                  Remover preço
                 </Link>
               )}
             </div>

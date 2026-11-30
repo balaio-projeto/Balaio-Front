@@ -16,3 +16,15 @@
 .so-leitor {
   @apply sr-only;
 }
+
+@media (max-width: 699.98px) {
+  #vlibras-access-wrapper {
+    position: fixed;
+    top: calc(100dvh - 50vh - var(--nav-inferior-espaco) - var(--barra-fixa-espaco) - 32px);
+    right: 0;
+    width: 0;
+    height: 0;
+    transform: translateZ(0);
+    z-index: 46;
+  }
+}

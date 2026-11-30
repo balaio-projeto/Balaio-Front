@@ -38,7 +38,7 @@ test('cadastro real, cookie HttpOnly, reload e logout sem JWT em storage', async
   await page.locator('#cadastro-nome').fill('Cadastro Browser')
   await page.locator('#cadastro-email').fill(`browser-${Date.now()}@auth.test`)
   await page.locator('#cadastro-senha').fill(senha)
-  await page.getByRole('button', { name: 'Criar minha conta' }).click()
+  await page.getByRole('button', { name: 'Criar conta' }).click()
   await expect(page).toHaveURL(/\/account$/)
   const cookies = await context.cookies('http://127.0.0.1:14321/api/v1/usuario')
   const jwt = cookies.find((cookie) => cookie.name === 'balaio_sessao')!
@@ -107,7 +107,7 @@ for (const papel of ['comprador', 'artesao', 'admin']) {
   test(`${papel} real vê itens básicos da conta sem seletor, avisos ou painéis por papel`, async ({ page, request }) => {
     await login(page, papel)
     await expect(page.locator('.conta-capa')).toContainText(`${papel}@auth.test`)
-    await expect(page.locator('.conta-hub').getByRole('link', { name: 'Peças salvas' })).toBeVisible()
+    await expect(page.locator('.conta-hub').getByRole('link', { name: 'Favoritos' })).toBeVisible()
     for (const nome of ['Meus pedidos', 'Meus dados', 'Endereços de entrega', 'Alterar senha']) {
       await expect(page.locator('.conta-hub').getByRole('link', { name: nome, exact: nome !== 'Meus pedidos' })).toBeVisible()
     }

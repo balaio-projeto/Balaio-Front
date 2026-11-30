@@ -17,7 +17,7 @@ import { validarObrigatorio } from '@/utils/validacao'
 import { useSessao } from '@/store/sessao'
 
 const rotulosPerfil: Record<keyof PerfilArtesao, string> = {
-  imagem: 'Foto',
+  imagem: 'Foto de perfil',
   atelie: 'Nome do ateliê',
   nome: 'Nome de artesão',
   historia: 'História',
@@ -98,9 +98,9 @@ export default function FormPerfilAtelie({ artesao, tecnicas, territorios }: Pro
     const texto = (campo: string) => String(dados.get(campo) ?? '').trim()
     const proximosErros: Record<string, string> = {}
 
-    const problemaAtelie = validarObrigatorio(texto('atelie'), 'Dê um nome ao seu ateliê')
+    const problemaAtelie = validarObrigatorio(texto('atelie'), 'Informe o nome do seu ateliê.')
     if (problemaAtelie) proximosErros['cfg-atelie'] = problemaAtelie
-    const problemaNome = validarObrigatorio(texto('nome'), 'Digite como você assina as peças')
+    const problemaNome = validarObrigatorio(texto('nome'), 'Informe o nome com que você assina suas peças.')
     if (problemaNome) proximosErros['cfg-nome'] = problemaNome
     for (const [campo, limite] of Object.entries(LIMITES_PERFIL) as [CampoTextoPerfil, number][]) {
       const idCampo = ID_DO_CAMPO[campo]
@@ -115,7 +115,7 @@ export default function FormPerfilAtelie({ artesao, tecnicas, territorios }: Pro
     const primeiro = Object.keys(proximosErros)[0]
     if (primeiro) {
       document.getElementById(primeiro)?.focus()
-      avisar.erro('Confira os campos destacados')
+      avisar.erro('Revise os campos destacados')
       return
     }
 
@@ -145,26 +145,26 @@ export default function FormPerfilAtelie({ artesao, tecnicas, territorios }: Pro
       definirErros(porCampo)
       definirErroEnvio(gerais.length > 0
         ? gerais.join(' ')
-        : primeiroCampo ? 'Confira os campos destacados.' : erro?.mensagem ?? 'Não foi possível salvar agora.')
+        : primeiroCampo ? 'Revise os campos destacados.' : erro?.mensagem ?? 'Não foi possível salvar as alterações. Tente novamente.')
       if (primeiroCampo) document.getElementById(primeiroCampo)?.focus()
-      avisar.erro('Perfil não salvo', 'O que você digitou continua no formulário.')
+      avisar.erro('Alterações não salvas', 'Os dados preenchidos continuam no formulário.')
       return
     }
 
     definirSalvo(perfilDe(atualizado))
     definirConfirmacao({ tipo: 'salvo', horario: horarioAgora(), campos: listarRotulos(alteracoes, rotulosPerfil) })
     if (sessao) avisarArtesaoAtualizado(atualizado, sessao.id)
-    avisar.sucesso('Perfil do ateliê salvo', 'Quem visitar sua loja já vê a nova versão.')
+    avisar.sucesso('Perfil do ateliê atualizado', 'As alterações já aparecem na sua loja.')
     roteador.refresh()
   }
 
   async function atualizarFoto(arquivo?: File): Promise<string | null> {
-    if (emVoo.current) return 'Aguarde a operação em andamento.'
+    if (emVoo.current) return 'Aguarde a conclusão da alteração em andamento.'
     emVoo.current = true
     definirAtualizandoFoto(true)
     try {
       const { dados: atualizado, erro } = await (arquivo ? enviarImagemPerfil(arquivo) : removerImagemPerfil())
-      if (!atualizado) return erro?.mensagem ?? 'Não foi possível atualizar a foto.'
+      if (!atualizado) return erro?.mensagem ?? 'Não foi possível atualizar a foto. Tente novamente.'
       // Preserva os campos de texto ainda não salvos; atualiza somente a foto confirmada.
       definirSalvo((anterior) => ({ ...anterior, imagem: atualizado.imagem }))
       if (sessao) avisarArtesaoAtualizado(atualizado, sessao.id)
@@ -179,7 +179,7 @@ export default function FormPerfilAtelie({ artesao, tecnicas, territorios }: Pro
 
   return (
     <form className="cartao abaixo-5" onSubmit={salvar} noValidate>
-      <h2 className="secao-titulo">Identidade do ateliê</h2>
+      <h2 className="secao-titulo">Perfil do ateliê</h2>
 
       <ConfirmacaoSalvo estado={confirmacao} />
 
@@ -190,7 +190,7 @@ export default function FormPerfilAtelie({ artesao, tecnicas, territorios }: Pro
         </p>
       )}
 
-      <TrocarFoto imagemInicial={salvo.imagem} rotulo="Foto do ateliê" desabilitado={salvando}
+      <TrocarFoto imagemInicial={salvo.imagem} rotulo="Foto de perfil" desabilitado={salvando}
         aoEnviar={(arquivo) => atualizarFoto(arquivo)} aoRemover={() => atualizarFoto()} />
 
       <Campo rotulo="Nome do ateliê" erro={erros['cfg-atelie']} id="cfg-atelie">
@@ -237,7 +237,7 @@ export default function FormPerfilAtelie({ artesao, tecnicas, territorios }: Pro
             valorInicial={artesao.tecnica}
             rotuloOutro="Outra técnica…"
             tituloModal="Qual é a sua técnica?"
-            ajudaModal="Como você chama o que faz"
+            ajudaModal="Nome da técnica que você usa nas suas peças"
             exemploModal="Ex.: Trançado de palha"
           />
         </Campo>
@@ -245,7 +245,7 @@ export default function FormPerfilAtelie({ artesao, tecnicas, territorios }: Pro
 
       <div className="acoes-linha">
         <button type="submit" className="botao botao-primario" disabled={salvando || atualizandoFoto}>
-          {salvando ? 'Salvando…' : 'Salvar identidade'}
+          {salvando ? 'Salvando…' : 'Salvar perfil'}
         </button>
         <Link href={`/artisans/${artesao.slug}`} className="botao botao-fantasma">
           Ver minha loja

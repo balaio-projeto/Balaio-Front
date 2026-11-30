@@ -7,7 +7,6 @@ import Prateleira from '@/components/ui/Prateleira'
 import { IconeJoia, IconeOferta, IconeRelogio, IconeSetaDireita } from '@/components/ui/Icones'
 import Atalho from '@/components/vitrine/Atalho'
 import CartaoArtesao from '@/components/vitrine/CartaoArtesao'
-import ContagemOfertas from '@/components/vitrine/ContagemOfertas'
 import CartaoEventoMini from '@/components/vitrine/CartaoEventoMini'
 import MapaEventosVitrine from '@/components/vitrine/MapaEventosVitrine'
 import { montarDestaques, montarVitrine } from '@/components/vitrine/montarVitrine'
@@ -60,6 +59,7 @@ export default async function Home() {
   const totalPorArtesao = (slug: string) => pecas.filter((peca) => peca.artesao === slug).length
   const artesaos = (artesaosResposta.dados ?? []).filter((artesao) => totalPorArtesao(artesao.slug) > 0)
   const vitrine = montarVitrine(pecas)
+  const temAvaliacoes = vitrine.maisAvaliadas.some((peca) => (peca.totalAvaliacoes ?? 0) > 0 || (peca.avaliacao ?? 0) > 0)
   const eventos = eventosResposta.dados ?? []
   const listaVideos = videosResposta.dados ?? []
   const capasDosVideos = listaVideos.flatMap((video) => imagemReal(video.capa) ?? [])
@@ -86,10 +86,9 @@ export default async function Home() {
       {vitrine.ofertas.length > 0 && (
         <div className="faixa-secao">
           <Prateleira
-            titulo="Ofertas do ateliê"
+            titulo="Ofertas"
             subtitulo="Descontos definidos pelos próprios artesãos"
-            extra={<ContagemOfertas />}
-            verTodos={{ href: hrefListagem({ desconto: true }), texto: 'Ver todas' }}
+            verTodos={{ href: hrefListagem({ desconto: true }), texto: 'Ver todas as ofertas' }}
           >
             {vitrine.ofertas.map((peca) => (
               <CartaoPeca key={peca.slug} peca={peca} />
@@ -100,8 +99,12 @@ export default async function Home() {
 
       <div className="faixa-secao">
         <Prateleira
-          titulo="Mais bem avaliadas"
-          verTodos={{ href: hrefListagem({ ordenar: 'avaliacao' }) }}
+          titulo={temAvaliacoes ? 'Mais bem avaliadas' : 'Peças do catálogo'}
+          subtitulo={temAvaliacoes ? 'Peças com as melhores notas dos compradores' : undefined}
+          verTodos={{
+            href: temAvaliacoes ? hrefListagem({ ordenar: 'avaliacao' }) : hrefListagem({}),
+            texto: 'Ver todas as peças',
+          }}
         >
           {vitrine.maisAvaliadas.map((peca) => (
             <CartaoPeca key={peca.slug} peca={peca} />
@@ -127,9 +130,9 @@ export default async function Home() {
           <div className="prateleira-topo">
             <div className="prateleira-titulos">
               <h2 className="prateleira-titulo" id="eventos-vitrine-titulo">
-                Eventos e feiras
+                Feiras e eventos
               </h2>
-              <p className="prateleira-subtitulo">Encontre os artesãos pessoalmente, perto de você</p>
+              <p className="prateleira-subtitulo">Conheça os artesãos pessoalmente em feiras perto de você</p>
             </div>
             <Link href="/events" className="prateleira-ver-todos">
               Ver agenda completa

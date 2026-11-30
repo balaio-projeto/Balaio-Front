@@ -1,0 +1,119 @@
+.detalhes-compra {
+  @apply grid gap-3 p-4 rounded-caixa bg-barro-fundo border border-linha border-l-4 border-l-barro;
+}
+
+.detalhes-compra-titulo {
+  @apply font-corpo text-medio font-bold text-barro-tinta tracking-normal;
+}
+
+.detalhes-compra-bloco {
+  @apply grid gap-1.5;
+}
+
+.detalhes-compra-alerta {
+  @apply font-semibold text-vermelho-tinta;
+}
+
+.detalhes-compra-texto {
+  @apply m-0 text-tinta whitespace-pre-line [overflow-wrap:anywhere];
+}
+
+blockquote.detalhes-compra-texto {
+  @apply pl-3 border-l-2 border-l-barro italic;
+}
+
+.detalhes-compra-linha {
+  @apply grid gap-1.5 pt-3 border-t border-linha;
+  grid-column: 1 / -1;
+}
+
+.detalhes-compra-selos {
+  @apply flex flex-wrap gap-2;
+}
+
+.detalhes-compra-resumo {
+  @apply text-pequeno text-tinta line-clamp-2 whitespace-pre-line [overflow-wrap:anywhere];
+}
+
+.contador-caracteres {
+  @apply -mt-2 mb-2 text-mini text-tinta-suave text-right;
+}
+
+.ajuda-contato {
+  @apply flex flex-wrap gap-3 mt-3;
+}
+
+.faq {
+  @apply list-none m-0 p-0 grid gap-2;
+}
+
+.faq-item {
+  @apply bg-superficie border border-linha rounded-media shadow-(--sombra) overflow-hidden;
+}
+
+.faq-pergunta {
+  @apply flex items-center justify-between gap-3 min-h-12 py-3 px-4 cursor-pointer list-none font-semibold text-tinta;
+}
+
+.faq-pergunta::-webkit-details-marker {
+  display: none;
+}
+
+.faq-pergunta:hover {
+  @apply bg-fundo;
+}
+
+.faq-pergunta:focus-visible {
+  outline: 3px solid var(--destaque);
+  outline-offset: -3px;
+}
+
+.faq-item[open] > .faq-pergunta {
+  @apply border-b border-linha;
+}
+
+.faq-item[open] > .faq-pergunta .seta-grupo {
+  @apply rotate-180;
+}
+
+.faq-resposta {
+  @apply py-3 px-4 text-tinta-suave;
+}
+
+.faq-resposta p,
+.faq-resposta ol,
+.faq-resposta ul {
+  @apply mb-2 max-w-[74ch];
+}
+
+.faq-resposta ol,
+.faq-resposta ul {
+  @apply pl-5;
+}
+
+.faq-resposta ol {
+  list-style: decimal;
+}
+
+.faq-resposta ul {
+  list-style: disc;
+}
+
+.faq-resposta > :last-child {
+  @apply mb-0;
+}
+
+.texto-longo .lista-politica {
+  @apply pl-5 mb-3 max-w-[74ch] text-tinta-suave;
+  list-style: disc;
+}
+
+.texto-longo .lista-politica li {
+  @apply mb-1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-item .seta-grupo {
+    transition: none;
+  }
+}

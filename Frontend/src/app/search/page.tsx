@@ -1,4 +1,8 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
+import { Suspense } from 'react'
+import BuscaCabecalho from '@/components/layout/BuscaCabecalho'
+import { carregarSugestoesDeBusca } from '@/components/layout/sugestoesBusca'
 import Pagina from '@/components/layout/Pagina'
 import CartaoPeca from '@/components/produto/CartaoPeca'
 import ChipsFiltrosAtivos from '@/components/produto/ChipsFiltrosAtivos'
@@ -28,15 +32,26 @@ import { casaComBusca, estadoDaBusca } from '@/utils/busca'
 
 const POR_PAGINA = 12
 const LIMITE_ATELIES = 8
+const TITULO_CATALOGO = 'Todas as peças'
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
 function tituloDaListagem(filtros: Filtros): string {
-  if (filtros.q) return `Resultados para "${filtros.q}"`
+  if (filtros.q) return `Resultados para “${filtros.q}”`
   if (filtros.tipo) return filtros.tipo
-  if (filtros.desconto) return 'Ofertas do ateliê'
+  if (filtros.desconto) return 'Ofertas'
   if (filtros.disponibilidade) return rotuloDisponibilidade[filtros.disponibilidade]
-  return filtros.tecnica ?? filtros.categoria ?? filtros.territorio ?? rotuloFaixaDePreco(filtros) ?? 'Todo o catálogo'
+  return filtros.tecnica ?? filtros.categoria ?? filtros.territorio ?? rotuloFaixaDePreco(filtros) ?? TITULO_CATALOGO
+}
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const [parametros, respostaReferencias] = await Promise.all([searchParams, obterReferencias()])
+  const filtros = lerFiltros(parametros, referenciasParaFiltros(respostaReferencias))
+  const titulo = tituloDaListagem(filtros)
+  return {
+    title: titulo === TITULO_CATALOGO ? 'Catálogo de peças' : titulo,
+    description: 'Encontre peças de artesanato de Pernambuco por tipo, técnica, território ou artesão.',
+  }
 }
 
 async function ateliesDaBusca(filtros: Filtros): Promise<Artesao[]> {
@@ -68,17 +83,27 @@ export default async function Busca({ searchParams }: Props) {
         trilha={[
           { texto: 'Início', href: '/' },
           { texto: 'Catálogo', href: '/search' },
-          ...(titulo !== 'Todo o catálogo' ? [{ texto: titulo }] : []),
+          ...(titulo !== TITULO_CATALOGO ? [{ texto: titulo }] : []),
         ]}
       />
 
+      <div className="busca-pagina">
+        <Suspense fallback={null}>
+          <BuscaCabecalho
+            idCampo="busca-pagina"
+            sugestoes={carregarSugestoesDeBusca()}
+            focarAoAbrir={parametros.buscar === '1'}
+          />
+        </Suspense>
+      </div>
+
       <h1 className="titulo-pagina">{titulo}</h1>
       <p className="subtitulo-pagina">
-        Busque por tipo, técnica, território, artesão, ateliê ou pelo nome da peça.
+        Filtre por tipo, técnica, território ou artesão, ou busque pelo nome da peça.
       </p>
 
       {atelies.length > 0 && (
-        <Prateleira titulo="Ateliês" subtitulo={`Artesãos que combinam com "${filtros.q}"`} variante="cartoes">
+        <Prateleira titulo="Artesãos" subtitulo={`Artesãos e ateliês relacionados a “${filtros.q}”`} variante="cartoes">
           {atelies.map((artesao) => (
             <CartaoArtesao key={artesao.slug} artesao={artesao} />
           ))}
@@ -95,7 +120,7 @@ export default async function Busca({ searchParams }: Props) {
             <div className="catalogo-topo" role="status">
               <p>
                 {total === 0 ? (
-                  <strong>Nenhuma peça</strong>
+                  <strong>Nenhuma peça encontrada</strong>
                 ) : (
                   <>
                     Exibindo{' '}
@@ -113,11 +138,11 @@ export default async function Busca({ searchParams }: Props) {
             {resultados.length === 0 ? (
               <EstadoVazio
                 icone={<IconeBusca tamanho={34} />}
-                titulo={temFiltro ? 'Nenhuma peça com esses filtros' : 'Não encontramos peças com esse termo'}
+                titulo={temFiltro ? 'Nenhuma peça corresponde aos filtros selecionados' : 'Nenhuma peça encontrada para essa busca'}
                 descricao={
                   temFiltro
-                    ? 'Tente tirar algum filtro. O catálogo cresce toda semana.'
-                    : 'Tente uma técnica, um território, um ateliê ou o nome de uma peça.'
+                    ? 'Remova um ou mais filtros para ver mais resultados.'
+                    : 'Verifique a grafia ou busque por uma técnica, um território ou o nome do artesão.'
                 }
                 acao={
                   temFiltro ? (

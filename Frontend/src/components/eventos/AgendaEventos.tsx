@@ -24,18 +24,18 @@ export default function AgendaEventos() {
   return (
     <>
       <div className="agenda-cabeca">
-        <Migalhas trilha={[{ texto: 'Início', href: '/' }, { texto: 'Eventos' }]} />
-        <h1 className="titulo-pagina">Agenda de eventos</h1>
+        <Migalhas trilha={[{ texto: 'Início', href: '/' }, { texto: 'Feiras e eventos' }]} />
+        <h1 className="titulo-pagina">Feiras e eventos</h1>
         <p className="mapa-nota">{notaDeLocalizacao(origem)}</p>
       </div>
 
-      <section className="mapa-agenda" aria-label="Mapa da agenda de eventos">
+      <section className="mapa-agenda" aria-label="Mapa das feiras e eventos">
         <div className="mapa-eventos mapa-eventos-agenda">
           <MapaEventosCliente
             eventos={pontos}
             usuario={origem === 'navegador' ? posicao : null}
             comLinks
-            rotulo="Mapa com todos os eventos da agenda"
+            rotulo="Mapa com todas as feiras e eventos da agenda"
           />
         </div>
       </section>
@@ -44,17 +44,17 @@ export default function AgendaEventos() {
       <div className="acoes-linha acoes-empilhaveis agenda-acao">
         <Link href="/events/new" className="botao botao-primario">
           <IconeCalendario />
-          Organizar um evento
+          Cadastrar evento
         </Link>
       </div>
       )}
 
-      <h2 className="secao-titulo">Todos os eventos, do mais perto ao mais longe</h2>
+      <h2 className="secao-titulo">Todos os eventos, do mais próximo ao mais distante</h2>
       {ordenados.length === 0 && (
         <EstadoVazio
           icone={<IconeCalendario tamanho={34} />}
-          titulo="Nenhum evento na agenda"
-          descricao="Ainda não há feiras, festivais ou oficinas aprovados. Os próximos aparecem aqui depois da análise da equipe."
+          titulo="Nenhum evento programado"
+          descricao="No momento, não há feiras, festivais ou oficinas na agenda. Novos eventos aparecem aqui depois de aprovados pela equipe do Balaio."
         />
       )}
       <ListaEscalonada como="ol" className="grade-eventos">

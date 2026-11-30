@@ -13,14 +13,14 @@ export default function InativarPeca({ slug, nome, inativada = false }: Props) {
 
   async function alterarAtividade() {
     const mensagem = inativada
-      ? `Reativar "${nome}"? Ela voltará a aparecer na vitrine e na busca.`
-      : `Inativar "${nome}"? Ela deixará de aparecer na vitrine e na busca.`
+      ? `Reativar a peça "${nome}"? Ela voltará a aparecer na vitrine e na busca.`
+      : `Inativar a peça "${nome}"? Ela deixará de aparecer na vitrine e na busca. Você pode reativá-la depois.`
     if (!window.confirm(mensagem)) return
     definirSalvando(true)
     const resposta = inativada ? await reativarPeca(slug) : await excluirPeca(slug)
     definirSalvando(false)
     if (resposta.erro) {
-      avisar.erro(inativada ? 'Não foi possível reativar' : 'Não foi possível inativar', resposta.erro.mensagem)
+      avisar.erro(inativada ? 'Não foi possível reativar a peça' : 'Não foi possível inativar a peça', resposta.erro.mensagem)
       return
     }
     avisar.sucesso(inativada ? 'Peça reativada' : 'Peça inativada')

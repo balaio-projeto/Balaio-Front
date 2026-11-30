@@ -3,21 +3,23 @@ import { Migalhas } from '@/components/ui/Basicos'
 import { IconeAviso, IconeCheck, IconeSelo } from '@/components/ui/Icones'
 import { criteriosDoSelo, motivosDeAjuste } from '@/constants/curadoria'
 
+export const metadata = { title: 'Critérios de curadoria' }
+
 export default function Criterios() {
   return (
     <LayoutAdmin ativo="criterios">
-      <Migalhas trilha={[{ texto: 'Administração', href: '/admin' }, { texto: 'Critérios' }]} />
+      <Migalhas trilha={[{ texto: 'Administração', href: '/admin' }, { texto: 'Critérios de curadoria' }]} />
 
       <h1 className="titulo-pagina">Critérios de curadoria</h1>
       <p className="subtitulo-pagina">
-        A régua para conceder o selo de artesão verificado. O selo não bloqueia vendas: quem pede ajuste explica o motivo com base nesta lista.
+        Critérios para conceder o selo de artesão verificado. O selo não impede as vendas. Ao solicitar uma correção, explique o motivo com base nesta lista.
       </p>
 
       <div className="grade-dois">
         <section className="cartao">
           <p className="campo-rotulo secao-titulo-icone abaixo-3">
             <IconeSelo />
-            O que garante o selo
+            Requisitos para o selo
           </p>
           <ul className="lista-criterios">
             {criteriosDoSelo.map((criterio) => (
@@ -31,7 +33,7 @@ export default function Criterios() {
 
         <section className="cartao">
           <p className="campo-rotulo secao-titulo-icone abaixo-3">
-            <IconeAviso />O que pede ajuste antes do selo
+            <IconeAviso />Motivos para solicitar correção
           </p>
           <ul className="lista-criterios lista-criterios-atencao">
             {motivosDeAjuste.map((criterio) => (

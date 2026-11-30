@@ -121,7 +121,7 @@ export default function SeletorComOutro({
   function confirmarOutro() {
     const texto = rascunho.trim().replace(/\s+/g, ' ')
     if (!texto) {
-      definirErroRascunho('Escreva como você quer que apareça')
+      definirErroRascunho('Informe o texto que deve aparecer')
       refCampoOutro.current?.focus()
       return
     }
@@ -162,7 +162,7 @@ export default function SeletorComOutro({
         onKeyDown={teclaNoBotao}
         {...aria}
       >
-        <span className="seletor-valor">{valor || 'Escolha uma opção'}</span>
+        <span className="seletor-valor">{valor || 'Selecione uma opção'}</span>
         <IconeSetaBaixo tamanho={18} />
       </button>
 
@@ -248,7 +248,7 @@ export default function SeletorComOutro({
             Cancelar
           </button>
           <button type="button" className="botao botao-primario" onClick={confirmarOutro}>
-            Usar este
+            Confirmar
           </button>
         </div>
       </dialog>

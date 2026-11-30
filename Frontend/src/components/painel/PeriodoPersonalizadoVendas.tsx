@@ -40,7 +40,7 @@ export default function PeriodoPersonalizadoVendas({ deInicial, ateInicial, ativ
         Período personalizado{ativo ? ' (aplicado)' : ''}
       </h2>
       <div className="grade-dois">
-        <Campo rotulo="De" id="periodo-de" erro={erroDe}>
+        <Campo rotulo="Data inicial" id="periodo-de" erro={erroDe}>
           <input
             id="periodo-de"
             type="date"
@@ -50,7 +50,7 @@ export default function PeriodoPersonalizadoVendas({ deInicial, ateInicial, ativ
             onChange={(evento) => { definirDe(evento.target.value); definirErroDe('') }}
           />
         </Campo>
-        <Campo rotulo="Até" id="periodo-ate" erro={erroAte}>
+        <Campo rotulo="Data final" id="periodo-ate" erro={erroAte}>
           <input
             id="periodo-ate"
             type="date"

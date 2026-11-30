@@ -9,6 +9,10 @@ export type Checkout = {
     enderecoId?: string
   meio: 'checkout_pro'
   cupom?: string
+  observacao?: string
+  ehPresente?: true
+  mensagemPresente?: string
+  ocultarValores?: true
 }
 
 export async function finalizarCompra(compra: Checkout): Promise<RespostaApi<Pedido>> {

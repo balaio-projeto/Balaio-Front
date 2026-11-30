@@ -1,0 +1,98 @@
+.secao-avaliacoes {
+  scroll-margin-top: 120px;
+}
+
+.avaliacoes-grade {
+  @apply grid gap-5 items-start;
+}
+
+@media (min-width: 768px) {
+  .avaliacoes-grade {
+    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  }
+}
+
+.avaliacoes-media {
+  @apply flex items-baseline gap-1 m-0;
+}
+
+.avaliacoes-media strong {
+  @apply text-maior leading-none text-tinta;
+}
+
+.nota-estrelas {
+  @apply inline-flex items-center gap-0.5;
+}
+
+.nota-estrela-cheia {
+  @apply inline-flex text-amarelo;
+}
+
+.nota-estrela-vazia {
+  @apply inline-flex text-tinta-suave;
+}
+
+.avaliacoes-distribuicao {
+  @apply list-none m-0 mt-4 p-0 grid gap-2;
+}
+
+.avaliacoes-faixa {
+  @apply grid items-center gap-2 text-mini text-tinta-suave;
+  grid-template-columns: 2.25rem minmax(0, 1fr) 2.5rem;
+}
+
+.avaliacoes-faixa-rotulo {
+  @apply inline-flex items-center gap-1 font-semibold text-tinta;
+}
+
+.avaliacoes-faixa-trilho {
+  @apply block h-2 rounded-pilula overflow-hidden bg-linha;
+}
+
+.avaliacoes-faixa-preenchida {
+  @apply block h-full rounded-pilula bg-destaque;
+}
+
+.avaliacoes-faixa-quantidade {
+  @apply text-right tabular-nums;
+}
+
+.avaliacoes-subtitulo {
+  @apply text-corpo font-semibold m-0 mb-2;
+}
+
+.avaliacoes-aspectos {
+  @apply list-none m-0 mb-4 p-0 flex flex-wrap gap-2;
+}
+
+.chip-aspecto {
+  @apply inline-flex items-center min-h-8 px-3 rounded-pilula border border-linha bg-barro-fundo text-barro-tinta text-pequeno font-semibold;
+}
+
+.lista-avaliacoes {
+  @apply list-none m-0 p-0 grid gap-3;
+}
+
+.cartao-avaliacao {
+  @apply grid gap-2.5 bg-superficie border border-linha rounded-media py-4 px-[18px];
+}
+
+.avaliacao-cabecalho {
+  @apply grid grid-cols-[28px_minmax(0,1fr)] gap-2.5 items-start;
+}
+
+.avaliacao-autor {
+  @apply flex flex-wrap items-center gap-x-2 text-mini text-tinta-suave m-0 mb-1;
+}
+
+.avaliacao-autor strong {
+  @apply text-pequeno text-tinta;
+}
+
+.avaliacao-aspectos {
+  @apply list-none m-0 p-0 flex flex-wrap gap-1.5;
+}
+
+.avaliacao-comentario {
+  @apply m-0 text-corpo text-tinta whitespace-pre-line break-words;
+}

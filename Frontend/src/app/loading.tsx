@@ -4,7 +4,7 @@ import EstadoCarregando from '@/components/feedback/EstadoCarregando'
 export default function Carregando() {
   return (
     <Pagina esqueleto>
-      <EstadoCarregando rotulo="Carregando a vitrine…" cartoes={9} />
+      <EstadoCarregando rotulo="Carregando a página…" cartoes={9} />
     </Pagina>
   )
 }

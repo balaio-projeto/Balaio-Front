@@ -39,7 +39,7 @@ export default function MenuConta({ ativo, usuario, totalPedidos = 0 }: { ativo?
           aria-current={ativo === 'favoritos' ? 'page' : undefined}
         >
           <IconeCoracao />
-          Peças salvas
+          Favoritos
         </Link>
         {podeComprar(papel) && <Link
           href="/account/addresses"
@@ -64,7 +64,7 @@ export default function MenuConta({ ativo, usuario, totalPedidos = 0 }: { ativo?
         {papel === 'artesao' && (
           <Link href="/dashboard" className="menu-item">
             <IconePincel />
-            Painel do artesão
+            Painel do ateliê
           </Link>
         )}
         <BotaoSair />

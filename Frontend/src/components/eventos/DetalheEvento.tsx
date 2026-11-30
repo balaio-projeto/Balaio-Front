@@ -10,7 +10,7 @@ import type { Evento } from '@/types/dominio'
 import { useDados } from '@/store/dados'
 
 export default function DetalheEvento({ evento }: { evento: Evento }) {
-  const { artesaos, coletivos } = useDados()
+  const { artesaos, coletivos, carregando, erro } = useDados()
   const artesaosDoEvento = evento.artesaos
     .map((slug) => artesaos.find((a) => a.slug === slug))
     .filter((artesao): artesao is NonNullable<typeof artesao> => Boolean(artesao))
@@ -18,6 +18,7 @@ export default function DetalheEvento({ evento }: { evento: Evento }) {
     .map((slug) => coletivos.find((c) => c.slug === slug))
     .filter((coletivo): coletivo is NonNullable<typeof coletivo> => Boolean(coletivo))
   const semParticipantes = artesaosDoEvento.length === 0 && coletivosDoEvento.length === 0
+  const temConfirmados = evento.artesaos.length + evento.coletivos.length > 0
   const endereco = enderecoDoEvento(evento)
 
   return (
@@ -56,16 +57,24 @@ export default function DetalheEvento({ evento }: { evento: Evento }) {
             </dl>
             {evento.site && (
               <a className="botao botao-secundario acima-4" href={evento.site} target="_blank" rel="noopener noreferrer">
-                Mais informações
+                Ver site do evento
                 <IconeNovaAba tamanho={16} />
               </a>
             )}
           </section>
 
           <section className="cartao">
-            <h2 className="secao-titulo">Quem vai estar lá</h2>
-            {semParticipantes ? (
-              <p className="texto-suave">Os participantes ainda serão confirmados pelo organizador.</p>
+            <h2 className="secao-titulo">Participantes</h2>
+            {!temConfirmados ? (
+              <p className="texto-suave">O organizador ainda não confirmou os participantes.</p>
+            ) : carregando ? (
+              <p className="texto-suave" role="status">Carregando participantes…</p>
+            ) : semParticipantes ? (
+              <p className="texto-suave">
+                {erro
+                  ? 'Não foi possível carregar os participantes. Atualize a página para tentar novamente.'
+                  : 'Os perfis dos participantes não estão disponíveis no momento.'}
+              </p>
             ) : (
               <div className="grade-participantes">
                 {artesaosDoEvento.map((artesao) => (
@@ -94,7 +103,7 @@ export default function DetalheEvento({ evento }: { evento: Evento }) {
         </div>
 
         <aside className="cartao">
-          <h2 className="secao-titulo">Onde vai ser</h2>
+          <h2 className="secao-titulo">Local</h2>
           <div className="mapa-eventos mapa-eventos-mini abaixo-4">
             <MapaEventosCliente
               eventos={[
@@ -131,7 +140,7 @@ export default function DetalheEvento({ evento }: { evento: Evento }) {
             )}
           </dl>
           <a className="botao botao-secundario botao-largo acima-4" href={linkDeRota(evento)} target="_blank" rel="noopener noreferrer">
-            Traçar rota no Google Maps
+            Ver rota no Google Maps
             <IconeSetaDireita />
           </a>
         </aside>

@@ -125,6 +125,12 @@
   @apply flex-none mt-px;
 }
 
+.auth-erro a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .auth-aviso {
   @apply mb-4;
 }

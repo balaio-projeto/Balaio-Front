@@ -18,7 +18,7 @@ export type ItemPainel = {
 export const rotulosGrupo: Record<GrupoPainel, string> = {
   vender: 'Vender',
   divulgar: 'Divulgar',
-  oficina: 'Oficina',
+  oficina: 'Ateliê',
 }
 
 export type ContagensPainel = { pendentes: number; naoLidas: number }
@@ -52,16 +52,16 @@ export function itensPainel({ pendentes, naoLidas }: ContagensPainel = { pendent
     },
     {
       chave: 'disputas',
-      texto: 'Disputas',
-      textoCurto: 'Disputas',
+      texto: 'Mediações',
+      textoCurto: 'Mediações',
       href: '/dashboard/disputes',
       icone: <IconeAviso />,
       grupo: 'vender',
     },
     {
       chave: 'conversas',
-      texto: 'Conversas',
-      textoCurto: 'Conversas',
+      texto: 'Mensagens',
+      textoCurto: 'Mensagens',
       href: '/dashboard/messages',
       icone: <IconeConversa />,
       grupo: 'divulgar',

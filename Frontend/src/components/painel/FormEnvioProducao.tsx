@@ -16,9 +16,9 @@ const LIMITE_LOCAL_RETIRADA = 80
 
 const rotulosEnvio: Record<keyof EnvioProducao, string> = {
   cepOrigem: 'CEP de origem',
-  prazoPadraoDias: 'Prazo padrão',
-  aceitaEncomendas: 'Encomendas o ano todo',
-  encomendasPausadas: 'Pausa de encomendas',
+  prazoPadraoDias: 'Prazo padrão de produção',
+  aceitaEncomendas: 'Encomendas durante todo o ano',
+  encomendasPausadas: 'Pausa nas encomendas',
   aceitaRetirada: 'Retirada no ateliê',
   aceitaEntregaLocal: 'Entrega local',
   retiradaBairro: 'Bairro da retirada',
@@ -26,8 +26,8 @@ const rotulosEnvio: Record<keyof EnvioProducao, string> = {
 }
 
 function problemaDoLocal(valor: string, rotulo: string): string | null {
-  if (!valor) return `Informe ${rotulo} para a retirada`
-  if (valor.length > LIMITE_LOCAL_RETIRADA) return `Use até ${LIMITE_LOCAL_RETIRADA} caracteres`
+  if (!valor) return `Informe ${rotulo} da retirada.`
+  if (valor.length > LIMITE_LOCAL_RETIRADA) return `Use no máximo ${LIMITE_LOCAL_RETIRADA} caracteres.`
   return null
 }
 
@@ -49,6 +49,8 @@ export default function FormEnvioProducao({ slug, configuracoes }: { slug: strin
   const [confirmacao, definirConfirmacao] = useState<EstadoSalvo>(null)
   const [salvando, definirSalvando] = useState(false)
   const [retiradaMarcada, definirRetiradaMarcada] = useState(salvo.aceitaRetirada)
+  const [encomendasAnoTodo, definirEncomendasAnoTodo] = useState(salvo.aceitaEncomendas && !salvo.encomendasPausadas)
+  const [encomendasPausadas, definirEncomendasPausadas] = useState(salvo.encomendasPausadas)
 
   async function salvar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
@@ -102,14 +104,14 @@ export default function FormEnvioProducao({ slug, configuracoes }: { slug: strin
     definirSalvando(false)
 
     if (!atualizado) {
-      definirErroEnvio(erro?.mensagem ?? 'Não foi possível salvar agora.')
-      avisar.erro('Preferências não salvas', 'O que você digitou continua no formulário.')
+      definirErroEnvio(erro?.mensagem ?? 'Não foi possível salvar as alterações. Tente novamente.')
+      avisar.erro('Alterações não salvas', 'Os dados preenchidos continuam no formulário.')
       return
     }
 
     definirSalvo(envioDe(atualizado))
     definirConfirmacao({ tipo: 'salvo', horario: horarioAgora(), campos: listarRotulos(alteracoes, rotulosEnvio) })
-    avisar.sucesso('Preferências de envio salvas')
+    avisar.sucesso('Configurações de envio salvas')
   }
 
   return (
@@ -130,7 +132,7 @@ export default function FormEnvioProducao({ slug, configuracoes }: { slug: strin
 
       <Campo
         rotulo="CEP de origem"
-        ajuda="É daqui que o frete é calculado para o comprador."
+        ajuda="CEP de onde suas peças saem. O frete é calculado a partir dele."
         erro={erros['cfg-cep']}
         id="cfg-cep"
       >
@@ -145,8 +147,8 @@ export default function FormEnvioProducao({ slug, configuracoes }: { slug: strin
       </Campo>
 
       <Campo
-        rotulo="Prazo padrão de encomenda (dias)"
-        ajuda="Usado como sugestão quando você cadastra uma peça sob encomenda."
+        rotulo="Prazo padrão de produção (em dias)"
+        ajuda="Sugerido automaticamente quando você cadastra uma peça sob encomenda."
         erro={erros['cfg-prazo']}
         id="cfg-prazo"
       >
@@ -154,21 +156,32 @@ export default function FormEnvioProducao({ slug, configuracoes }: { slug: strin
       </Campo>
 
       <fieldset style={{ border: 0, padding: 0, margin: '0 0 18px' }}>
-        <legend className="campo-rotulo abaixo-3">Quando você consegue produzir</legend>
+        <legend className="campo-rotulo abaixo-3">Encomendas</legend>
         <div className="opcoes">
           <label className="opcao">
-            <input type="checkbox" name="aceitaEncomendas" defaultChecked={salvo.aceitaEncomendas} />
-            Aceito encomendas o ano todo
+            <input type="checkbox" name="aceitaEncomendas" checked={encomendasAnoTodo}
+              onChange={(evento) => {
+                definirEncomendasAnoTodo(evento.target.checked)
+                if (evento.target.checked) definirEncomendasPausadas(false)
+              }} />
+            Aceito encomendas durante todo o ano
           </label>
           <label className="opcao">
-            <input type="checkbox" name="encomendasPausadas" defaultChecked={salvo.encomendasPausadas} />
-            Pausar encomendas temporariamente
+            <input type="checkbox" name="encomendasPausadas" checked={encomendasPausadas}
+              onChange={(evento) => {
+                definirEncomendasPausadas(evento.target.checked)
+                if (evento.target.checked) definirEncomendasAnoTodo(false)
+              }} />
+            Pausar novas encomendas por um tempo
           </label>
         </div>
+        <p className="campo-ajuda acima-2">
+          Marque apenas uma opção. Quando quiser voltar a receber encomendas, desmarque a pausa.
+        </p>
       </fieldset>
 
       <fieldset className="fieldset-entrega-local">
-        <legend className="campo-rotulo abaixo-3">Entrega perto do ateliê</legend>
+        <legend className="campo-rotulo abaixo-3">Retirada e entrega local</legend>
         <div className="opcoes">
           <label className="opcao">
             <input type="checkbox" name="aceitaRetirada" checked={retiradaMarcada}
@@ -177,7 +190,7 @@ export default function FormEnvioProducao({ slug, configuracoes }: { slug: strin
           </label>
           <label className="opcao">
             <input type="checkbox" name="aceitaEntregaLocal" defaultChecked={salvo.aceitaEntregaLocal} />
-            Faço entrega local para compradores com CEP da mesma região do ateliê
+            Faço entrega local para compradores da mesma região do ateliê
           </label>
         </div>
         {retiradaMarcada && (
@@ -193,12 +206,12 @@ export default function FormEnvioProducao({ slug, configuracoes }: { slug: strin
           </div>
         )}
         <p className="campo-ajuda acima-2">
-          O comprador vê só o bairro e a cidade. O endereço exato e o horário são combinados pela conversa do pedido.
+          O comprador vê apenas o bairro e a cidade. O endereço e o horário são combinados pela conversa do pedido.
         </p>
       </fieldset>
 
       <button type="submit" className="botao botao-primario" disabled={salvando}>
-        {salvando ? 'Salvando…' : 'Salvar envio'}
+        {salvando ? 'Salvando…' : 'Salvar configurações de envio'}
       </button>
     </form>
   )

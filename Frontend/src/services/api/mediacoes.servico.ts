@@ -4,9 +4,9 @@ import { type RespostaApi } from './tipos'
 
 export type AberturaMediacao = { pedido: string; assunto: string; relato: string }
 export const DECISOES_DE_MEDIACAO = {
-  cancelar_reembolsar: 'Cancelar e reembolsar (simulado)',
+  cancelar_reembolsar: 'Cancelar pedido e reembolsar',
   negar: 'Negar solicitação',
-  manter_conversa: 'Manter conversa',
+  manter_conversa: 'Manter conversa entre as partes',
 } as const
 export type DecisaoMediacao = keyof typeof DECISOES_DE_MEDIACAO
 
@@ -46,8 +46,8 @@ export function iniciarAnaliseDaMediacao(id: string): Promise<RespostaApi<Mediac
   return enviar(`/admin/mediacoes/${encodeURIComponent(id)}`, { estado: 'emAnalise' }, 'PATCH')
 }
 
-export function decidirMediacao(id: string, decisao: DecisaoMediacao): Promise<RespostaApi<Mediacao>> {
-  return enviar(`/admin/mediacoes/${encodeURIComponent(id)}/decisao`, { decisao })
+export function decidirMediacao(id: string, decisao: DecisaoMediacao, motivo?: string): Promise<RespostaApi<Mediacao>> {
+  return enviar(`/admin/mediacoes/${encodeURIComponent(id)}/decisao`, motivo ? { decisao, motivo } : { decisao })
 }
 
 export function reprocessarEntregaDaMediacao(id: string): Promise<RespostaApi<Mediacao>> {

@@ -78,7 +78,7 @@ test('400 do servidor vira erro por campo do formulário', async () => {
     mapa: 'Marque um ponto válido no mapa.',
     participantes: 'Participante inválido.',
   })
-  assert.match(mensagemErroSubmissao('REQUISICAO_INVALIDA').titulo, /Confira/)
+  assert.match(mensagemErroSubmissao('REQUISICAO_INVALIDA').titulo, /Revise/)
 })
 
 test('409 de evento existente aponta para o nome', async () => {

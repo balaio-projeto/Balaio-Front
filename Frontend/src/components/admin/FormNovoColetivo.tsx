@@ -35,14 +35,14 @@ function linhasPreenchidas(texto: string): string[] {
 
 function validar(dados: NovoColetivo): ErrosColetivo {
   const erros: ErrosColetivo = {}
-  if (!dados.nome) erros.nome = 'Informe o nome do coletivo'
-  else if (dados.nome.length > LIMITES.nome) erros.nome = `Use até ${LIMITES.nome} caracteres`
-  if (!dados.slug) erros.slug = 'Informe o endereço do coletivo'
-  else if (dados.slug.length > LIMITES.slug) erros.slug = `Use até ${LIMITES.slug} caracteres`
-  else if (!FORMATO_SLUG.test(dados.slug)) erros.slug = 'Use só letras minúsculas sem acento, números e hífens entre as palavras'
-  if (dados.territorio.length > LIMITES.territorio) erros.territorio = `Use até ${LIMITES.territorio} caracteres`
-  if (dados.fundado.length > LIMITES.fundado) erros.fundado = `Use até ${LIMITES.fundado} caracteres`
-  if (dados.historia.length > LIMITES.historia) erros.historia = `Use até ${LIMITES.historia} caracteres`
+  if (!dados.nome) erros.nome = 'Informe o nome do coletivo.'
+  else if (dados.nome.length > LIMITES.nome) erros.nome = `Use no máximo ${LIMITES.nome} caracteres.`
+  if (!dados.slug) erros.slug = 'Informe o endereço do coletivo.'
+  else if (dados.slug.length > LIMITES.slug) erros.slug = `Use no máximo ${LIMITES.slug} caracteres.`
+  else if (!FORMATO_SLUG.test(dados.slug)) erros.slug = 'Use apenas letras minúsculas sem acento, números e hífens entre as palavras.'
+  if (dados.territorio.length > LIMITES.territorio) erros.territorio = `Use no máximo ${LIMITES.territorio} caracteres.`
+  if (dados.fundado.length > LIMITES.fundado) erros.fundado = `Use no máximo ${LIMITES.fundado} caracteres.`
+  if (dados.historia.length > LIMITES.historia) erros.historia = `Use no máximo ${LIMITES.historia} caracteres.`
   return erros
 }
 
@@ -115,7 +115,7 @@ export default function FormNovoColetivo({ artesaos }: { artesaos: ArtesaoParaCo
     const problemas = validar(dados)
     if (Object.keys(problemas).length > 0) {
       mostrarErros(problemas)
-      avisar.erro('Confira os campos destacados')
+      avisar.erro('Revise os campos destacados')
       return
     }
 
@@ -130,7 +130,7 @@ export default function FormNovoColetivo({ artesaos }: { artesaos: ArtesaoParaCo
         avisar.erro('Não foi possível cadastrar o coletivo', resposta.erro?.codigo === 'TROCA_SENHA_OBRIGATORIA'
           ? 'Troque a senha inicial de administrador em Minha conta > Meus dados para liberar o cadastro.'
           : resposta.erro?.status === 403
-            ? 'Só a administração pode cadastrar coletivos.'
+            ? 'Apenas a administração pode cadastrar coletivos.'
             : resposta.erro?.mensagem)
         return
       }
@@ -138,7 +138,7 @@ export default function FormNovoColetivo({ artesaos }: { artesaos: ArtesaoParaCo
       avisar.sucesso('Coletivo cadastrado', resposta.dados.nome)
       roteador.push(`/collectives/${encodeURIComponent(resposta.dados.slug)}`)
     } catch {
-      avisar.erro('Não foi possível cadastrar o coletivo', 'Tente novamente.')
+      avisar.erro('Não foi possível cadastrar o coletivo', 'Verifique sua conexão e tente novamente.')
     } finally {
       if (!concluido) {
         envioEmAndamento.current = false
@@ -169,7 +169,7 @@ export default function FormNovoColetivo({ artesaos }: { artesaos: ArtesaoParaCo
 
         <Campo
           rotulo="Endereço na plataforma"
-          ajuda={`Aparece em /collectives/${slug || 'nome-do-coletivo'}. Letras minúsculas, números e hífens.`}
+          ajuda={`O endereço será /collectives/${slug || 'nome-do-coletivo'}. Use letras minúsculas, números e hífens.`}
           erro={erros.slug}
           id="coletivo-slug"
         >
@@ -225,7 +225,7 @@ export default function FormNovoColetivo({ artesaos }: { artesaos: ArtesaoParaCo
           />
         </Campo>
 
-        <Campo rotulo="Apoio e parcerias" ajuda="Uma instituição por linha." erro={erros.apoio} id="coletivo-apoio">
+        <Campo rotulo="Apoio e parcerias" ajuda="Informe uma instituição por linha." erro={erros.apoio} id="coletivo-apoio">
           <textarea
             id="coletivo-apoio"
             name="apoio"
