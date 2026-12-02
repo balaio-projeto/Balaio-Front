@@ -1,287 +1,46 @@
-:root:has(.tela-404) .conteudo {
-  padding: 0;
-}
-
-:root:has(.tela-404) .conteudo > .container {
-  max-width: none;
-  padding: 0;
-}
-
-.tela-404 {
-  --topo-404: 108px;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  min-height: calc(100dvh - var(--topo-404) - var(--nav-inferior-espaco));
-  padding: 20px 20px 40px;
-  background:
-    radial-gradient(ellipse 75% 60% at 78% 42%, color-mix(in srgb, var(--barro-claro) 30%, transparent), transparent 72%),
-    radial-gradient(ellipse 55% 45% at 8% 100%, color-mix(in srgb, var(--amarelo) 14%, transparent), transparent 70%),
-    var(--fundo);
-}
-
-.tela-404::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image:
-    repeating-linear-gradient(45deg, color-mix(in srgb, var(--barro) 10%, transparent) 0 2px, transparent 2px 16px),
-    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--barro) 10%, transparent) 0 2px, transparent 2px 16px);
-  mask-image: radial-gradient(ellipse 70% 80% at 72% 50%, #000 10%, transparent 78%);
-}
-
-.tela-404-conteudo {
-  width: min(1180px, 100%);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: 28px;
-}
-
-.tela-404-texto {
-  display: grid;
-  gap: 18px;
-  max-width: 580px;
-  animation: entrada-404 var(--mola-duracao) var(--mola-suave) both;
-}
-
-.tela-404-selo {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 6px 14px;
-  border-radius: var(--raio-pilula);
-  background: var(--destaque-suave);
-  color: var(--destaque);
-  font-size: var(--texto-mini);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.tela-404-selo::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.tela-404-titulo {
-  margin: 0;
-  font-family: var(--font-titulo);
-  font-size: clamp(38px, 6.4vw, 68px);
-  font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -0.01em;
-  color: var(--tinta);
-}
-
-.tela-404-descricao {
-  margin: 0;
-  max-width: 48ch;
-  font-size: 17px;
-  line-height: 1.6;
-  color: var(--tinta-suave);
-}
-
-.tela-404-rotulo {
-  margin: 0 0 8px;
-  font-size: var(--texto-mini);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--tinta-suave);
-}
-
-.tela-404-busca .cabecalho-busca {
-  max-width: none;
-}
-
-.tela-404-busca .cabecalho-busca input {
-  height: 52px;
-  border: 1px solid color-mix(in srgb, var(--tinta-suave) 55%, var(--linha));
-  box-shadow: var(--sombra);
-}
-
-.tela-404-busca .cabecalho-busca-botao {
-  height: 52px;
-}
-
-.tela-404-acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.tela-404-atalhos ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tela-404-arte {
-  position: relative;
-  display: grid;
-  place-items: center;
-  order: -1;
-  width: min(62%, 220px);
-  margin-inline: auto;
-  margin-bottom: -8px;
-  animation: entrada-404 var(--mola-duracao) var(--mola-suave) 120ms both;
-}
-
-.tela-404-numero {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  z-index: 0;
-  font-family: var(--font-titulo);
-  font-size: clamp(120px, 24vw, 300px);
-  line-height: 1;
-  letter-spacing: -0.02em;
-  translate: 0 -24%;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--barro) 70%, transparent), color-mix(in srgb, var(--barro) 18%, transparent) 72%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  user-select: none;
-  pointer-events: none;
-}
-
-.balaio-404 {
-  position: relative;
-  z-index: 1;
-  width: 100%;
+.trama-404 {
+  --palha: var(--barro-claro);
+  --tingida: var(--cabecalho-fundo);
+  width: min(100%, 560px);
   height: auto;
-  filter: drop-shadow(0 18px 24px var(--sombra-cor));
 }
 
-.balaio-404-chao {
-  fill: color-mix(in srgb, var(--tinta) 14%, transparent);
+.trama-404-vao {
+  fill: color-mix(in srgb, var(--barro) 62%, var(--tinta-fixa));
 }
 
-.balaio-404-boca {
-  fill: color-mix(in srgb, var(--barro) 38%, #120904);
+.trama-404-palha-horizontal {
+  fill: var(--palha);
 }
 
-.balaio-404-base {
-  fill: var(--barro-tinta);
+.trama-404-palha-vertical {
+  fill: color-mix(in srgb, var(--palha) 72%, var(--barro));
 }
 
-.balaio-404-trama-frente {
-  fill: color-mix(in srgb, var(--barro-claro) 70%, #fff1e2);
+.trama-404-tingida-horizontal {
+  fill: color-mix(in srgb, var(--tingida) 86%, var(--palha));
 }
 
-.balaio-404-trama-fundo {
-  fill: var(--barro-claro);
+.trama-404-tingida-vertical {
+  fill: var(--tingida);
 }
 
-.balaio-404-borda {
-  fill: none;
-  stroke: var(--barro-tinta);
-  stroke-width: 10;
+.trama-404-numero {
+  animation: tecer-404 900ms var(--mola-suave) both;
 }
 
-.balaio-404-borda-fina {
-  fill: none;
-  stroke: var(--barro-claro);
-  stroke-width: 2;
-  stroke-dasharray: 6 7;
-  opacity: 0.85;
-}
-
-.balaio-404-fibras .fibra {
-  fill: none;
-  stroke: var(--barro-claro);
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: fibra-404 6s ease-in-out infinite alternate;
-}
-
-.balaio-404-fibras .fibra-2 {
-  animation-duration: 7.5s;
-  animation-delay: -2s;
-}
-
-.balaio-404-fibras .fibra-3 {
-  stroke: var(--amarelo);
-  animation-duration: 5.5s;
-  animation-delay: -1s;
-}
-
-.balaio-404-fibras .fibra-4 {
-  animation-duration: 8s;
-  animation-delay: -3s;
-}
-
-@keyframes fibra-404 {
+@keyframes tecer-404 {
   from {
-    translate: 0 4px;
-    rotate: -6deg;
+    clip-path: inset(0 100% 0 0);
   }
 
   to {
-    translate: 0 -10px;
-    rotate: 8deg;
-  }
-}
-
-@keyframes entrada-404 {
-  from {
-    opacity: 0;
-    translate: 0 var(--entrada-deslocamento);
-  }
-
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
-
-@media (min-width: 700px) {
-  .tela-404 {
-    --topo-404: 121px;
-    padding: 56px 40px 72px;
-  }
-
-  .tela-404-arte {
-    width: min(100%, 380px);
-  }
-}
-
-@media (min-width: 1000px) {
-  .tela-404 {
-    padding: 64px 64px 88px;
-  }
-
-  .tela-404-conteudo {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    gap: 64px;
-  }
-
-  .tela-404-arte {
-    order: 0;
-    width: 100%;
-    max-width: 480px;
+    clip-path: inset(0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tela-404-texto,
-  .tela-404-arte,
-  .balaio-404-fibras .fibra {
+  .trama-404-numero {
     animation: none;
   }
 }

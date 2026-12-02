@@ -55,6 +55,44 @@
   @apply text-tinta-suave max-w-[46ch] mx-auto mb-[22px];
 }
 
+.tela-aviso {
+  display: grid;
+  justify-items: center;
+  padding-block: var(--esp-4) var(--esp-5);
+  text-align: center;
+}
+
+.tela-aviso > .estado-vazio-icone {
+  margin-bottom: 0;
+}
+
+.tela-aviso-titulo {
+  margin-top: var(--esp-5);
+  font-size: clamp(32px, 5vw, 52px);
+  line-height: 1.1;
+}
+
+.tela-aviso-descricao {
+  max-width: 52ch;
+  margin: var(--esp-3) 0 0;
+  color: var(--tinta-suave);
+  text-wrap: balance;
+}
+
+.tela-aviso-acoes {
+  display: grid;
+  gap: var(--esp-3);
+  width: min(100%, 340px);
+  margin-top: var(--esp-5);
+}
+
+@media (min-width: 700px) {
+  .tela-aviso-acoes {
+    grid-auto-flow: column;
+    width: auto;
+  }
+}
+
 .aviso {
   @apply flex gap-3 items-start bg-aviso-fundo border border-amarelo rounded-caixa py-[14px] px-4 text-pequeno;
 }
