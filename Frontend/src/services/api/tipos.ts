@@ -28,6 +28,10 @@ export function falha(codigo: string, mensagem: string, campos?: Record<string, 
   return { dados: null, erro: { codigo, mensagem, ...(campos ? { campos } : {}), ...(campo ? { campo } : {}) } }
 }
 
+export function falhouAoCarregar(erro: ErroApi | null): erro is ErroApi {
+  return erro !== null && erro.codigo !== 'RECURSO_NAO_ENCONTRADO'
+}
+
 export function paginar<T>(itens: T[], pagina = 1, tamanho = itens.length): { itens: T[]; paginacao: Paginacao } {
   const total = itens.length
   const tamanhoReal = tamanho > 0 ? tamanho : total || 1

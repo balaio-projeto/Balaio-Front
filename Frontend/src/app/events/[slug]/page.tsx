@@ -5,12 +5,14 @@ import DetalheEvento from '@/components/eventos/DetalheEvento'
 import { notFound } from 'next/navigation'
 import EstadoErro from '@/components/feedback/EstadoErro'
 import { obterEvento } from '@/services/api/eventos.servico'
+import { falhouAoCarregar } from '@/services/api/tipos'
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
-  const { dados: evento } = await obterEvento(slug)
+  const { dados: evento, erro } = await obterEvento(slug)
+  if (falhouAoCarregar(erro)) return { title: 'Erro ao carregar o evento' }
   if (!evento) return { title: 'Evento não encontrado' }
   return {
     title: evento.nome,

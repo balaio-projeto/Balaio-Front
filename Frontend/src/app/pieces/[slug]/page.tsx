@@ -22,6 +22,7 @@ import { obterArtesao } from '@/services/api/artesaos.servico'
 import { obterPeca, pecasPorArtesao, pecasPorTipo, pecasRelacionadas } from '@/services/api/pecas.servico'
 import { listarPerguntas } from '@/services/api/perguntas.servico'
 import { obterReputacao } from '@/services/api/avaliacoes.servico'
+import { falhouAoCarregar } from '@/services/api/tipos'
 import type { Peca } from '@/types/dominio'
 import { emReais, precoComDesconto } from '@/utils/formato'
 import { previsaoDePostagem } from '@/utils/entrega'
@@ -45,7 +46,8 @@ const artesaoDoSlug = cache((slug: string) => obterArtesao(slug))
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
-  const { dados: peca } = await pecaDoSlug(slug)
+  const { dados: peca, erro } = await pecaDoSlug(slug)
+  if (falhouAoCarregar(erro)) return { title: 'Erro ao carregar a peça' }
   if (!peca) return { title: 'Peça não encontrada' }
   const { dados: artesao } = await artesaoDoSlug(peca.artesao)
   const site = await urlDoSiteAtual()
@@ -89,7 +91,7 @@ function semRepetir(listas: Peca[][], atual: string): Peca[][] {
 export default async function DetalhePeca({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const { dados: peca, erro } = await pecaDoSlug(slug)
-  if (erro && erro.codigo !== 'RECURSO_NAO_ENCONTRADO') throw new Error(erro.mensagem)
+  if (falhouAoCarregar(erro)) throw new Error(erro.mensagem)
   if (!peca) notFound()
 
   const [artesaoResposta, doArtesaoResposta, mesmoTipoResposta, relacionadasResposta, perguntasResposta, reputacaoResposta] = await Promise.all([

@@ -10,13 +10,18 @@ import ListaEscalonada from '@/components/ui/ListaEscalonada'
 import { obterColetivo } from '@/services/api/coletivos.servico'
 import { obterArtesao } from '@/services/api/artesaos.servico'
 import { pecasPorArtesao } from '@/services/api/pecas.servico'
+import type { ErroApi } from '@/services/api/tipos'
 import type { Artesao } from '@/types/dominio'
 
 export const dynamic = 'force-dynamic'
 
+const coletivoInexistente = (erro: ErroApi | null) =>
+  erro?.status === 404 || erro?.codigo === 'RECURSO_NAO_ENCONTRADO'
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
-  const { dados: coletivo } = await obterColetivo(slug)
+  const { dados: coletivo, erro } = await obterColetivo(slug)
+  if (erro && !coletivoInexistente(erro)) return { title: 'Erro ao carregar o coletivo' }
   if (!coletivo) return { title: 'Coletivo não encontrado' }
   return {
     title: coletivo.nome,
@@ -27,8 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function PerfilColetivo({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const { dados: coletivo, erro } = await obterColetivo(slug)
-  const coletivoInexistente = erro?.status === 404 || erro?.codigo === 'RECURSO_NAO_ENCONTRADO'
-  if (coletivoInexistente) notFound()
+  if (coletivoInexistente(erro)) notFound()
   if (erro) throw new Error(erro.mensagem)
   if (!coletivo) notFound()
 

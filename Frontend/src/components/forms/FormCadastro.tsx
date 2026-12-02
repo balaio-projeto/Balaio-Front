@@ -149,7 +149,7 @@ export default function FormCadastro({ tecnicas, territorios }: Props) {
 
       <Campo
         rotulo="Senha"
-        ajuda="Use pelo menos 6 caracteres. Evite sequências como 123456 e palavras fáceis de adivinhar."
+        ajuda="Mínimo de 8 caracteres."
         erro={erros['cadastro-senha']}
         id="cadastro-senha"
       >

@@ -100,7 +100,6 @@ export default async function Home() {
       <div className="faixa-secao">
         <Prateleira
           titulo={temAvaliacoes ? 'Mais bem avaliadas' : 'Peças do catálogo'}
-          subtitulo={temAvaliacoes ? 'Peças com as melhores notas dos compradores' : undefined}
           verTodos={{
             href: temAvaliacoes ? hrefListagem({ ordenar: 'avaliacao' }) : hrefListagem({}),
             texto: 'Ver todas as peças',

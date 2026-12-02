@@ -13,12 +13,14 @@ import { IconeConversa, IconeMapa, IconePacote, IconeSelo } from '@/components/u
 import { obterArtesao } from '@/services/api/artesaos.servico'
 import { pecasPorArtesao } from '@/services/api/pecas.servico'
 import { obterReputacao } from '@/services/api/avaliacoes.servico'
+import { falhouAoCarregar } from '@/services/api/tipos'
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
-  const { dados: artesao } = await obterArtesao(slug)
+  const { dados: artesao, erro } = await obterArtesao(slug)
+  if (falhouAoCarregar(erro)) return { title: 'Erro ao carregar o artesão' }
   if (!artesao) return { title: 'Artesão não encontrado' }
   const descricao = artesao.historia.trim() || `Conheça ${artesao.nome}, seu trabalho em ${artesao.tecnica} e suas peças no Balaio.`
   return {
@@ -31,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function PerfilArtesao({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const { dados: artesao, erro } = await obterArtesao(slug)
-  if (erro && erro.codigo !== 'RECURSO_NAO_ENCONTRADO') throw new Error(erro.mensagem)
+  if (falhouAoCarregar(erro)) throw new Error(erro.mensagem)
   if (!artesao) notFound()
 
   const [{ dados: pecasArtesao, erro: erroPecas }, { dados: reputacao }] = await Promise.all([
