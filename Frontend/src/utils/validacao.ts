@@ -20,7 +20,7 @@ export function validarSenha(valor: string): string | null {
   // Mesmo conjunto de espaços de String.isBlank() usado pela política Java; não faz trim da senha.
   const somenteBrancosJava = /^[\u0009-\u000d\u001c-\u0020\u1680\u2000-\u2006\u2008-\u200a\u2028\u2029\u205f\u3000]*$/u
   if (somenteBrancosJava.test(valor)) return 'Informe uma senha'
-  if (Array.from(valor).length < 6) return 'A senha precisa ter pelo menos 6 caracteres'
+  if (Array.from(valor).length < 8) return 'A senha precisa ter pelo menos 8 caracteres'
   if (new TextEncoder().encode(valor).length > 72) return 'A senha é longa demais. Use até 72 caracteres, ou menos se usar acentos ou emojis'
   if (/[\p{Cc}\p{Cs}]/u.test(valor)) return 'A senha contém caracteres não permitidos. Use letras, números e símbolos'
   if (senhaFacilDeAdivinhar(valor)) return MENSAGEM_SENHA_FACIL

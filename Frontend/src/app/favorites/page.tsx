@@ -8,7 +8,6 @@ import ListaVideosSalvos from '@/components/produto/ListaVideosSalvos'
 const ABAS: Record<'pecas' | 'videos', { titulo: string; subtitulo?: string; href: string }> = {
   pecas: {
     titulo: 'Peças',
-    subtitulo: 'Peças únicas saem do catálogo assim que são vendidas.',
     href: '/favorites',
   },
   videos: {

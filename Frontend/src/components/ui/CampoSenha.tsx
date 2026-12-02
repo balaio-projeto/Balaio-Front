@@ -22,7 +22,9 @@ export function CampoSenha(propriedades: PropriedadesCampoSenha) {
         aria-controls={propriedades.id}
         onClick={() => definirVisivel((atual) => !atual)}
       >
-        {visivel ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
+        {visivel
+          ? <EyeOff size={18} strokeWidth={1.75} aria-hidden="true" />
+          : <Eye size={18} strokeWidth={1.75} aria-hidden="true" />}
       </button>
     </div>
   )

@@ -187,7 +187,8 @@ test('Retry-After em segundos ou data e mensagem clara de acesso pausado', () =>
 })
 
 test('senhas fáceis de adivinhar são recusadas com a mesma mensagem do domínio', () => {
-  for (const senha of ['123456', 'Senha123', 'aaaaaa', 'abcdef', '654321', 'balaio', 'QWERTY'])
+  for (const senha of ['12345678', 'Senha123', 'aaaaaaaa', 'abcdefgh', '87654321', 'balaio123', 'QWERTY123'])
     assert.equal(validarSenha(senha), 'Essa senha é fácil de adivinhar. Escolha outra combinação.')
+  assert.equal(validarSenha('123456'), 'A senha precisa ter pelo menos 8 caracteres')
   assert.equal(validarSenha('feira-de-caruaru'), null)
 })

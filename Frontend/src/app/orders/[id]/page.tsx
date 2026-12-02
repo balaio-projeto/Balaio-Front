@@ -164,7 +164,7 @@ export default async function Acompanhamento({ params }: { params: Promise<{ id:
                 </BotaoRastreio>
               </div>
             )}
-            {pedido.freteOpcao && <p className="campo-ajuda acima-3">Frete escolhido: {pedido.freteOpcao}{pedido.freteProvedor === 'melhor_envio_sandbox' ? ' (cotação do Melhor Envio em ambiente de teste)' : ''}.</p>}
+            {pedido.freteOpcao && <p className="campo-ajuda acima-3">Frete escolhido: {pedido.freteOpcao}.</p>}
           </section>}
 
           {pedido.estado === 'entregue' && (
