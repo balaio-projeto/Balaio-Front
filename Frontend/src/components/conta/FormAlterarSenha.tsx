@@ -80,7 +80,7 @@ export default function FormAlterarSenha() {
       <Campo rotulo="Senha atual" erro={erros['senha-atual']} id="senha-atual">
         <CampoSenha id="senha-atual" name="senhaAtual" autoComplete="current-password" />
       </Campo>
-      <Campo rotulo="Nova senha" ajuda="Use pelo menos 6 caracteres. Evite sequências como 123456 e palavras fáceis de adivinhar." erro={erros['senha-nova']} id="senha-nova">
+      <Campo rotulo="Nova senha" ajuda="Mínimo de 8 caracteres." erro={erros['senha-nova']} id="senha-nova">
         <CampoSenha id="senha-nova" name="novaSenha" autoComplete="new-password" />
       </Campo>
       <Campo rotulo="Confirme a nova senha" erro={erros['senha-confirmacao']} id="senha-confirmacao">

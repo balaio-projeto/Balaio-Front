@@ -8,10 +8,7 @@ export const metadata: Metadata = {
   description: 'Receba por e-mail um link para criar uma nova senha da sua conta no Balaio.',
 }
 
-const ajudas = [
-  'O link é enviado para o e-mail cadastrado na conta',
-  'O link é válido por 1 hora e pode ser usado uma única vez',
-]
+const ajudas = ['O link é válido por 1 hora e pode ser usado uma única vez']
 
 export default function Recuperar() {
   return (
@@ -19,7 +16,7 @@ export default function Recuperar() {
       trilha={[{ texto: 'Início', href: '/' }, { texto: 'Entrar', href: '/login' }, { texto: 'Recuperar senha' }]}
       titulo="Recuperar senha"
       apoio="Informe o e-mail cadastrado. Se houver uma conta associada a ele, enviaremos um link para você criar uma nova senha."
-      frase="Recupere o acesso à sua conta em poucos passos."
+      frase="Do barro, da linha e da madeira de Pernambuco, direto de quem faz."
       destaques={ajudas}
       rodape={
         <p>

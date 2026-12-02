@@ -100,16 +100,13 @@ export default async function Videos() {
             {listaIncompleta ? (
               <>
                 <p className="texto-forte">Estes são os {listaVideos.length} vídeos mais recentes</p>
-                <p>
-                  {videos.cortadoPor === 'falha'
-                    ? 'Não foi possível carregar os vídeos mais antigos. Atualize a página para tentar novamente.'
-                    : 'No momento, exibimos apenas os vídeos mais recentes.'}
-                </p>
+                {videos.cortadoPor === 'falha' && (
+                  <p>Não foi possível carregar os vídeos mais antigos. Atualize a página para tentar novamente.</p>
+                )}
               </>
             ) : (
               <>
                 <p className="texto-forte">Você já viu todos os vídeos</p>
-                <p>Volte em breve para conferir novas publicações dos artesãos.</p>
               </>
             )}
             {botaoPublicar}

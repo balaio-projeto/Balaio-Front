@@ -26,7 +26,8 @@
     "test:eventos": "tsx --test tests/eventos.test.ts",
     "test:cep": "tsx --test src/utils/cep.test.ts",
     "test:peca": "tsx --test src/utils/entrega.test.ts src/utils/medidas.test.ts src/utils/seoPeca.test.ts src/utils/ditado.test.ts src/utils/compartilhar.test.ts src/components/painel/rascunhoPeca.test.ts",
-    "test:cupons": "tsx --test src/utils/cupom.test.ts src/utils/frete.test.ts"
+    "test:cupons": "tsx --test src/utils/cupom.test.ts src/utils/frete.test.ts",
+    "test:docs": "tsx --test src/services/api/documentacao.test.ts"
   },
   "dependencies": {
     "@types/leaflet": "^1.9.22",

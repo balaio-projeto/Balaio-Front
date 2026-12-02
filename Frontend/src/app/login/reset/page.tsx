@@ -12,8 +12,8 @@ export default function RedefinirSenha() {
   return <LayoutAuth
     trilha={[{ texto: 'Início', href: '/' }, { texto: 'Entrar', href: '/login' }, { texto: 'Redefinir senha' }]}
     titulo="Criar nova senha"
-    frase="Defina uma nova senha para voltar a acessar sua conta."
-    destaques={['O link é válido por 1 hora', 'Use pelo menos 6 caracteres', 'Depois, entre com a nova senha']}
+    frase="Do barro, da linha e da madeira de Pernambuco, direto de quem faz."
+    destaques={['O link é válido por 1 hora e pode ser usado uma única vez']}
   >
     <Suspense fallback={<p>Carregando…</p>}><FormRedefinirSenha /></Suspense>
   </LayoutAuth>

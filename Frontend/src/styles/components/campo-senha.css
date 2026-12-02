@@ -3,21 +3,21 @@
 }
 
 .campo-senha input {
-  @apply pr-14!;
+  @apply pr-12!;
 }
 
 .campo-senha-alternar {
-  @apply absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-caixa bg-transparent text-tinta-suave cursor-pointer transition-colors;
+  @apply absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 p-0 flex items-center justify-center border-0 rounded-full bg-transparent shadow-none appearance-none text-tinta-suave cursor-pointer transition-colors;
 }
 
 .campo-senha-alternar:hover,
 .campo-senha-alternar:focus-visible {
-  @apply bg-fundo text-destaque;
+  @apply text-destaque;
 }
 
 .campo-senha-alternar:focus-visible {
   outline: 2px solid var(--destaque);
-  outline-offset: -2px;
+  outline-offset: 0;
 }
 
 .campo-senha-alternar[aria-pressed='true'] {

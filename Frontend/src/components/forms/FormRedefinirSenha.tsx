@@ -45,11 +45,11 @@ export default function FormRedefinirSenha() {
   if (!token || linkRecusado) return <div className="cartao" role="alert"><p>{linkRecusado ?? 'Este link é inválido ou expirou. Solicite um novo link de recuperação.'}</p><Link href="/login/recover">Solicitar novo link</Link></div>
 
   return <form className="cartao" onSubmit={enviar} noValidate>
-    <Campo id="nova-senha" rotulo="Nova senha" ajuda="Use pelo menos 6 caracteres. Evite sequências como 123456 e palavras fáceis de adivinhar.">
-      <CampoSenha id="nova-senha" name="senha" autoComplete="new-password" minLength={6} required />
+    <Campo id="nova-senha" rotulo="Nova senha" ajuda="Mínimo de 8 caracteres.">
+      <CampoSenha id="nova-senha" name="senha" autoComplete="new-password" minLength={8} required />
     </Campo>
     <Campo id="confirmar-senha" rotulo="Confirme a nova senha">
-      <CampoSenha id="confirmar-senha" name="confirmacao" autoComplete="new-password" minLength={6} required />
+      <CampoSenha id="confirmar-senha" name="confirmacao" autoComplete="new-password" minLength={8} required />
     </Campo>
     {erro && <p role="alert">{erro}</p>}
     <button className="botao botao-primario botao-largo" disabled={enviando}>{enviando ? 'Salvando…' : 'Salvar nova senha'}</button>
