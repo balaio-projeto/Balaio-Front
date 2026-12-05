@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Retrato } from '@/components/ui/Basicos'
 import { IconeNovaAba, IconeSetaDireita } from '@/components/ui/Icones'
 import { enderecoDoEvento, linkDeRota } from '@/utils/eventos'
+import PrevisaoParaEvento from '@/components/eventos/PrevisaoParaEvento'
 import MapaEventosCliente from '@/components/eventos/MapaEventosCliente'
 import { rotuloTipoEvento } from '@/constants/eventos'
 import type { Evento } from '@/types/dominio'
@@ -62,6 +63,8 @@ export default function DetalheEvento({ evento }: { evento: Evento }) {
               </a>
             )}
           </section>
+
+          {evento.previsao && <PrevisaoParaEvento previsao={evento.previsao} />}
 
           <section className="cartao">
             <h2 className="secao-titulo">Participantes</h2>

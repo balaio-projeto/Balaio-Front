@@ -225,7 +225,29 @@ export type Ponto = { lat: number; lng: number }
 
 export type TipoEvento = 'feira' | 'festival' | 'exposicao' | 'oficina'
 
+export type PrevisaoEvento = {
+  estado: 'DISPONIVEL' | 'PARCIAL' | 'FORA_DA_JANELA' | 'SEM_COBERTURA' | 'DESATUALIZADA'
+    | 'SEM_DATA' | 'SEM_DADOS' | 'INDISPONIVEL'
+  pontoId: string | null
+  fuso: string | null
+  fonte: string | null
+  coletadoEm: string | null
+  resumoDiario: boolean
+  dias: {
+    data: string
+    inicioCoberto: string
+    fimCoberto: string
+    temperaturaMinC: number | null
+    temperaturaMaxC: number | null
+    precipitacaoMm: number | null
+    probabilidadeHorariaMaxPct: number | null
+    fimHoraProbabilidadeMax: string | null
+    parcial: boolean
+  }[]
+}
+
 export type Evento = {
+  previsao?: PrevisaoEvento | null
   slug: string
   nome: string
   tipo: TipoEvento
