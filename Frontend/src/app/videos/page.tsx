@@ -75,7 +75,7 @@ export default async function Videos() {
         />
       ) : (
         <div className="feed-videos feed-imersivo">
-          {listaVideos.map((video) => {
+          {listaVideos.map((video, posicao) => {
             const artesao = mapaArtesaos.get(video.artesao)
             const peca = video.peca ? mapaPecas.get(video.peca) : undefined
 
@@ -83,6 +83,7 @@ export default async function Videos() {
               <CartaoVideo
                 key={video.id}
                 video={video}
+                idAnterior={listaVideos[posicao - 1]?.id}
                 artesao={
                   artesao && {
                     slug: artesao.slug,
