@@ -208,3 +208,16 @@ test('duração desconhecida ou infinita vira 0:00 e o arquivo é validado', () 
   assert.equal(problemaDoArquivoDeVideo(new File(['x'], 'v.mov', { type: 'video/quicktime' })), 'Use um vídeo MP4 ou WebM')
   assert.equal(problemaDoArquivoDeVideo(new File(['x'], 'v.mp4', { type: 'video/mp4' })), null)
 })
+
+test('vídeo repassa o cache e o ETag do serviço só quando a entrega dá certo', async () => {
+  const cabecalhos = { 'cache-control': 'max-age=3600, private', etag: '"versao-1"' }
+  const pedir = () => encaminharApi(new Request('http://localhost:4321/api/v1/videos/1/arquivo'))
+  globalThis.fetch = async () => new Response('abc', { status: 206, headers: cabecalhos })
+  const entregue = await pedir()
+  assert.equal(entregue.headers.get('cache-control'), 'max-age=3600, private')
+  assert.equal(entregue.headers.get('etag'), '"versao-1"')
+  globalThis.fetch = async () => new Response('erro', { status: 404, headers: cabecalhos })
+  const recusado = await pedir()
+  assert.equal(recusado.headers.get('cache-control'), 'no-store')
+  assert.equal(recusado.headers.get('etag'), null)
+})

@@ -27,11 +27,12 @@ type LeituraComentarios = 'inicial' | 'carregando' | 'pronto' | 'erro'
 
 type Props = {
   video: Video
+  idAnterior?: string
   artesao?: Autor
   peca?: PecaVinculada
 }
 
-export default function CartaoVideo({ video, artesao, peca }: Props) {
+export default function CartaoVideo({ video, idAnterior, artesao, peca }: Props) {
   const { estado, pronto, erro, recarregar } = useEstadoCliente()
   const { sessao } = useSessao()
   const caminho = usePathname()
@@ -41,6 +42,7 @@ export default function CartaoVideo({ video, artesao, peca }: Props) {
   const [salvando, definirSalvando] = useState(false)
   const [aberto, definirAberto] = useState(false)
   const visivel = useVideoEmFoco(video.id)
+  const ehOProximo = useVideoEmFoco(idAnterior ?? '')
   const [naTela, definirNaTela] = useState(false)
   const [lista, definirLista] = useState<Comentario[]>([])
   const [totalLocal, definirTotalLocal] = useState<number | null>(null)
@@ -195,7 +197,8 @@ export default function CartaoVideo({ video, artesao, peca }: Props) {
               url={video.url}
               capa={capa}
               ativo={visivel}
-              carregar={visivel || naTela}
+              carregar={visivel || naTela || ehOProximo}
+              adiantar={ehOProximo}
               aoIniciar={() => void registrarVisualizacao(video.id)}
             />
           ) : (

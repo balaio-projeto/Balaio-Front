@@ -4,12 +4,24 @@ import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties } fro
 import { LoaderCircle, Pause, Play, Volume1, Volume2, VolumeX } from 'lucide-react'
 import { avisar } from '@/components/feedback/Avisos'
 import { definirPreferenciaSom, lerPreferenciaSom, usePreferenciaSom } from '@/components/produto/preferenciaSomVideo'
+import {
+  FOLGA_PARA_ADIANTAR_O_PROXIMO_SEGUNDOS, FOLGA_PARA_RETOMAR_SEGUNDOS, folgaAFrente,
+  informarFolgaDoVideoEmFoco, temFolga, useFolgaDoVideoEmFoco,
+} from '@/components/produto/bufferDoVideo'
 
-type Props = { url: string; capa?: string; ativo: boolean; carregar: boolean; aoIniciar?: () => void }
+type Props = {
+  url: string
+  capa?: string
+  ativo: boolean
+  carregar: boolean
+  adiantar: boolean
+  aoIniciar?: () => void
+}
 type EstadoSom = { mudo: boolean; volume: number }
 
 const ESPERA_ANTES_DE_DESTRAVAR_MS = 3500
 const TENTATIVAS_DE_DESTRAVAR_COM_BUSCA = 1
+const ESPERA_MAXIMA_PELA_FOLGA_MS = 15_000
 
 function pausarOutrosVideos(atual: HTMLVideoElement) {
   for (const outro of document.querySelectorAll<HTMLVideoElement>('video.video-midia')) {
@@ -35,13 +47,15 @@ function tocarVideo(elemento: HTMLVideoElement, aoFalhar: () => void) {
   })
 }
 
-export default function PlayerVideo({ url, capa, ativo, carregar, aoIniciar }: Props) {
+export default function PlayerVideo({ url, capa, ativo, carregar, adiantar, aoIniciar }: Props) {
   const refVideo = useRef<HTMLVideoElement>(null)
   const refProgresso = useRef<HTMLSpanElement>(null)
   const jaIniciou = useRef(false)
   const posicaoGuardada = useRef<{ url: string; tempo: number } | null>(null)
   const vigiaTravamento = useRef<number | null>(null)
   const tentativasDeDestravar = useRef(0)
+  const esperaPelaFolga = useRef<number | null>(null)
+  const videoEmFocoComFolga = useFolgaDoVideoEmFoco()
   const preferencia = usePreferenciaSom()
   const [tocando, definirTocando] = useState(false)
   const [esperando, definirEsperando] = useState(false)
@@ -69,13 +83,35 @@ export default function PlayerVideo({ url, capa, ativo, carregar, aoIniciar }: P
     tocar(elemento, false)
   }
 
+  function retomarReproducao() {
+    if (esperaPelaFolga.current === null) return
+    window.clearTimeout(esperaPelaFolga.current)
+    esperaPelaFolga.current = null
+    const elemento = refVideo.current
+    if (!elemento) return
+    elemento.playbackRate = 1
+    if (elemento.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) definirEsperando(false)
+  }
+
+  function segurarAteTerFolga(elemento: HTMLVideoElement) {
+    if (esperaPelaFolga.current !== null || temFolga(elemento, FOLGA_PARA_RETOMAR_SEGUNDOS)) return
+    elemento.playbackRate = 0
+    esperaPelaFolga.current = window.setTimeout(retomarReproducao, ESPERA_MAXIMA_PELA_FOLGA_MS)
+  }
+
+  function acompanharBuffer(elemento: HTMLVideoElement) {
+    if (temFolga(elemento, FOLGA_PARA_RETOMAR_SEGUNDOS)) retomarReproducao()
+    if (ativo) informarFolgaDoVideoEmFoco(temFolga(elemento, FOLGA_PARA_ADIANTAR_O_PROXIMO_SEGUNDOS))
+  }
+
   function vigiarTravamento() {
     pararVigia()
+    const folgaAntes = refVideo.current ? folgaAFrente(refVideo.current) : 0
     vigiaTravamento.current = window.setTimeout(() => {
       vigiaTravamento.current = null
       const elemento = refVideo.current
       if (!elemento || elemento.paused || elemento.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) return
-      destravar(elemento)
+      if (folgaAFrente(elemento) <= folgaAntes) destravar(elemento)
       vigiarTravamento()
     }, ESPERA_ANTES_DE_DESTRAVAR_MS)
   }
@@ -100,6 +136,7 @@ export default function PlayerVideo({ url, capa, ativo, carregar, aoIniciar }: P
     if (!elemento.hasAttribute('src')) return
     posicaoGuardada.current = { url: elemento.getAttribute('src') ?? url, tempo: elemento.currentTime }
     pararVigia()
+    retomarReproducao()
     elemento.pause()
     elemento.removeAttribute('src')
     elemento.load()
@@ -116,14 +153,22 @@ export default function PlayerVideo({ url, capa, ativo, carregar, aoIniciar }: P
   useEffect(() => {
     const elemento = refVideo.current
     if (!elemento) return
-    if (ativo) tocarVideo(elemento, () => definirTocando(!elemento.paused))
-    else elemento.pause()
+    if (!ativo) {
+      elemento.pause()
+      return
+    }
+    informarFolgaDoVideoEmFoco(temFolga(elemento, FOLGA_PARA_ADIANTAR_O_PROXIMO_SEGUNDOS))
+    tocarVideo(elemento, () => definirTocando(!elemento.paused))
+    return () => informarFolgaDoVideoEmFoco(false)
   }, [ativo])
 
   useEffect(() => {
     const elemento = refVideo.current
     if (elemento) definirTocando(!elemento.paused)
-    return () => pararVigia()
+    return () => {
+      pararVigia()
+      retomarReproducao()
+    }
   }, [])
 
   function alternarReproducao() {
@@ -172,7 +217,7 @@ export default function PlayerVideo({ url, capa, ativo, carregar, aoIniciar }: P
         ref={refVideo}
         className="video-midia"
         poster={capa}
-        preload={ativo ? 'auto' : 'metadata'}
+        preload={ativo || (adiantar && videoEmFocoComFolga) ? 'auto' : 'metadata'}
         muted
         playsInline
         loop
@@ -188,34 +233,46 @@ export default function PlayerVideo({ url, capa, ativo, carregar, aoIniciar }: P
           definirTocando(false)
           definirEsperando(false)
           pararVigia()
+          retomarReproducao()
         }}
         onPlaying={() => {
           definirTocando(true)
-          definirEsperando(false)
+          if (esperaPelaFolga.current === null) definirEsperando(false)
           tentativasDeDestravar.current = 0
           pararVigia()
         }}
         onWaiting={(evento) => {
           if (evento.currentTarget.paused) return
           definirEsperando(true)
+          segurarAteTerFolga(evento.currentTarget)
           vigiarTravamento()
         }}
+        onProgress={(evento) => acompanharBuffer(evento.currentTarget)}
+        onCanPlayThrough={(evento) => acompanharBuffer(evento.currentTarget)}
+        onSuspend={retomarReproducao}
         onStalled={(evento) => {
           const elemento = evento.currentTarget
           if (elemento.paused || elemento.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) return
           vigiarTravamento()
         }}
-        onEmptied={() => definirEsperando(false)}
+        onEmptied={() => {
+          retomarReproducao()
+          definirEsperando(false)
+        }}
         onError={(evento) => {
           const elemento = evento.currentTarget
           if (!elemento.error) return
           pararVigia()
+          retomarReproducao()
           definirEsperando(false)
           if (!elemento.paused) elemento.pause()
           definirTocando(false)
         }}
         onVolumeChange={(evento) => sincronizarSom(evento.currentTarget)}
-        onTimeUpdate={(evento) => atualizarProgresso(evento.currentTarget)}
+        onTimeUpdate={(evento) => {
+          atualizarProgresso(evento.currentTarget)
+          acompanharBuffer(evento.currentTarget)
+        }}
       />
 
       <span className="video-progresso" aria-hidden>
