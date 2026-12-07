@@ -12,6 +12,7 @@ const PRAZO_CABECALHOS_MIDIA_MS = 10 * 60_000
 const CABECALHOS_ENCAMINHADOS = ['accept', 'content-type', 'origin', 'idempotency-key', 'x-forwarded-for']
 const CABECALHOS_DE_RESPOSTA = ['content-type', 'content-disposition', 'www-authenticate', 'retry-after']
 const CABECALHOS_DE_MIDIA = ['content-range', 'accept-ranges', 'content-length']
+const CABECALHOS_DE_CACHE_DE_MIDIA = ['cache-control', 'etag']
 
 function erro(status: number, codigo: string, mensagem: string, cookies: string[] = []) {
   const headers = new Headers({ 'Cache-Control': 'no-store' })
@@ -107,6 +108,12 @@ function respostaAoNavegador(resposta: Response, url: URL, midia: boolean, image
   for (const nome of [...CABECALHOS_DE_RESPOSTA, ...(midia ? CABECALHOS_DE_MIDIA : [])]) {
     const valor = resposta.headers.get(nome)
     if (valor) saida.set(nome, valor)
+  }
+  if (midia && resposta.ok) {
+    for (const nome of CABECALHOS_DE_CACHE_DE_MIDIA) {
+      const valor = resposta.headers.get(nome)
+      if (valor) saida.set(nome, valor)
+    }
   }
   if (imagemPerfil) {
     for (const nome of ['content-length', 'cache-control', 'x-content-type-options']) {
